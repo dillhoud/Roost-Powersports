@@ -81,7 +81,7 @@ A fitment-aware form for dealers to list a snowmobile. It narrows step by step: 
 
 **Catalog data:**
 - **Ski-Doo 2024–2027 (Canada)** comes from Ski-Doo's own Canadian model pages, read December 2026. It covers 14 families, 106 models (one per package and engine), the track lengths per year, and 1,000+ equipment rules for gauge, track, starter, reverse, front shocks and skis. Where Ski-Doo lists several values without saying which is standard, the rule is marked *needs review*. Filter for these under **Catalog → Equipment rules → Needs review**. How it was built: `scripts/catalog/README.md`.
-- **Ski-Doo 2023** isn't included, because Ski-Doo no longer publishes 2023 specs online.
+- **Scope:** Canadian models only, 2024 onward. Ski-Doo 2023 couldn't be included anyway, because Ski-Doo no longer publishes 2023 specs online.
 - **Polaris and Arctic Cat** are still development seed data marked `seed_unverified`.
 
 ### Catalog editor (`/admin/catalog`)
