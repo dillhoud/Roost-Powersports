@@ -1,15 +1,19 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { snowmobileCatalog as seed } from "./catalog";
+import fixture from "./__fixtures__/test-catalog.json";
+import { snowmobileCatalog as bundled } from "./catalog";
 import { affectedListings, checkCatalog, nextVersionName, parseCsv, parseYears, rulesFromCsv, trimsFromCsv, upsert } from "./catalog-tools";
 import { optionsFor } from "./engine";
 import type { Catalog } from "./types";
 
+const seed = fixture as unknown as Catalog;
+
 const clone = (): Catalog => JSON.parse(JSON.stringify(seed));
 
 describe("catalog integrity", () => {
-  it("the seed catalog has no problems", () => {
+  it("the test catalog and the bundled catalog have no problems", () => {
     assert.deepEqual(checkCatalog(seed), []);
+    assert.deepEqual(checkCatalog(bundled), []);
   });
 
   it("catches broken references and duplicates", () => {

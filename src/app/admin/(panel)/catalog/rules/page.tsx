@@ -27,6 +27,7 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
   const label = (f: string, v: string) => c.features.find((x) => x.key === f)?.values.find((x) => x.value === v)?.label ?? v;
   const rows = c.rules
     .filter((r) => (!sp.feature || r.feature === sp.feature) && (!sp.manufacturer || r.when.manufacturer?.includes(sp.manufacturer) || !r.when.manufacturer))
+    .filter((r) => !sp.status || (sp.status === "review" ? r.status === "unknown" : sp.status === "verified" ? r.status.startsWith("verified") || r.status === "admin_verified" : r.status === sp.status))
     .sort((a, b) => a.feature.localeCompare(b.feature) || describeWhen(c, a).localeCompare(describeWhen(c, b)));
 
   return (
@@ -49,16 +50,24 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
             <option value="">All makes</option>
             {c.manufacturers.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
           </select>
+          <select name="status" defaultValue={sp.status ?? ""} className="field w-auto" aria-label="Confidence">
+            <option value="">Any confidence</option>
+            <option value="review">Needs review</option>
+            <option value="verified">Verified</option>
+            <option value="seed_unverified">Seed data</option>
+          </select>
         </AutoSubmitForm>
         <Link href={`/admin/catalog/rules/new${sp.feature ? `?feature=${sp.feature}` : ""}`} className="btn-primary">Add a rule</Link>
       </div>
       <div className="space-y-2">
-        {rows.map((r) => (
+        <p className="text-xs text-zinc-500">{rows.length} rule{rows.length === 1 ? "" : "s"}</p>
+        {rows.slice(0, 300).map((r) => (
           <Link key={r.id} href={`/admin/catalog/rules/${encodeURIComponent(r.id)}`} className="card block p-3 text-sm transition hover:border-brand-500">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold text-white">{c.features.find((f) => f.key === r.feature)?.label ?? r.feature} <span className="font-normal text-zinc-500">· {describeWhen(c, r)}</span></span>
               <span className="flex items-center gap-2 text-xs text-zinc-600">{r.id} <StatusTag status={r.status} /></span>
             </div>
+            {r.note && r.status === "unknown" && <div className="mt-1 text-xs text-amber-300/80">{r.note}</div>}
             <div className="mt-1 text-zinc-400">
               {r.allow?.length ? <>Allows {r.allow.map((a) => `${label(r.feature, a.value)} (${ORIGIN[a.origin] ?? a.origin})`).join(", ")}</> : null}
               {r.allow?.length && r.exclude?.length ? " · " : ""}
@@ -66,6 +75,7 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
             </div>
           </Link>
         ))}
+        {rows.length > 300 && <p className="card p-4 text-sm text-zinc-500">Showing the first 300. Filter by equipment, make or confidence to narrow the list.</p>}
         {!rows.length && <p className="card p-5 text-sm text-zinc-500">No rules match.</p>}
       </div>
     </div>

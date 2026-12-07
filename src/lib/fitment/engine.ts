@@ -166,7 +166,9 @@ function resolveFeature(c: Catalog, feature: string, s: Selection, opts: { ignor
     if (!a || (excluded.get(fv.value) ?? -1) >= a.spec) continue;
     out.push({ value: fv.value, label: fv.label, origin: a.origin, status: a.rule.status, source: a.rule.source });
   }
-  return out;
+  // Standard equipment first, then package, factory options and dealer accessories.
+  const rank: Record<string, number> = { factory_standard: 0, factory_package: 1, factory_option: 2, dealer_accessory: 3 };
+  return out.sort((x, y) => (rank[x.origin] ?? 9) - (rank[y.origin] ?? 9));
 }
 
 /** Factory choices for the selection. Needs at least a trim (or "I don't know"). */
@@ -195,7 +197,8 @@ export function factoryFeatures(c: Catalog, s: Selection): FeatureOptions[] {
     } else {
       options = resolveFeature(c, def.key, s);
     }
-    if (!options.length && !def.aftermarketChoice) continue;
+    // Only ask about equipment the catalog knows this machine came with.
+    if (!options.length) continue;
     result.push({
       key: def.key,
       label: def.label,

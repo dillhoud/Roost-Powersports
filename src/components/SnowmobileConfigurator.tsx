@@ -138,7 +138,7 @@ export function SnowmobileConfigurator({ initial, catalog, preview }: { initial:
                 value={sel.trim ?? ""}
                 onChange={(v) => choose({ trim: v || undefined })}
                 placeholder="Choose…"
-                options={[...opts.trims.map((t) => ({ value: t.key, label: `${t.label} (${t.engine})` })), { value: UNKNOWN, label: "I don't know" }]}
+                options={[...opts.trims.map((t) => ({ value: t.key, label: t.label.includes(t.engine) ? t.label : `${t.label} (${t.engine})` })), { value: UNKNOWN, label: "I don't know" }]}
               />
             )}
             {sel.trim && sel.trim !== UNKNOWN && (

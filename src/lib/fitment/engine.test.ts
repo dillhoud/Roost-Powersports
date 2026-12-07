@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { snowmobileCatalog as c } from "./catalog";
+import fixture from "./__fixtures__/test-catalog.json";
 import { OTHER_MANUFACTURER, optionsFor, validateConfig, type ListingConfigInput } from "./engine";
 import { AFTERMARKET, UNKNOWN, type Catalog } from "./types";
+
+// A frozen sample catalog, so these tests check the rules engine rather than live data.
+const c = fixture as unknown as Catalog;
 
 const values = (key: string, sel: Parameters<typeof optionsFor>[1]) =>
   optionsFor(c, sel).features.find((f) => f.key === key)?.options.map((o) => o.value) ?? [];
