@@ -4,6 +4,7 @@ import { CATALOG, CATEGORIES, MAKES, getModel, type Category } from "@/data/cata
 import { promoTypeLabel } from "@/data/promos";
 import { getIssues, getPromos } from "@/lib/content";
 import { liveListings, CITIES, DEAL_RATINGS, type Listing } from "@/lib/listings";
+import { getInventory } from "@/lib/inventory";
 import { scoreFor } from "@/lib/reviews";
 import { daysUntil, num, shortDate, cad } from "@/lib/format";
 
@@ -14,12 +15,12 @@ export const revalidate = 300;
 
 export default async function Home() {
   const [ISSUES, PROMOS] = await Promise.all([getIssues(), getPromos()]);
-  const listings = liveListings();
-  const cleanUsed = listings.filter((l) => l.condition === "used" && l.titleStatus === "Clean");
+  const listings = liveListings(await getInventory());
+  const cleanUsed = listings.filter((l) => l.condition === "used" && l.titleStatus === "Clean" && l.deal !== null && l.savings > 0);
   const bySavingsPct = [...cleanUsed].sort((a, b) => b.savings / b.marketValue - a.savings / a.marketValue);
   const featured = bySavingsPct[0];
   // One deal per category so the row isn't all side-by-sides.
-  const deals = CATEGORIES.map((c) => bySavingsPct.find((l) => l.model.category === c.id && l.id !== featured.id)).filter(Boolean) as Listing[];
+  const deals = CATEGORIES.map((c) => bySavingsPct.find((l) => l.model.category === c.id && l.id !== featured?.id)).filter(Boolean) as Listing[];
   const issues = [...ISSUES].sort((a, b) => b.mentions - a.mentions).slice(0, 6);
   const offers = [...PROMOS].sort((a, b) => b.value - a.value).slice(0, 7);
   const ranked = CATALOG.map((m) => ({ m, s: scoreFor(m.slug) }))
@@ -75,7 +76,7 @@ export default async function Home() {
 
           <div className="min-w-0">
             <HeroMachine />
-            <FeaturedDeal l={featured} />
+            {featured && <FeaturedDeal l={featured} />}
           </div>
         </div>
       </section>
@@ -112,7 +113,7 @@ export default async function Home() {
                   <div className="mt-1 text-sm text-zinc-500">{c.blurb}</div>
                   <div className="mt-10 flex flex-wrap items-baseline gap-x-3 text-sm">
                     <span className="font-semibold text-white">{ls.length} listed</span>
-                    <span className="text-zinc-500">from {cad(from)}</span>
+                    {ls.length > 0 && <span className="text-zinc-500">from {cad(from)}</span>}
                   </div>
                   <span className="mt-4 inline-block text-xs font-bold uppercase tracking-wider text-brand-400 transition group-hover:translate-x-1">Browse →</span>
                 </div>
@@ -123,12 +124,14 @@ export default async function Home() {
       </section>
 
       {/* ── Deals ────────────────────────────────────────── */}
+      {deals.length > 0 && (
       <section className="mx-auto max-w-7xl px-4 pt-20">
         <SectionHead index="02" title="Under market right now" href="/listings?condition=used&deal=great" link="All great deals" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {deals.map((l) => <DealCard key={l.id} l={l} />)}
         </div>
       </section>
+      )}
 
       {/* ── Buyer's checklist ────────────────────────────── */}
       <section className="mx-auto mt-20 max-w-7xl px-4">
@@ -245,7 +248,7 @@ function SectionHead({ index, title, href, link }: { index: string; title: strin
 }
 
 function dealLabel(l: Listing) {
-  return DEAL_RATINGS.find((d) => d.id === l.deal)!.label;
+  return DEAL_RATINGS.find((d) => d.id === l.deal)?.label ?? "";
 }
 
 function HeroMachine() {

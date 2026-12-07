@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CATALOG, CATEGORIES, MAKES, categoryLabel, type Category } from "@/data/catalog";
 import { CITIES, DEAL_RATINGS, filterListings } from "@/lib/listings";
+import { getInventory } from "@/lib/inventory";
 import { all, first, withParams } from "@/lib/format";
 import { CollapsibleFilters } from "@/components/CollapsibleFilters";
 import { AutoSubmitForm } from "@/components/AutoSubmitForm";
@@ -24,7 +25,8 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
   const listed = first(sp.listed);
   const drop = first(sp.drop) === "1";
 
-  const rows = filterListings({
+  const inventory = await getInventory();
+  const rows = filterListings(inventory, {
     q: first(sp.q),
     category,
     make: makes,
@@ -59,6 +61,11 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
         {makes.length === 1 && <span className="text-zinc-500"> · {makes[0]}</span>}
       </h1>
       <p className="mt-1 text-zinc-500">{rows.length} matches · every listing rated against estimated market value</p>
+      {inventory.length > 0 && !inventory[0].real && (
+        <p className="mt-3 rounded-sm border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200">
+          Preview: these are sample listings while dealers join Roost. <Link href="/dealers/join" className="font-semibold underline">Are you a dealer?</Link>
+        </p>
+      )}
 
       <AutoSubmitForm className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
         {/* Filters */}

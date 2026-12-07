@@ -4,10 +4,13 @@ import { logout } from "../actions";
 
 const NAV = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/dealers", label: "Dealers" },
+  { href: "/admin/leads", label: "Leads" },
+  { href: "/admin/applications", label: "Applications" },
   { href: "/admin/issues", label: "Buyer's checklist" },
   { href: "/admin/deals", label: "Deals" },
   { href: "/admin/sources", label: "Offer pages" },
-  { href: "/admin/listings", label: "Listings" },
+  { href: "/admin/listings", label: "Sled form" },
   { href: "/admin/catalog", label: "Catalog" },
 ];
 

@@ -181,3 +181,147 @@ model CatalogVersion {
 
   @@index([kind, status])
 }
+
+// ── Dealers ─────────────────────────────────────────────
+
+/// A dealership with a login to the dealer portal. Roost lists dealer inventory only.
+model Dealer {
+  id           String    @id @default(cuid())
+  /// Used in the public URL: /dealers/<slug>
+  slug         String    @unique
+  name         String
+  /// Login email
+  email        String    @unique
+  /// scrypt hash; null until a password is set
+  passwordHash String?
+  phone        String    @default("")
+  website      String    @default("")
+  street       String    @default("")
+  city         String
+  province     String
+  postalCode   String
+  /// Closest city in the site's city list, used for distance search
+  nearestCity  String
+  /// Where new leads are emailed; falls back to the login email
+  leadEmail    String    @default("")
+  about        String    @default("")
+  /// Default dealer offers, shown on every listing unless a listing overrides them
+  financing    Boolean   @default(true)
+  delivery     Boolean   @default(false)
+  /// Inactive dealers can't log in and their listings are hidden
+  active       Boolean   @default(true)
+  plan         String    @default("trial")
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  listings     Listing[]
+  leads        Lead[]
+}
+
+/// A unit for sale, any machine type. Shown on the public site while active or pending.
+model Listing {
+  id             String        @id @default(cuid())
+  dealerId       String
+  dealer         Dealer        @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  /// "atv" | "sxs" | "snowmobile" | "motorcycle"
+  category       String
+  year           Int
+  make           String
+  model          String
+  trim           String        @default("")
+  /// Matching model in the research catalog, if any — enables deal ratings and model research links
+  modelSlug      String?
+  /// "new" | "used"
+  condition      String
+  price          Int
+  /// "negotiable" | "fixed"
+  priceType      String        @default("negotiable")
+  /// Hours for ATVs and side-by-sides, km for snowmobiles and motorcycles
+  usage          Int           @default(0)
+  colour         String        @default("")
+  vin            String?
+  /// The dealer's stock number; inventory uploads match on this
+  stockNumber    String?
+  /// "New" | "Excellent" | "Very good" | "Good" | "Fair"
+  grade          String        @default("Good")
+  owners         Int           @default(1)
+  /// "full" | "partial" | "none"
+  serviceRecords String        @default("none")
+  titleStatus    String        @default("Clean")
+  features       String[]
+  description    String        @default("")
+  /// Photo URLs, first one is the cover
+  photos         String[]
+  /// null = use the dealer's default
+  financing      Boolean?
+  delivery       Boolean?
+  status         ListingStatus @default(active)
+  views          Int           @default(0)
+  /// [{ date: "YYYY-MM-DD", price: number }], oldest first
+  priceHistory   Json          @default("[]")
+  listedAt       DateTime      @default(now())
+  soldAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  leads          Lead[]
+
+  @@unique([dealerId, stockNumber])
+  @@index([status])
+  @@index([dealerId])
+}
+
+enum LeadStatus {
+  new
+  contacted
+  won
+  lost
+}
+
+/// A buyer enquiry sent from a listing or a dealer page.
+model Lead {
+  id             String     @id @default(cuid())
+  dealerId       String
+  dealer         Dealer     @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  listingId      String?
+  listing        Listing?   @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  name           String
+  email          String
+  phone          String     @default("")
+  message        String     @default("")
+  wantsFinancing Boolean    @default(false)
+  /// Free text, e.g. "2018 Ski-Doo Summit, 6,000 km"
+  tradeIn        String     @default("")
+  status         LeadStatus @default(new)
+  /// Whether the email notification to the dealer went out
+  emailed        Boolean    @default(false)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([dealerId, createdAt])
+}
+
+enum ApplicationStatus {
+  new
+  contacted
+  approved
+  declined
+}
+
+/// A dealership asking to join, from the public "For dealers" page.
+model DealerApplication {
+  id        String            @id @default(cuid())
+  business  String
+  contact   String
+  email     String
+  phone     String            @default("")
+  city      String            @default("")
+  province  String            @default("")
+  website   String            @default("")
+  brands    String            @default("")
+  /// Rough number of units in stock
+  units     String            @default("")
+  message   String            @default("")
+  status    ApplicationStatus @default(new)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+}
