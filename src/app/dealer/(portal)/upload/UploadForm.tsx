@@ -33,6 +33,12 @@ export function UploadForm() {
             {!!state.markedSold && <li><b className="text-amber-400">{state.markedSold}</b> marked sold</li>}
             <li><b className={state.skipped?.length ? "text-red-400" : "text-zinc-400"}>{state.skipped?.length ?? 0}</b> skipped</li>
           </ul>
+          {!!state.photosQueued && (
+            <p className="mt-3 text-zinc-400">
+              {state.photosQueued} photo link{state.photosQueued === 1 ? " is" : "s are"} being copied into Roost so they keep working if your website changes. Your listings show
+              the original links until each copy is ready (usually a few minutes).
+            </p>
+          )}
           {!!state.skipped?.length && (
             <div className="mt-4">
               <p className="text-zinc-400">Fix these rows and upload again (rows that worked won&apos;t be duplicated):</p>

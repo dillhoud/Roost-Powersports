@@ -1,3 +1,4 @@
+import { Photo } from "@/components/Photo";
 import Link from "next/link";
 import { requireDealer } from "@/lib/dealer-auth";
 import { prisma } from "@/lib/db";
@@ -7,6 +8,7 @@ import { AutoSubmitForm } from "@/components/AutoSubmitForm";
 import { DealBadge } from "@/components/DealBadge";
 import { VehicleArt } from "@/components/VehicleArt";
 import { quickListing } from "../../actions";
+import { photoCopyStatus } from "@/lib/photo-copy";
 
 type SP = Record<string, string | undefined>;
 
@@ -16,7 +18,7 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
   const status = sp.status ?? "live";
   const q = sp.q?.trim().toLowerCase();
 
-  const [rows, leadCounts] = await Promise.all([
+  const [rows, leadCounts, photoCopies] = await Promise.all([
     prisma.listing.findMany({
       where: {
         dealerId: dealer.id,
@@ -26,6 +28,7 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
       orderBy: { listedAt: "desc" },
     }),
     prisma.lead.groupBy({ by: ["listingId"], where: { dealerId: dealer.id }, _count: true }),
+    photoCopyStatus(dealer.id),
   ]);
   const leadsBy = new Map(leadCounts.map((g) => [g.listingId, g._count]));
   let list = rows.map((r) => toListing(r));
@@ -48,6 +51,17 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
           <Link href="/dealer/inventory/new" className="btn-primary">Add unit</Link>
         </div>
       </div>
+      {(photoCopies.pending > 0 || photoCopies.failed > 0) && (
+        <p className="mt-4 rounded-sm border border-carbon-700 bg-carbon-850 px-4 py-3 text-sm text-zinc-300">
+          {photoCopies.pending > 0 && <>{photoCopies.pending} photo{photoCopies.pending === 1 ? " is" : "s are"} being copied into Roost. </>}
+          {photoCopies.failed > 0 && (
+            <span className="text-amber-300">
+              {photoCopies.failed} photo link{photoCopies.failed === 1 ? "" : "s"} couldn&apos;t be copied (the website refused, or it isn&apos;t an image). Those listings still show the original link; check
+              their photos or upload them instead.
+            </span>
+          )}
+        </p>
+      )}
       {sp.saved && <p className="mt-4 rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">Saved. It&apos;s live on Roost now.</p>}
 
       <AutoSubmitForm className="card mt-6 grid gap-3 p-4 sm:grid-cols-3">
@@ -84,10 +98,9 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
               <tr key={l.id} className="hover:bg-carbon-850">
                 <td className="p-3">
                   <div className="flex items-center gap-3">
-                    <div className="h-12 w-16 shrink-0 overflow-hidden rounded-sm bg-carbon-950">
+                    <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-sm bg-carbon-950">
                       {l.photos[0] ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={l.photos[0]} alt="" className="h-full w-full object-cover" />
+                        <Photo src={l.photos[0]} alt="" sizes="64px" />
                       ) : (
                         <VehicleArt category={l.model.category} className="h-full w-full" />
                       )}

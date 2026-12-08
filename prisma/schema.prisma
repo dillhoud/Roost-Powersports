@@ -325,3 +325,28 @@ model DealerApplication {
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 }
+
+enum PhotoCopyStatus {
+  pending
+  done
+  failed
+}
+
+/// A dealer photo link (e.g. from a CSV import) being copied into Roost's own storage,
+/// so listings don't break when the dealer's website changes.
+model PhotoCopy {
+  id        String          @id @default(cuid())
+  dealerId  String
+  /// The link the dealer gave us
+  sourceUrl String
+  /// Our copy, once done
+  url       String?
+  status    PhotoCopyStatus @default(pending)
+  attempts  Int             @default(0)
+  error     String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([dealerId, sourceUrl])
+  @@index([status, createdAt])
+}

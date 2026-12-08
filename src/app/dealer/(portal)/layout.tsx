@@ -1,11 +1,18 @@
 import Link from "next/link";
+import { after } from "next/server";
+import { copyPendingPhotos, photoCopyStatus } from "@/lib/photo-copy";
 import { requireDealer } from "@/lib/dealer-auth";
 import { prisma } from "@/lib/db";
 import { dealerLogout } from "../actions";
 
+// Gives background photo copying (started after saves and uploads) room to finish.
+export const maxDuration = 60;
+
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const dealer = await requireDealer();
-  const newLeads = await prisma.lead.count({ where: { dealerId: dealer.id, status: "new" } });
+  const [newLeads, photos] = await Promise.all([prisma.lead.count({ where: { dealerId: dealer.id, status: "new" } }), photoCopyStatus(dealer.id)]);
+  // Pick up any photo copying an earlier request didn't finish.
+  if (photos.pending) after(() => copyPendingPhotos({ dealerId: dealer.id, budgetMs: 40_000 }).catch(() => {}));
   const nav = [
     { href: "/dealer", label: "Dashboard" },
     { href: "/dealer/inventory", label: "Inventory" },

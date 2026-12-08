@@ -1,3 +1,4 @@
+import { Photo } from "./Photo";
 import Link from "next/link";
 import { JUST_LISTED_DAYS, STALE_DAYS, lastDropDaysAgo, type Listing } from "@/lib/listings";
 import { estPayment } from "@/lib/finance";
@@ -9,9 +10,8 @@ export function ListingCard({ l, distance }: { l: Listing; distance?: number }) 
   return (
     <Link href={`/listings/${l.id}`} className="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md sm:flex-row">
       {l.photos[0] ? (
-        <div className="h-48 shrink-0 overflow-hidden bg-carbon-950 sm:h-auto sm:min-h-40 sm:w-56">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={l.photos[0]} alt={`${l.year} ${l.model.make} ${l.model.model}`} loading="lazy" className="h-full w-full object-cover transition group-hover:scale-[1.02]" />
+        <div className="relative h-48 shrink-0 overflow-hidden bg-carbon-950 sm:h-auto sm:min-h-40 sm:w-56">
+          <Photo src={l.photos[0]} alt={`${l.year} ${l.model.make} ${l.model.model}`} sizes="(min-width: 640px) 224px, 100vw" className="object-cover transition group-hover:scale-[1.02]" />
         </div>
       ) : (
         <VehicleArt category={l.model.category} color={l.color} className="h-40 sm:h-auto sm:w-56 sm:shrink-0" />

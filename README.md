@@ -28,6 +28,11 @@ Roost lists **dealer inventory only**. The flow:
 4. **Buyers contact the dealer** from the listing page. The lead is saved, shown in the dealer's portal and Admin → Leads, and emailed to the dealer (with reply-to set to the buyer) when email is set up. A hidden spam trap and a per-visitor limit keep junk out.
 5. Every dealer gets a **public page** at `/dealers/<name>` with their details and inventory, plus a directory at `/dealers`.
 
+**Photos** live in Vercel Blob; the database stores only their links, so moving to another image host later is a data migration, not a rebuild.
+- **Thumbnails:** listing cards, the gallery and the dealer portal load resized WebP versions (e.g. a 150 KB photo becomes ~40 KB on a search card). Only photos in your own Blob store are resized; the site refuses to resize images from other websites, so it can't be abused as a free image proxy. Few sizes are generated and they're cached for a month, to keep Vercel image-optimization usage low.
+- **Copying dealer photo links:** links in CSV uploads (and pasted links) point at the dealer's own website, which breaks when they redesign or delete a sold unit. Roost copies each one into Blob in the background (saving never waits), then swaps the copy into every listing that uses it. The same link is only ever copied once per dealer, so re-uploading a file doesn't re-copy anything. Copying resumes when the dealer opens their portal, plus a daily backstop job (`/api/cron/copy-photos`).
+- **Safety:** the copier only fetches public http(s) addresses on standard ports (internal and cloud-metadata addresses are blocked, every redirect is re-checked), caps files at 15 MB, and only accepts real JPEG/PNG/WebP/GIF/AVIF bytes (never SVG). Links that can't work (not an image, blocked, 404) fail at once and the dealer sees "couldn't be copied" on their inventory page; temporary errors are retried up to 3 times.
+
 **Sample listings** show only until the first dealer has a live unit, with a "Preview: sample listings" notice on search. After that the site shows real dealer inventory only (`SAMPLE_LISTINGS=off` turns samples off entirely).
 
 **Security**: dealer passwords are hashed (scrypt); sessions are signed and end when the password changes; every portal page and action re-checks the session and only touches that dealer's own units and leads (tested: another dealer gets "not found").
@@ -39,7 +44,8 @@ Needs the database and `ADMIN_PASSWORD` from the Admin setup below, then:
 | Setting | What it does | Without it |
 | --- | --- | --- |
 | `SESSION_SECRET` | Signs dealer logins (any long random text) | Uses a key derived from `ADMIN_PASSWORD` |
-| **Storage → Blob** store | Dealers upload photos from their phone or computer (resized to 2000px first) | Dealers paste photo links |
+| **Storage → Blob** store | Photo uploads (resized to 2000px in the browser first), copying dealer photo links into your storage, and resized thumbnails | Dealers paste photo links, shown as-is |
+| `CRON_SECRET` | Locks the daily jobs (offer pages, photo copying) to Vercel's scheduler | Jobs only accept Vercel's scheduler user agent |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Emails each lead to the dealer, and applications to you | Leads are still saved and shown in the portal |
 | `ADMIN_EMAIL` | Where new dealer applications are emailed | Check Admin → Applications |
 | `SITE_URL` | Your domain, for links in emails | Uses the Vercel URL |

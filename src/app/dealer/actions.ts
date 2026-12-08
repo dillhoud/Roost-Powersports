@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { CITIES } from "@/lib/listings";
 import { csvRecords, normalizeHeader } from "@/lib/csv";
@@ -17,6 +18,7 @@ import {
   verifyPassword,
 } from "@/lib/dealer-auth";
 import { parseListingInput, type ListingInput } from "@/lib/listing-input";
+import { copyPendingPhotos, resolvePhotoMap, resolvePhotos } from "@/lib/photo-copy";
 
 const today = () => new Date().toISOString().slice(0, 10);
 type PricePoint = { date: string; price: number };
@@ -24,6 +26,14 @@ type PricePoint = { date: string; price: number };
 /** Public pages that show inventory. */
 function refreshPublic() {
   revalidatePath("/", "layout");
+}
+
+/** Copy dealer photo links into our storage once the response has gone out. */
+function copyPhotosLater(dealerId: string) {
+  after(async () => {
+    const r = await copyPendingPhotos({ dealerId, budgetMs: 40_000 }).catch((e) => (console.error("Photo copy failed", e), null));
+    if (r?.copied) refreshPublic();
+  });
 }
 
 // ── session ──────────────────────────────────────────────
@@ -110,6 +120,8 @@ export async function saveListing(_prev: ListingFormState, fd: FormData): Promis
   const id = String(fd.get("id") ?? "");
   const { data, errors } = parseListingInput(formRecord(fd));
   if (!data) return { errors };
+  const resolved = await resolvePhotos(dealer.id, data.photos);
+  data.photos = resolved.photos;
 
   const existing = id ? await prisma.listing.findFirst({ where: { id, dealerId: dealer.id } }) : null;
   if (id && !existing) return { errors: ["That listing wasn't found in your inventory."] };
@@ -134,6 +146,7 @@ export async function saveListing(_prev: ListingFormState, fd: FormData): Promis
     throw e;
   }
   refreshPublic();
+  if (resolved.pending) copyPhotosLater(dealer.id);
   redirect(`/dealer/inventory?saved=1`);
 }
 
@@ -170,6 +183,8 @@ export interface ImportState {
   updated?: number;
   unchanged?: number;
   markedSold?: number;
+  /** Photo links queued to be copied into Roost's storage. */
+  photosQueued?: number;
   skipped?: { row: number; reasons: string[] }[];
   error?: string;
 }
@@ -196,8 +211,13 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
   const out: ImportState = { done: true, created: 0, updated: 0, unchanged: 0, markedSold: 0, skipped: [] };
   const seen = new Set<string>();
 
-  for (const [i, rec] of records.entries()) {
-    const { data, errors } = parseListingInput(rec);
+  // Parse every row first, so all photo links can be looked up in one go.
+  const parsed = records.map((rec) => parseListingInput(rec));
+  const { map: copies, pending } = await resolvePhotoMap(dealer.id, parsed.flatMap((p) => p.data?.photos ?? []));
+  out.photosQueued = pending;
+
+  for (const [i, { data, errors }] of parsed.entries()) {
+    if (data) data.photos = data.photos.map((u) => copies.get(u) ?? u);
     const row = i + 2; // header is row 1
     if (!data) {
       out.skipped!.push({ row, reasons: errors });
@@ -246,6 +266,7 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
     }
   }
   refreshPublic();
+  if (pending) copyPhotosLater(dealer.id);
   return out;
 }
 

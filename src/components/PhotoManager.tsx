@@ -1,5 +1,6 @@
 "use client";
 
+import { Photo } from "./Photo";
 import { useRef, useState } from "react";
 
 /**
@@ -61,8 +62,7 @@ export function PhotoManager({ initial, dealerId, uploadsEnabled }: { initial: s
           {photos.map((p, i) => (
             <li key={p + i} className="overflow-hidden rounded-sm border border-carbon-700 bg-carbon-950">
               <div className="relative aspect-[4/3]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p} alt="" className="h-full w-full object-cover" />
+                <Photo src={p} alt="" sizes="200px" />
                 {i === 0 && <span className="absolute left-1 top-1 rounded-sm bg-brand-500 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">Cover</span>}
               </div>
               <div className="flex justify-between gap-1 p-1 text-xs">

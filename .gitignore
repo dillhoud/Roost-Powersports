@@ -43,3 +43,6 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# photos copied locally during development (LOCAL_PHOTO_STORAGE=1)
+/public/uploads/
