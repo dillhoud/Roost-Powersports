@@ -5,6 +5,7 @@ import { CATALOG, categoryLabel, getModel } from "@/data/catalog";
 import { promoTypeLabel } from "@/data/promos";
 import { getIssues, getPromos } from "@/lib/content";
 import { marketStats } from "@/lib/listings";
+import { getInventory } from "@/lib/inventory";
 import { filterReviews, scoreFor, SUB_LABELS, SUB_RATINGS } from "@/lib/reviews";
 import { first, cad, withParams } from "@/lib/format";
 import { AutoSubmitForm } from "@/components/AutoSubmitForm";
@@ -35,7 +36,7 @@ export default async function ModelPage({ params, searchParams }: Props) {
   if (!m) notFound();
   const s = scoreFor(slug);
   const issues = await getIssues(slug);
-  const market = marketStats(slug);
+  const market = marketStats(await getInventory(), slug);
   const promos = (await getPromos(m.make)).filter((p) => p.categories.includes(m.category));
   const reviews = filterReviews({ ...parseReviewFilters(sp), model: slug, category: undefined, make: [] });
   const page = Math.max(1, Number(first(sp.page) ?? 1));

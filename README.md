@@ -12,6 +12,46 @@ Roost covers Canada only:
 - Offers link to the brands' Canadian sites and use Canadian eligibility (Canadian Armed Forces, paramedics, registered farms).
 - Recalls refer to **Transport Canada**.
 
+## Dealers — how the marketplace works
+
+Roost lists **dealer inventory only**. The flow:
+
+1. **A dealer applies** at `/dealers/join` (linked as "For dealers" in the header). Applications land in **Admin → Applications**, and are emailed to `ADMIN_EMAIL` if email is set up.
+2. **You create their account**: Admin → Applications → **Create their account** (prefilled from the application), or Admin → Dealers → **Add dealer**. You get a one-time password to send them. **Reset password** makes a new one and logs them out everywhere.
+3. **The dealer logs in** at `/dealer/login` and gets a portal:
+   - **Dashboard**: units live, listing views, leads, plus what to act on: units priced above market, units with no photos, units with lots of views but no leads.
+   - **Inventory**: every unit with photo, price, deal rating, views, leads and days listed; one-click **Pending / Sold / Relist**.
+   - **Add unit**: a full form (type, year, make, model, trim, price, hours/km, condition, owners, service records, VIN, stock #, features, description, photos, financing/delivery, status). It's matched to the research catalog automatically, which turns on the deal rating; the dealer can pick the model or choose "none".
+   - **Upload CSV**: re-uploadable inventory file, matched by Stock # (or VIN) so units update instead of duplicating. Accepts common dealer-system column names (*Stock No, Unit Type, Internet Price, Odometer, Image URLs…*). Price changes are recorded as price drops. Optional "this is my complete inventory" marks missing units sold. Template at `/dealer/template.csv`.
+   - **Leads**: every enquiry with phone, trade-in and financing interest; mark contacted / won / lost.
+   - **Settings**: dealership details, where leads are emailed, default financing/delivery, password.
+4. **Buyers contact the dealer** from the listing page. The lead is saved, shown in the dealer's portal and Admin → Leads, and emailed to the dealer (with reply-to set to the buyer) when email is set up. A hidden spam trap and a per-visitor limit keep junk out.
+5. Every dealer gets a **public page** at `/dealers/<name>` with their details and inventory, plus a directory at `/dealers`.
+
+**Photos** live in Vercel Blob; the database stores only their links, so moving to another image host later is a data migration, not a rebuild.
+- **Thumbnails:** listing cards, the gallery and the dealer portal load resized WebP versions (e.g. a 150 KB photo becomes ~40 KB on a search card). Only photos in your own Blob store are resized; the site refuses to resize images from other websites, so it can't be abused as a free image proxy. Few sizes are generated and they're cached for a month, to keep Vercel image-optimization usage low.
+- **Copying dealer photo links:** links in CSV uploads (and pasted links) point at the dealer's own website, which breaks when they redesign or delete a sold unit. Roost copies each one into Blob in the background (saving never waits), then swaps the copy into every listing that uses it. The same link is only ever copied once per dealer, so re-uploading a file doesn't re-copy anything. Copying resumes when the dealer opens their portal, plus a daily backstop job (`/api/cron/copy-photos`).
+- **Safety:** the copier only fetches public http(s) addresses on standard ports (internal and cloud-metadata addresses are blocked, every redirect is re-checked), caps files at 15 MB, and only accepts real JPEG/PNG/WebP/GIF/AVIF bytes (never SVG). Links that can't work (not an image, blocked, 404) fail at once and the dealer sees "couldn't be copied" on their inventory page; temporary errors are retried up to 3 times.
+
+**Sample listings** show only until the first dealer has a live unit, with a "Preview: sample listings" notice on search. After that the site shows real dealer inventory only (`SAMPLE_LISTINGS=off` turns samples off entirely).
+
+**Security**: dealer passwords are hashed (scrypt); sessions are signed and end when the password changes; every portal page and action re-checks the session and only touches that dealer's own units and leads (tested: another dealer gets "not found").
+
+### Switching dealers on (Vercel)
+
+Needs the database and `ADMIN_PASSWORD` from the Admin setup below, then:
+
+| Setting | What it does | Without it |
+| --- | --- | --- |
+| `SESSION_SECRET` | Signs dealer logins (any long random text) | Uses a key derived from `ADMIN_PASSWORD` |
+| **Storage → Blob** store | Photo uploads (resized to 2000px in the browser first), copying dealer photo links into your storage, and resized thumbnails | Dealers paste photo links, shown as-is |
+| `CRON_SECRET` | Locks the daily jobs (offer pages, photo copying) to Vercel's scheduler | Jobs only accept Vercel's scheduler user agent |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Emails each lead to the dealer, and applications to you | Leads are still saved and shown in the portal |
+| `ADMIN_EMAIL` | Where new dealer applications are emailed | Check Admin → Applications |
+| `SITE_URL` | Your domain, for links in emails | Uses the Vercel URL |
+
+For email, create a free [Resend](https://resend.com) account, verify your domain, and set `EMAIL_FROM` to an address on it (e.g. `Roost <leads@roost.ca>`).
+
 ## What's in it
 
 | Page | What it does |
@@ -25,6 +65,9 @@ Roost covers Canada only:
 | `/research/[slug]` | Full model report: sub-ratings, new/used prices, current offers, common problems, filterable reviews |
 | `/reviews` | All owner reviews. Filter by riding style (mud, dunes, trail, mountain…), rider experience, model year, minimum stars, verified owners, and "only reviews that mention problems". You can also sort by what matters most to you (e.g. best reliability first) |
 | `/issues` | **Buyer's checklist** (named "Known issues" before): a searchable database of what to check on each model: symptoms, usual fix, typical cost, how much it's discussed, sources, recalls vs. bulletins vs. owner reports. Filter by model year |
+| `/dealers`, `/dealers/[slug]` | Dealer directory and each dealer's public page with their inventory |
+| `/dealers/join` | "For dealers" page and application form |
+| `/dealer/*` | Dealer portal (login required): dashboard, inventory, add unit, CSV upload, leads, settings |
 | `/deals` | Rebates, promo APR, and pro/industry, military, first-responder, farm & ag, loyalty and racer programs, filtered by "I am…" |
 
 Filters apply instantly as you change them, the URLs can be shared, and everything still works with JavaScript turned off.
@@ -106,13 +149,13 @@ This is a **working prototype on sample data**:
 - `src/data/issues.ts` — common problems written as recurring owner-discussion themes. Mention counts are illustrative, and there are no thread links.
 - `src/data/promos.ts` — offers are **illustrative**. "Verify" links go to each brand's site.
 - Listings (`src/lib/listings.ts`) are dealer-only. Each has trim, VIN/serial, price type (negotiable or no-haggle), condition grade, number of owners, service records, modifications, financing and delivery flags, dealer postal code, listed/updated dates and a status (active, pending, sold, expired). Sold and expired listings are hidden from search.
-- Listings and reviews (`src/lib/reviews.ts`) are **generated** with a seeded random generator, so they stay the same between runs.
+- Listings come from dealers (database). Until the first dealer has a live unit, generated sample listings show instead, with a notice. Reviews (`src/lib/reviews.ts`) are still **generated** sample data.
 
 The market-value model (`estimateMarketValue`) uses MSRP, a depreciation rate for each model, age, and hours/km compared with typical use. Deal ratings compare the asking price to that estimate.
 
 ## Going to production — next steps
 
-1. **Real listings:** dealer inventory feeds (DMS exports or partners such as Dealer Spike/ARI) or a dealer posting form. Roost lists dealer inventory only.
+1. **Automatic inventory feeds:** dealers upload CSVs today. Next: scheduled pulls from dealer systems (Lightspeed, DealerSpike/ARI feeds) so inventory stays in sync without uploads.
 2. **Market value:** train it on real sold and listed prices (and Canadian Black Book powersports values if licensed) instead of the formula.
 3. **Common issues:** collect Reddit posts through the official Reddit API (respect its terms and rate limits) and forums where permitted. Group them into themes with an LLM, link to the original sources, and have a person review them. Pull recalls from Transport Canada's motor vehicle recalls database.
 4. **Reviews:** user accounts, VIN or receipt check for the "verified owner" badge, and moderation.

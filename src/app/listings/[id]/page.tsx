@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { promoTypeLabel } from "@/data/promos";
 import { getIssues, getPromos } from "@/lib/content";
-import { getListing, liveListings, timeOnMarket } from "@/lib/listings";
+import { liveListings, timeOnMarket } from "@/lib/listings";
+import { findListing, getInventory } from "@/lib/inventory";
+import { hasDb, prisma } from "@/lib/db";
+import { ListingGallery } from "@/components/ListingGallery";
+import { LeadForm } from "@/components/LeadForm";
 import { bestPromoRate } from "@/lib/finance";
 import { CATEGORIES } from "@/data/catalog";
 import { PaymentCalculator } from "@/components/PaymentCalculator";
@@ -20,23 +25,30 @@ import { ListingCard } from "@/components/ListingCard";
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const l = getListing((await params).id);
+  const l = await findListing((await params).id);
   return { title: l ? `${l.year} ${l.model.make} ${l.model.model} — ${cad(l.price)}` : "Listing" };
 }
 
 export default async function ListingPage({ params }: Props) {
-  const l = getListing((await params).id);
+  const { id } = await params;
+  const all = await getInventory();
+  const l = all.find((x) => x.id === id);
   if (!l) notFound();
+  // Count a view for real listings, after the page has been sent.
+  if (l.real && hasDb) after(() => prisma.listing.update({ where: { id: l.id }, data: { views: { increment: 1 } } }).catch(() => {}));
   const m = l.model;
-  const issues = await getIssues(m.slug);
-  const score = scoreFor(m.slug);
+  /** In the research catalog: has ratings, a buyer's checklist and comparisons. */
+  const inCatalog = Boolean(m.slug);
+  const issues = inCatalog ? await getIssues(m.slug) : [];
+  const score = inCatalog ? scoreFor(m.slug) : null;
   const promos = (await getPromos(m.make)).filter((p) => p.categories.includes(m.category));
-  const similar = liveListings()
-    .filter((x) => x.modelSlug === m.slug && x.id !== l.id)
+  const sameModel = (x: typeof l) => (inCatalog ? x.modelSlug === m.slug : x.model.make === m.make && x.model.model === m.model);
+  const similar = liveListings(all)
+    .filter((x) => sameModel(x) && x.id !== l.id)
     .sort((a, b) => Math.abs(a.year - l.year) - Math.abs(b.year - l.year))
     .slice(0, 3);
   const pct = Math.round((Math.abs(l.savings) / l.marketValue) * 100);
-  const tom = timeOnMarket(l);
+  const tom = timeOnMarket(all, l);
   const gone = l.status === "sold" || l.status === "expired";
   const plural = CATEGORIES.find((c) => c.id === m.category)!.plural;
   const peerPlural = plural === "ATVs" ? plural : plural.toLowerCase();
@@ -48,14 +60,25 @@ export default async function ListingPage({ params }: Props) {
       <nav className="mb-4 text-sm text-zinc-500">
         <Link href="/listings" className="hover:underline">Buy</Link> /{" "}
         <Link href={`/listings?category=${m.category}`} className="hover:underline">{m.category.toUpperCase()}</Link> /{" "}
-        <Link href={`/listings?model=${m.slug}`} className="hover:underline">{m.make} {m.model}</Link>
+        {inCatalog ? <Link href={`/listings?model=${m.slug}`} className="hover:underline">{m.make} {m.model}</Link> : <span>{m.make} {m.model}</span>}
       </nav>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
-          <div className="card overflow-hidden">
-            <VehicleArt category={m.category} color={l.color} className="h-72 md:h-96" />
-          </div>
+          {l.photos.length > 0 ? (
+            <ListingGallery photos={l.photos} alt={`${l.year} ${m.make} ${m.model} ${l.trim}`.trim()} />
+          ) : (
+            <div className="card overflow-hidden">
+              <VehicleArt category={m.category} color={l.color} className="h-72 md:h-96" />
+            </div>
+          )}
+
+          {l.description && (
+            <div className="card p-6">
+              <h2 className="text-lg font-bold">From the dealer</h2>
+              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-zinc-300">{l.description}</p>
+            </div>
+          )}
 
           <div className="card p-6">
             <h2 className="text-lg font-bold">Overview</h2>
@@ -64,15 +87,20 @@ export default async function ListingPage({ params }: Props) {
                 ["Trim / package", l.trim],
                 ["Condition", l.condition === "new" ? "New" : `Used · ${l.grade}`],
                 [l.usageUnit === "hrs" ? "Hours" : "Kilometres", num(l.usage)],
-                ["Engine", m.engine],
-                ["Horsepower", m.hp ? `${m.hp} hp` : "—"],
-                ["Seats", m.seats ?? (m.category === "motorcycle" ? 2 : 1)],
+                ...(inCatalog
+                  ? [
+                      ["Engine", m.engine],
+                      ["Horsepower", m.hp ? `${m.hp} hp` : "—"],
+                      ["Seats", m.seats ?? (m.category === "motorcycle" ? 2 : 1)],
+                    ]
+                  : []),
                 ["Colour", l.color],
                 ["Title", l.titleStatus],
                 ["Owners", l.owners === 0 ? "None (new)" : l.owners === 1 ? "1 owner" : `${l.owners} owners`],
                 ["Service records", l.condition === "new" ? "—" : { full: "Full history", partial: "Some records", none: "None provided" }[l.serviceRecords]],
                 ["VIN / serial", l.vin ? <span className="break-all font-mono text-xs">{l.vin}</span> : "Ask the dealer"],
-                ["Segment", m.segment],
+                ...(l.stockNumber ? [["Stock #", l.stockNumber]] : []),
+                ...(inCatalog ? [["Segment", m.segment]] : []),
               ].map(([k, v]) => (
                 <div key={k as string}>
                   <dt className="text-zinc-500">{k}</dt>
@@ -88,6 +116,7 @@ export default async function ListingPage({ params }: Props) {
             )}
           </div>
 
+          {inCatalog && (
           <div className="card p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-bold">Buyer&apos;s checklist for the {m.make} {m.model}</h2>
@@ -102,6 +131,7 @@ export default async function ListingPage({ params }: Props) {
               {issues.map((i) => <IssueCard key={i.id} issue={i} highlightYear={l.year} />)}
             </div>
           </div>
+          )}
         </div>
 
         {/* Sidebar */}
@@ -116,6 +146,8 @@ export default async function ListingPage({ params }: Props) {
             <p className="text-sm text-zinc-500">{l.city.name}, {l.city.province} · listed {l.daysOnMarket} days ago</p>
             <div className="mt-4 text-3xl font-extrabold">{cad(l.price)}</div>
             {l.priceDrop > 0 && <div className="text-sm font-semibold text-emerald-400">↓ Dropped {cad(l.priceDrop)}</div>}
+            {l.deal ? (
+            <>
             <div className="mt-4"><DealBadge deal={l.deal} size="lg" /></div>
             <p className="mt-3 text-sm text-zinc-400">
               {pct === 0 ? (
@@ -126,13 +158,17 @@ export default async function ListingPage({ params }: Props) {
               <b>{cad(l.marketValue)}</b> for a {l.year} with {num(l.usage)} {l.usageUnit}.
             </p>
             <div className="mt-4"><DealMeter price={l.price} market={l.marketValue} /></div>
+            </>
+            ) : (
+              <p className="mt-4 text-xs text-zinc-500">No deal rating: we don&apos;t have enough market data for this model yet.</p>
+            )}
             <div className="mt-5 grid gap-2">
               {gone ? (
-                <a href={`/listings?model=${m.slug}`} className="btn-primary">See similar {m.model} listings</a>
+                <a href={inCatalog ? `/listings?model=${m.slug}` : `/listings?q=${encodeURIComponent(m.model)}`} className="btn-primary">See similar {m.model} listings</a>
               ) : (
                 <>
-                  <button className="btn-primary">Contact dealer</button>
-                  <button className="btn-ghost">Check availability</button>
+                  <a href="#contact" className="btn-primary">Contact dealer</a>
+                  {l.dealerPhone && <a href={`tel:${l.dealerPhone.replace(/[^\d+]/g, "")}`} className="btn-ghost">Call {l.dealerPhone}</a>}
                 </>
               )}
             </div>
@@ -142,11 +178,26 @@ export default async function ListingPage({ params }: Props) {
               <li className={l.delivery ? "chip border-emerald-500/30 text-emerald-300" : "chip"}>{l.delivery ? "Delivery available" : "Pickup only"}</li>
             </ul>
             <div className="mt-4 border-t border-carbon-800 pt-4 text-sm">
-              <div className="font-semibold">{l.seller}</div>
+              {l.dealerSlug ? (
+                <Link href={`/dealers/${l.dealerSlug}`} className="font-semibold hover:text-brand-400">{l.seller} →</Link>
+              ) : (
+                <div className="font-semibold">{l.seller}</div>
+              )}
               <div className="text-zinc-500">Dealer · {l.city.name}, {l.city.province} {l.postalCode}</div>
               <div className="mt-1 text-xs text-zinc-600">Listed {shortDate(l.listedAt)} · updated {shortDate(l.updatedAt)}</div>
             </div>
           </div>
+
+          {!gone && (
+            <div id="contact" className="card scroll-mt-24 p-5">
+              <h2 className="font-bold">Contact {l.seller}</h2>
+              {l.real ? (
+                <LeadForm listingId={l.id} dealerName={l.seller} listingTitle={`${l.year} ${m.make} ${m.model} ${l.trim}`.trim()} />
+              ) : (
+                <p className="mt-2 text-sm text-zinc-500">This is a sample listing, shown while dealers join Roost, so there&apos;s no dealer to contact yet.</p>
+              )}
+            </div>
+          )}
 
           <div className="card p-5 text-sm">
             <div className="flex items-baseline justify-between gap-2">
@@ -190,6 +241,7 @@ export default async function ListingPage({ params }: Props) {
 
           {!gone && <PaymentCalculator price={l.price} condition={l.condition} financing={l.financing} province={l.city.province} promo={promoRate} />}
 
+          {inCatalog && (
           <Link
             href={`/value?model=${m.slug}&year=${l.year}&usage=${l.usage}`}
             className="card block p-5 text-sm transition hover:border-brand-500"
@@ -198,6 +250,9 @@ export default async function ListingPage({ params }: Props) {
             <div className="mt-1 text-zinc-500">See what your machine is worth →</div>
           </Link>
 
+          )}
+
+          {score && (
           <Link href={`/research/${m.slug}`} className="card block p-5 transition hover:border-brand-500">
             <div className="text-sm font-bold">Owner rating</div>
             <div className="mt-1 flex items-center gap-2">
@@ -206,6 +261,7 @@ export default async function ListingPage({ params }: Props) {
               <span className="text-sm text-zinc-500">{score.count} reviews · {score.recommendPct}% recommend</span>
             </div>
           </Link>
+          )}
 
           {promos.length > 0 && (
             <div className="card p-5">

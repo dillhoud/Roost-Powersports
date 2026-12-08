@@ -69,8 +69,10 @@ export interface Listing {
   year: number;
   condition: "new" | "used";
   price: number;
+  /** Estimated market value. Equals the price when the model isn't in the research catalog (deal is then null). */
   marketValue: number;
-  deal: DealRating;
+  /** null when we can't rate it: the model isn't in the research catalog. */
+  deal: DealRating | null;
   savings: number; // marketValue - price (positive = under market)
   usage: number;
   usageUnit: "hrs" | "km";
@@ -101,6 +103,17 @@ export interface Listing {
   listedAt: string;
   updatedAt: string;
   history: { daysAgo: number; price: number }[];
+  /** Photo URLs, cover first. Empty for sample listings. */
+  photos: string[];
+  description: string;
+  /** True for real dealer inventory, false for generated sample listings. */
+  real: boolean;
+  /** Real listings only. */
+  dealerId?: string;
+  dealerSlug?: string;
+  dealerPhone?: string;
+  stockNumber?: string;
+  views?: number;
 }
 
 export type ConditionGrade = "New" | "Excellent" | "Very good" | "Good" | "Fair";
@@ -189,6 +202,9 @@ function generateForModel(m: VehicleModel): Listing[] {
             { daysAgo: Math.floor(daysOnMarket / 2), price },
           ]
         : [{ daysAgo: daysOnMarket, price }],
+      photos: [],
+      description: "",
+      real: false,
     });
     out[out.length - 1].postalCode = postalFor(out[out.length - 1]);
   }
@@ -226,18 +242,15 @@ function dealerDetails(m: VehicleModel, id: string, isNew: boolean, oneOwner: bo
 }
 
 let cache: Listing[] | null = null;
-export function allListings(): Listing[] {
+/** Generated sample inventory, used until real dealers have listings. */
+export function sampleListings(): Listing[] {
   if (!cache) cache = CATALOG.flatMap(generateForModel);
   return cache;
 }
 
 /** Listings buyers can still act on: active, or pending sale. Sold and expired ones are hidden from search. */
-export function liveListings(): Listing[] {
-  return allListings().filter((l) => l.status === "active" || l.status === "pending");
-}
-
-export function getListing(id: string) {
-  return allListings().find((l) => l.id === id);
+export function liveListings(all: Listing[]): Listing[] {
+  return all.filter((l) => l.status === "active" || l.status === "pending");
 }
 
 export function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
@@ -278,11 +291,13 @@ export interface ListingFilters {
 }
 
 const DEAL_ORDER: Record<DealRating, number> = { great: 0, good: 1, fair: 2, high: 3, overpriced: 4 };
+/** Unrated listings sort after fair deals, ahead of high prices. */
+const dealOrder = (d: DealRating | null) => (d ? DEAL_ORDER[d] : 2.5);
 
-export function filterListings(f: ListingFilters) {
+export function filterListings(all: Listing[], f: ListingFilters) {
   const origin = f.near ? CITIES.find((c) => c.name === f.near) : undefined;
   const q = f.q?.trim().toLowerCase();
-  let rows = liveListings()
+  let rows = liveListings(all)
     .map((l) => ({ ...l, distance: origin ? distanceKm(origin, l.city) : undefined }))
     .filter((l) => {
       if (q && !`${l.year} ${l.model.make} ${l.model.model} ${l.trim} ${l.model.segment} ${l.vin ?? ""} ${l.seller}`.toLowerCase().includes(q)) return false;
@@ -290,7 +305,7 @@ export function filterListings(f: ListingFilters) {
       if (f.make?.length && !f.make.includes(l.model.make)) return false;
       if (f.model && l.modelSlug !== f.model) return false;
       if (f.condition && l.condition !== f.condition) return false;
-      if (f.deal?.length && !f.deal.includes(l.deal)) return false;
+      if (f.deal?.length && (!l.deal || !f.deal.includes(l.deal))) return false;
       if (f.minPrice && l.price < f.minPrice) return false;
       if (f.maxPrice && l.price > f.maxPrice) return false;
       if (f.minYear && l.year < f.minYear) return false;
@@ -306,7 +321,7 @@ export function filterListings(f: ListingFilters) {
       return true;
     });
   const sorters: Record<string, (a: (typeof rows)[0], b: (typeof rows)[0]) => number> = {
-    best: (a, b) => DEAL_ORDER[a.deal] - DEAL_ORDER[b.deal] || b.savings - a.savings,
+    best: (a, b) => dealOrder(a.deal) - dealOrder(b.deal) || b.savings - a.savings,
     "price-asc": (a, b) => a.price - b.price,
     "price-desc": (a, b) => b.price - a.price,
     "year-desc": (a, b) => b.year - a.year,
@@ -320,8 +335,8 @@ export function filterListings(f: ListingFilters) {
   return rows;
 }
 
-export function marketStats(slug: string) {
-  const ls = liveListings().filter((l) => l.modelSlug === slug);
+export function marketStats(all: Listing[], slug: string) {
+  const ls = liveListings(all).filter((l) => l.modelSlug === slug);
   const used = ls.filter((l) => l.condition === "used");
   const prices = used.map((l) => l.price).sort((a, b) => a - b);
   const avg = prices.length ? Math.round(prices.reduce((s, p) => s + p, 0) / prices.length) : 0;
@@ -349,8 +364,8 @@ export type MarketTimeLevel = "fresh" | "typical" | "long";
  * How long this listing has been up compared with others of the same type,
  * and what that means for a buyer.
  */
-export function timeOnMarket(l: Listing) {
-  const peers = liveListings().filter((x) => x.model.category === l.model.category);
+export function timeOnMarket(all: Listing[], l: Listing) {
+  const peers = liveListings(all).filter((x) => x.model.category === l.model.category);
   const days = peers.map((x) => x.daysOnMarket).sort((a, b) => a - b);
   const median = days[Math.floor(days.length / 2)];
   const longerThanPct = Math.round((peers.filter((x) => x.daysOnMarket < l.daysOnMarket).length / peers.length) * 100);
