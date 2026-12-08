@@ -181,3 +181,10 @@ model CatalogVersion {
 
   @@index([kind, status])
 }
+
+/// Small admin settings, e.g. the Google Sheet links for the spec database.
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

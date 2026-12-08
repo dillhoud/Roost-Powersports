@@ -84,6 +84,7 @@ A fitment-aware form for dealers to list a snowmobile. It narrows step by step: 
 - **Scope:** Canadian models only, 2024 onward. Ski-Doo 2023 couldn't be included anyway, because Ski-Doo no longer publishes 2023 specs online.
 - **Arctic Cat 2027 (Canada)** comes from Arctic Cat's Canadian model pages, read December 2026. It covers 11 families and 33 models, built from every published configuration: track, gauge, starter, reverse, power steering, front shocks and skis. Arctic Cat only publishes the current year, so 2024–2026 aren't included.
 - **Polaris** is still development seed data marked `seed_unverified`, because Polaris's site blocks automated access.
+- **Google Sheet spec database** (**Catalog → Import & JSON**): for brands whose websites can't be read automatically, keep specs in a Google Sheet with a *Models* tab and an *Equipment* tab, in plain wording such as "Gauge / display" and "Factory option". Share it as "Anyone with the link: Viewer", paste each tab's link, and click **Sync now**. The rows go into the draft: they replace that brand's unverified sample data and any earlier sync, new equipment wording is added automatically, and bad rows are listed by row number. Rows marked `verified: yes` are saved as admin verified; the rest are marked needs review.
 
 ### Catalog editor (`/admin/catalog`)
 
