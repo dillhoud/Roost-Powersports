@@ -1,7 +1,7 @@
 {
- "version": "2026.12-skidoo.2",
+ "version": "2026.12-skidoo-arcticcat.1",
  "market": "CA",
- "note": "Ski-Doo 2024-2027 (Canada) comes from Ski-Doo's own Canadian model pages, read December 2026: models, engines, tracks, gauge, starter, reverse, skis and front shocks. Rules where Ski-Doo lists several values without saying which is standard are marked 'unknown' (needs review). Polaris and Arctic Cat records are still development seed data marked seed_unverified. The catalog covers Canadian models from 2024 on.",
+ "note": "Ski-Doo 2024-2027 comes from Ski-Doo's Canadian model pages and Arctic Cat 2027 from Arctic Cat's Canadian model pages, both read December 2026. Arctic Cat only publishes the current model year, so its 2024-2026 models aren't included. Rules where Ski-Doo lists several values without saying which is standard are marked 'unknown' (needs review). Polaris records are still development seed data marked seed_unverified. The catalog covers Canadian models from 2024 on.",
  "manufacturers": [
   {
    "key": "arctic_cat",
@@ -82,6 +82,34 @@
     {
      "value": "no_gauge",
      "label": "No gauge"
+    },
+    {
+     "value": "ac_powersport",
+     "label": "Powersport gauge"
+    },
+    {
+     "value": "ac_sport",
+     "label": "Sport gauge"
+    },
+    {
+     "value": "ac_g8",
+     "label": "Arctic Cat G8 digital display (Garmin)"
+    },
+    {
+     "value": "ac_g8_no_grr",
+     "label": "Arctic Cat G8 digital display (Garmin), without GRR"
+    },
+    {
+     "value": "ac_deluxe_digital",
+     "label": "Deluxe digital gauge"
+    },
+    {
+     "value": "ac_digital",
+     "label": "Digital gauge"
+    },
+    {
+     "value": "ac_deluxe",
+     "label": "Deluxe gauge"
     }
    ]
   },
@@ -294,6 +322,50 @@
     {
      "value": "cobra_with_flexedge_1_75",
      "label": "Cobra with FlexEdge, 1.75 in. lugs"
+    },
+    {
+     "value": "arrowhead_1_3",
+     "label": "Arrowhead, 1.3 in. lugs"
+    },
+    {
+     "value": "arrowhead_1_25",
+     "label": "Arrowhead, 1.25 in. lugs"
+    },
+    {
+     "value": "powerclaw_2_6",
+     "label": "PowerClaw, 2.6 in. lugs"
+    },
+    {
+     "value": "hacksaw_1",
+     "label": "Hacksaw, 1 in. lugs"
+    },
+    {
+     "value": "challenger_2",
+     "label": "Challenger, 2 in. lugs"
+    },
+    {
+     "value": "powerclaw_3",
+     "label": "PowerClaw, 3 in. lugs"
+    },
+    {
+     "value": "ripsaw_ii_1_25",
+     "label": "Ripsaw II, 1.25 in. lugs"
+    },
+    {
+     "value": "custom_soucy_track_1_5",
+     "label": "Custom Soucy track, 1.5 in. lugs"
+    },
+    {
+     "value": "hurricane_1_75",
+     "label": "Hurricane, 1.75 in. lugs"
+    },
+    {
+     "value": "cobra_0_75",
+     "label": "Cobra, 0.75 in. lugs"
+    },
+    {
+     "value": "cobra_1_352",
+     "label": "Cobra, 1.352 in. lugs"
     }
    ]
   },
@@ -357,6 +429,24 @@
     {
      "value": "mechanical_reverse",
      "label": "Mechanical reverse"
+    },
+    {
+     "value": "push_button_reverse",
+     "label": "Push-button engine reverse"
+    }
+   ]
+  },
+  {
+   "key": "power_steering",
+   "label": "Power steering",
+   "values": [
+    {
+     "value": "no_eps",
+     "label": "No power steering"
+    },
+    {
+     "value": "eps",
+     "label": "Electronic power steering (EPS)"
     }
    ]
   },
@@ -428,6 +518,26 @@
     {
      "value": "hydraulic_twin_tube",
      "label": "Hydraulic twin-tube"
+    },
+    {
+     "value": "arctic_cat_ifp_1_5",
+     "label": "Arctic Cat IFP 1.5"
+    },
+    {
+     "value": "fox_1_5_iqs",
+     "label": "Fox 1.5 iQS"
+    },
+    {
+     "value": "fox_1_5_zero_qs3_qsr_lw",
+     "label": "Fox 1.5 Zero QS3-QSR LW"
+    },
+    {
+     "value": "ac5s",
+     "label": "AC5S"
+    },
+    {
+     "value": "fox_qs3r",
+     "label": "Fox QS3R"
     }
    ]
   },
@@ -506,6 +616,34 @@
     {
      "value": "pilot_5_7_slt",
      "label": "Pilot 5.7 SLT"
+    },
+    {
+     "value": "c_a_pro_xpt",
+     "label": "C&A Pro XPT"
+    },
+    {
+     "value": "g2_proclimb_7_in",
+     "label": "G2 ProClimb - 7 in"
+    },
+    {
+     "value": "trail_6_in",
+     "label": "Trail - 6 in"
+    },
+    {
+     "value": "protour_6_in",
+     "label": "ProTour - 6 in"
+    },
+    {
+     "value": "uhmw_material_with_single_keel_and_dual_sided_metal_lips_305_mm_12_in",
+     "label": "UHMW material with single keel and dual-sided metal lips / 305 mm (12 in)"
+    },
+    {
+     "value": "youth_4_in",
+     "label": "Youth - 4 in"
+    },
+    {
+     "value": "youth_5_in",
+     "label": "Youth - 5 in"
     }
    ]
   },
@@ -633,60 +771,6 @@
     {
      "key": "155",
      "label": "155 in track"
-    }
-   ],
-   "market": [
-    "CA"
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "ac-m8000-mountain-cat",
-   "manufacturer": "arctic_cat",
-   "family": "mountain_cat",
-   "familyLabel": "Mountain Cat",
-   "trim": "m8000_mountain_cat_alpha",
-   "trimLabel": "M 8000 Mountain Cat Alpha One",
-   "years": [
-    2024
-   ],
-   "engine": "8000-series C-TEC2 two-stroke",
-   "packages": [
-    {
-     "key": "146",
-     "label": "146 in track"
-    },
-    {
-     "key": "154",
-     "label": "154 in track"
-    },
-    {
-     "key": "165",
-     "label": "165 in track"
-    }
-   ],
-   "market": [
-    "CA"
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "ac-riot-8000",
-   "manufacturer": "arctic_cat",
-   "family": "riot",
-   "familyLabel": "Riot",
-   "trim": "riot_8000",
-   "trimLabel": "Riot 8000",
-   "years": [
-    2024
-   ],
-   "engine": "8000-series C-TEC2 two-stroke",
-   "packages": [
-    {
-     "key": "146",
-     "label": "146 in track"
     }
    ],
    "market": [
@@ -3606,6 +3690,809 @@
    ],
    "source": "skidoo-ca-site-2026-12",
    "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-bearcat_400-2027",
+   "manufacturer": "arctic_cat",
+   "family": "bearcat",
+   "familyLabel": "Bearcat",
+   "trim": "bearcat_400",
+   "trimLabel": "Bearcat 400",
+   "years": [
+    2027
+   ],
+   "engine": "397cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-bearcat_600_lt-2027",
+   "manufacturer": "arctic_cat",
+   "family": "bearcat",
+   "familyLabel": "Bearcat",
+   "trim": "bearcat_600_lt",
+   "trimLabel": "Bearcat 600 LT",
+   "years": [
+    2027
+   ],
+   "engine": "599cc 2-stroke",
+   "packages": [
+    {
+     "key": "154",
+     "label": "154 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-bearcat_858_lt-2027",
+   "manufacturer": "arctic_cat",
+   "family": "bearcat",
+   "familyLabel": "Bearcat",
+   "trim": "bearcat_858_lt",
+   "trimLabel": "Bearcat 858 LT",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "154",
+     "label": "154 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-el_tigre_600-2027",
+   "manufacturer": "arctic_cat",
+   "family": "el_tigre",
+   "familyLabel": "El Tigre",
+   "trim": "el_tigre_600",
+   "trimLabel": "El Tigré 600",
+   "years": [
+    2027
+   ],
+   "engine": "599cc 2-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-el_tigre_858-2027",
+   "manufacturer": "arctic_cat",
+   "family": "el_tigre",
+   "familyLabel": "El Tigre",
+   "trim": "el_tigre_858",
+   "trimLabel": "El Tigré 858",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 x 15 in. track"
+    },
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-hcr_858-2027",
+   "manufacturer": "arctic_cat",
+   "family": "hcr",
+   "familyLabel": "HCR",
+   "trim": "hcr_858",
+   "trimLabel": "HCR 858",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "154",
+     "label": "154 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-hcx_858-2027",
+   "manufacturer": "arctic_cat",
+   "family": "hcx",
+   "familyLabel": "HCX",
+   "trim": "hcx_858",
+   "trimLabel": "HCX 858",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-jag_400_sno_pro-2027",
+   "manufacturer": "arctic_cat",
+   "family": "jag",
+   "familyLabel": "Jag",
+   "trim": "jag_400_sno_pro",
+   "trimLabel": "Jag 400 Sno Pro",
+   "years": [
+    2027
+   ],
+   "engine": "397cc 2-stroke",
+   "packages": [
+    {
+     "key": "129",
+     "label": "129 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-jag_400-2027",
+   "manufacturer": "arctic_cat",
+   "family": "jag",
+   "familyLabel": "Jag",
+   "trim": "jag_400",
+   "trimLabel": "Jag 400",
+   "years": [
+    2027
+   ],
+   "engine": "397cc 2-stroke",
+   "packages": [
+    {
+     "key": "121",
+     "label": "121 x 14 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-m_400_alpha_one-2027",
+   "manufacturer": "arctic_cat",
+   "family": "m",
+   "familyLabel": "M",
+   "trim": "m_400_alpha_one",
+   "trimLabel": "M 400 Alpha One",
+   "years": [
+    2027
+   ],
+   "engine": "397cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-m_600_sno_pro_alpha_one-2027",
+   "manufacturer": "arctic_cat",
+   "family": "m",
+   "familyLabel": "M",
+   "trim": "m_600_sno_pro_alpha_one",
+   "trimLabel": "M 600 Sno Pro Alpha One",
+   "years": [
+    2027
+   ],
+   "engine": "599cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    },
+    {
+     "key": "154",
+     "label": "154 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-m_600_sno_pro-2027",
+   "manufacturer": "arctic_cat",
+   "family": "m",
+   "familyLabel": "M",
+   "trim": "m_600_sno_pro",
+   "trimLabel": "M 600 Sno Pro",
+   "years": [
+    2027
+   ],
+   "engine": "599cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    },
+    {
+     "key": "154",
+     "label": "154 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-m_858_sno_pro_alpha_one-2027",
+   "manufacturer": "arctic_cat",
+   "family": "m",
+   "familyLabel": "M",
+   "trim": "m_858_sno_pro_alpha_one",
+   "trimLabel": "M 858 Sno Pro Alpha One",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    },
+    {
+     "key": "154",
+     "label": "154 x 15 in. track"
+    },
+    {
+     "key": "165",
+     "label": "165 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-m_858_sno_pro-2027",
+   "manufacturer": "arctic_cat",
+   "family": "m",
+   "familyLabel": "M",
+   "trim": "m_858_sno_pro",
+   "trimLabel": "M 858 Sno Pro",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    },
+    {
+     "key": "154",
+     "label": "154 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-pantera_400-2027",
+   "manufacturer": "arctic_cat",
+   "family": "pantera",
+   "familyLabel": "Pantera",
+   "trim": "pantera_400",
+   "trimLabel": "Pantera 400",
+   "years": [
+    2027
+   ],
+   "engine": "397cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-pantera_7000-2027",
+   "manufacturer": "arctic_cat",
+   "family": "pantera",
+   "familyLabel": "Pantera",
+   "trim": "pantera_7000",
+   "trimLabel": "Pantera 7000",
+   "years": [
+    2027
+   ],
+   "engine": "7000 4-stroke (1049cc)",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-pantera_9000-2027",
+   "manufacturer": "arctic_cat",
+   "family": "pantera",
+   "familyLabel": "Pantera",
+   "trim": "pantera_9000",
+   "trimLabel": "Pantera 9000",
+   "years": [
+    2027
+   ],
+   "engine": "9000 Turbo 4-stroke (998cc)",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-thundercat-2027",
+   "manufacturer": "arctic_cat",
+   "family": "thundercat",
+   "familyLabel": "Thundercat",
+   "trim": "thundercat",
+   "trimLabel": "Thundercat",
+   "years": [
+    2027
+   ],
+   "engine": "9000 Turbo 4-stroke (998cc)",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 x 15 in. track"
+    },
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-widescape_ws_250-2027",
+   "manufacturer": "arctic_cat",
+   "family": "widescape",
+   "familyLabel": "Widescape",
+   "trim": "widescape_ws_250",
+   "trimLabel": "Widescape WS 250",
+   "years": [
+    2027
+   ],
+   "engine": "242cc 4-stroke",
+   "packages": [
+    {
+     "key": "105",
+     "label": "105 x 12 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-xf_400-2027",
+   "manufacturer": "arctic_cat",
+   "family": "xf",
+   "familyLabel": "XF",
+   "trim": "xf_400",
+   "trimLabel": "XF 400",
+   "years": [
+    2027
+   ],
+   "engine": "397cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-xf_600_sno_pro-2027",
+   "manufacturer": "arctic_cat",
+   "family": "xf",
+   "familyLabel": "XF",
+   "trim": "xf_600_sno_pro",
+   "trimLabel": "XF 600 Sno Pro",
+   "years": [
+    2027
+   ],
+   "engine": "599cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-xf_858_sno_pro-2027",
+   "manufacturer": "arctic_cat",
+   "family": "xf",
+   "familyLabel": "XF",
+   "trim": "xf_858_sno_pro",
+   "trimLabel": "XF 858 Sno Pro",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-xf_858-2027",
+   "manufacturer": "arctic_cat",
+   "family": "xf",
+   "familyLabel": "XF",
+   "trim": "xf_858",
+   "trimLabel": "XF 858",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-zr_120-2027",
+   "manufacturer": "arctic_cat",
+   "family": "zr",
+   "familyLabel": "ZR",
+   "trim": "zr_120",
+   "trimLabel": "ZR 120",
+   "years": [
+    2027
+   ],
+   "engine": "123cc 4-stroke",
+   "packages": [
+    {
+     "key": "67",
+     "label": "67 x 10 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-zr_200-2027",
+   "manufacturer": "arctic_cat",
+   "family": "zr",
+   "familyLabel": "ZR",
+   "trim": "zr_200",
+   "trimLabel": "ZR 200",
+   "years": [
+    2027
+   ],
+   "engine": "192cc 4-stroke",
+   "packages": [
+    {
+     "key": "93",
+     "label": "93 x 10 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-zr_600_r_xc_eps-2027",
+   "manufacturer": "arctic_cat",
+   "family": "zr",
+   "familyLabel": "ZR",
+   "trim": "zr_600_r_xc_eps",
+   "trimLabel": "ZR 600 R-XC EPS",
+   "years": [
+    2027
+   ],
+   "engine": "599cc 2-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-zr_600_sno_pro-2027",
+   "manufacturer": "arctic_cat",
+   "family": "zr",
+   "familyLabel": "ZR",
+   "trim": "zr_600_sno_pro",
+   "trimLabel": "ZR 600 Sno Pro",
+   "years": [
+    2027
+   ],
+   "engine": "599cc 2-stroke",
+   "packages": [
+    {
+     "key": "129",
+     "label": "129 x 15 in. track"
+    },
+    {
+     "key": "137",
+     "label": "137 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-zr_600-2027",
+   "manufacturer": "arctic_cat",
+   "family": "zr",
+   "familyLabel": "ZR",
+   "trim": "zr_600",
+   "trimLabel": "ZR 600",
+   "years": [
+    2027
+   ],
+   "engine": "599cc 2-stroke",
+   "packages": [
+    {
+     "key": "129",
+     "label": "129 x 15 in. track"
+    },
+    {
+     "key": "137",
+     "label": "137 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-zr_7000-2027",
+   "manufacturer": "arctic_cat",
+   "family": "zr",
+   "familyLabel": "ZR",
+   "trim": "zr_7000",
+   "trimLabel": "ZR 7000",
+   "years": [
+    2027
+   ],
+   "engine": "7000 4-stroke (1049cc)",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-zr_858_r_xc_eps-2027",
+   "manufacturer": "arctic_cat",
+   "family": "zr",
+   "familyLabel": "ZR",
+   "trim": "zr_858_r_xc_eps",
+   "trimLabel": "ZR 858 R-XC EPS",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-zr_858_sno_pro-2027",
+   "manufacturer": "arctic_cat",
+   "family": "zr",
+   "familyLabel": "ZR",
+   "trim": "zr_858_sno_pro",
+   "trimLabel": "ZR 858 Sno Pro",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "129",
+     "label": "129 x 15 in. track"
+    },
+    {
+     "key": "137",
+     "label": "137 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-zr_858_white_tiger-2027",
+   "manufacturer": "arctic_cat",
+   "family": "zr",
+   "familyLabel": "ZR",
+   "trim": "zr_858_white_tiger",
+   "trimLabel": "ZR 858 White Tiger",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 x 15 in. track"
+    },
+    {
+     "key": "146",
+     "label": "146 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "arcticcat-zr_858-2027",
+   "manufacturer": "arctic_cat",
+   "family": "zr",
+   "familyLabel": "ZR",
+   "trim": "zr_858",
+   "trimLabel": "ZR 858",
+   "years": [
+    2027
+   ],
+   "engine": "858cc 2-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 x 15 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source"
   }
  ],
  "rules": [
@@ -3833,156 +4720,6 @@
    "status": "seed_unverified"
   },
   {
-   "id": "ac-mountain-gauge",
-   "feature": "gauge_display",
-   "when": {
-    "manufacturer": [
-     "arctic_cat"
-    ],
-    "family": [
-     "mountain_cat"
-    ]
-   },
-   "allow": [
-    {
-     "value": "basic_lcd",
-     "origin": "factory_standard"
-    },
-    {
-     "value": "large_color_display",
-     "origin": "factory_option"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "ac-riot-gauge",
-   "feature": "gauge_display",
-   "when": {
-    "manufacturer": [
-     "arctic_cat"
-    ],
-    "family": [
-     "riot"
-    ]
-   },
-   "allow": [
-    {
-     "value": "basic_lcd",
-     "origin": "factory_standard"
-    },
-    {
-     "value": "large_color_display",
-     "origin": "dealer_accessory"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "ac-lug",
-   "feature": "lug_height",
-   "when": {
-    "manufacturer": [
-     "arctic_cat"
-    ],
-    "family": [
-     "mountain_cat"
-    ]
-   },
-   "allow": [
-    {
-     "value": "lug_3_0",
-     "origin": "factory_standard"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "ac-146-lug",
-   "feature": "lug_height",
-   "when": {
-    "manufacturer": [
-     "arctic_cat"
-    ],
-    "package": [
-     "146"
-    ]
-   },
-   "allow": [
-    {
-     "value": "lug_2_5",
-     "origin": "factory_standard"
-    }
-   ],
-   "exclude": [
-    "lug_3_0"
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "ac-starter",
-   "feature": "starter",
-   "when": {
-    "manufacturer": [
-     "arctic_cat"
-    ]
-   },
-   "allow": [
-    {
-     "value": "recoil",
-     "origin": "factory_standard"
-    },
-    {
-     "value": "electric_start",
-     "origin": "factory_option"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "ac-reverse",
-   "feature": "reverse",
-   "when": {
-    "manufacturer": [
-     "arctic_cat"
-    ]
-   },
-   "allow": [
-    {
-     "value": "electronic_reverse",
-     "origin": "factory_option"
-    },
-    {
-     "value": "no_reverse",
-     "origin": "factory_standard"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "ac-shocks",
-   "feature": "shock_package",
-   "when": {
-    "manufacturer": [
-     "arctic_cat"
-    ]
-   },
-   "allow": [
-    {
-     "value": "fox_qs3",
-     "origin": "factory_standard"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
    "id": "all-windshield",
    "feature": "windshield",
    "when": {
@@ -3991,8 +4728,7 @@
      2024
     ],
     "manufacturer": [
-     "polaris",
-     "arctic_cat"
+     "polaris"
     ]
    },
    "allow": [
@@ -36481,6 +37217,7395 @@
    "source": "skidoo-ca-site-2026-12",
    "status": "verified_manufacturer_source",
    "note": "Ski-Doo CA spec: \"Cobra: / 93 x 10 x 1.0\""
+  },
+  {
+   "id": "ac-bearcat-400-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_powersport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-400-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-400-reverse-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-400-power-steering-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-400-front-shock-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "hydraulic_twin_tube",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-400-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "cobra_1_6",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-600-lt-gauge-display-154-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_600_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_sport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-600-lt-starter-154-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_600_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-600-lt-reverse-154-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_600_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-600-lt-power-steering-154-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_600_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-600-lt-front-shock-154-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_600_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "arctic_cat_ifp_1_5",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-600-lt-track-154-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_600_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "cobra_1_6",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-858-lt-gauge-display-154-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_858_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-858-lt-starter-154-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_858_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-858-lt-reverse-154-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_858_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-858-lt-power-steering-154-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_858_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-858-lt-front-shock-154-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_858_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "arctic_cat_ifp_1_5",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-bearcat-858-lt-track-154-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "bearcat"
+    ],
+    "trim": [
+     "bearcat_858_lt"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "cobra_1_6",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-600-gauge-display-137-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_600"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-600-starter-137-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_600"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-600-reverse-137-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_600"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-600-power-steering-137-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_600"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-600-front-shock-137-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_600"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "fox_1_5_iqs",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-600-skis-137-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_600"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "c_a_pro_xpt",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-600-track-137-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_600"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "arrowhead_1_3",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-858-gauge-display-137-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_858"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-858-starter-137-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_858"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-858-reverse-137-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_858"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-858-power-steering-137-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_858"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-858-front-shock-137-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_858"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "fox_1_5_iqs",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-858-skis-137-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_858"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "c_a_pro_xpt",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-858-track-137-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_858"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "arrowhead_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-el-tigre-858-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "el_tigre"
+    ],
+    "trim": [
+     "el_tigre_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "arrowhead_1_3",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcr-858-gauge-display-154-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcr"
+    ],
+    "trim": [
+     "hcr_858"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_sport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcr-858-starter-154-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcr"
+    ],
+    "trim": [
+     "hcr_858"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "recoil",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcr-858-reverse-154-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcr"
+    ],
+    "trim": [
+     "hcr_858"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcr-858-power-steering-154-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcr"
+    ],
+    "trim": [
+     "hcr_858"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcr-858-front-shock-154-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcr"
+    ],
+    "trim": [
+     "hcr_858"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "fox_1_5_zero_qs3_qsr_lw",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcr-858-skis-154-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcr"
+    ],
+    "trim": [
+     "hcr_858"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "g2_proclimb_7_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcr-858-track-154-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcr"
+    ],
+    "trim": [
+     "hcr_858"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "powerclaw_2_6",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcx-858-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcx"
+    ],
+    "trim": [
+     "hcx_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_sport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcx-858-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcx"
+    ],
+    "trim": [
+     "hcx_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "recoil",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcx-858-reverse-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcx"
+    ],
+    "trim": [
+     "hcx_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcx-858-power-steering-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcx"
+    ],
+    "trim": [
+     "hcx_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcx-858-front-shock-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcx"
+    ],
+    "trim": [
+     "hcx_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "fox_1_5_zero_qs3_qsr_lw",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcx-858-skis-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcx"
+    ],
+    "trim": [
+     "hcx_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "g2_proclimb_7_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-hcx-858-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "hcx"
+    ],
+    "trim": [
+     "hcx_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "powerclaw_2_6",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-sno-pro-gauge-display-129-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_powersport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-sno-pro-starter-129-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-sno-pro-reverse-129-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-sno-pro-power-steering-129-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-sno-pro-front-shock-129-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac5s",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-sno-pro-skis-129-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "trail_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-sno-pro-track-129-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-gauge-display-121-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400"
+    ],
+    "package": [
+     "121"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_powersport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-starter-121-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400"
+    ],
+    "package": [
+     "121"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-reverse-121-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400"
+    ],
+    "package": [
+     "121"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-power-steering-121-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400"
+    ],
+    "package": [
+     "121"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-front-shock-121-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400"
+    ],
+    "package": [
+     "121"
+    ]
+   },
+   "allow": [
+    {
+     "value": "hydraulic_twin_tube",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-skis-121-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400"
+    ],
+    "package": [
+     "121"
+    ]
+   },
+   "allow": [
+    {
+     "value": "trail_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-jag-400-track-121-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "jag"
+    ],
+    "trim": [
+     "jag_400"
+    ],
+    "package": [
+     "121"
+    ]
+   },
+   "allow": [
+    {
+     "value": "hacksaw_1",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-400-alpha-one-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_400_alpha_one"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_powersport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-400-alpha-one-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_400_alpha_one"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-400-alpha-one-reverse-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_400_alpha_one"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-400-alpha-one-power-steering-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_400_alpha_one"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-400-alpha-one-front-shock-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_400_alpha_one"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "hydraulic_twin_tube",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-400-alpha-one-skis-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_400_alpha_one"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "g2_proclimb_7_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-400-alpha-one-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_400_alpha_one"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "challenger_2",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-alpha-one-gauge-display-146-154-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_sport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-alpha-one-starter-146-154-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-alpha-one-reverse-146-154-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-alpha-one-power-steering-146-154-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-alpha-one-front-shock-146-154-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac5s",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-alpha-one-skis-146-154-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "g2_proclimb_7_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-alpha-one-track-146-154-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "powerclaw_2_6",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-gauge-display-146-154-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_sport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-starter-146-154-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-reverse-146-154-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-power-steering-146-154-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-front-shock-146-154-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac5s",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-skis-146-154-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "g2_proclimb_7_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-600-sno-pro-track-146-154-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_600_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "powerclaw_2_6",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-gauge-display-154-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_package"
+    },
+    {
+     "value": "ac_sport",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: ac_g8_no_grr: Black · 154 × 15 × 2.6 in · G8 · Electric Start, Black · 154 × 15 × 2.6 in · G8 · Manual Start, Black · 154 × 15 × 3 in · G8 · Electric Start, Black · 154 × 15 × 3 in · G8 · Manual Start, White · 154 × 15 × 2.6 in · G8 · Electric Start, White · 154 × 15 × 2.6 in · G8 · Manual Start, White · 154 × 15 × 3 in · G8 · Electric Start, White · 154 × 15 × 3 in · G8 · Manual Start; ac_sport: Black · 154 × 15 × 2.6 in · Sport · Electric Start"
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-starter-154-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_package"
+    },
+    {
+     "value": "recoil",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: electric_start: Black · 154 × 15 × 2.6 in · G8 · Electric Start, Black · 154 × 15 × 2.6 in · Sport · Electric Start, Black · 154 × 15 × 3 in · G8 · Electric Start, Black · 154 × 15 × 3 in · Sport · Electric Start, White · 154 × 15 × 2.6 in · G8 · Electric Start, White · 154 × 15 × 3 in · G8 · Electric Start; recoil: Black · 154 × 15 × 2.6 in · G8 · Manual Start, Black · 154 × 15 × 2.6 in · Sport · Manual Start, Black · 154 × 15 × 3 in · G8 · Manu"
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-reverse-146-154-165-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146",
+     "154",
+     "165"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-power-steering-146-154-165-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146",
+     "154",
+     "165"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-front-shock-146-154-165-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146",
+     "154",
+     "165"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac5s",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-skis-146-154-165-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146",
+     "154",
+     "165"
+    ]
+   },
+   "allow": [
+    {
+     "value": "g2_proclimb_7_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-track-154-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "powerclaw_2_6",
+     "origin": "factory_package"
+    },
+    {
+     "value": "powerclaw_3",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: powerclaw_2_6: Black · 154 × 15 × 2.6 in · G8 · Electric Start, Black · 154 × 15 × 2.6 in · G8 · Manual Start, Black · 154 × 15 × 2.6 in · Sport · Electric Start, Black · 154 × 15 × 2.6 in · Sport · Manual Start, White · 154 × 15 × 2.6 in · G8 · Electric Start, White · 154 × 15 × 2.6 in · G8 · Manual Start; powerclaw_3: Black · 154 × 15 × 3 in · G8 · Electric Start, Black · 154 × 15 × 3 in · G8 · Manual Start, Black · 154 × 15 × 3 in · Sport · El"
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-gauge-display-165-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "165"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_package"
+    },
+    {
+     "value": "ac_sport",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: ac_g8_no_grr: Black · 165 × 15 × 3 in · G8 · Electric Start, Black · 165 × 15 × 3 in · G8 · Manual Start, White · 165 × 15 × 3 in · G8 · Electric Start, White · 165 × 15 × 3 in · G8 · Manual Start; ac_sport: Black · 165 × 15 × 3 in · Sport · Electric Start, Black · 165 × 15 × 3 in · Sport · Manual Start"
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-starter-165-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "165"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_package"
+    },
+    {
+     "value": "recoil",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: electric_start: Black · 165 × 15 × 3 in · G8 · Electric Start, Black · 165 × 15 × 3 in · Sport · Electric Start, White · 165 × 15 × 3 in · G8 · Electric Start; recoil: Black · 165 × 15 × 3 in · G8 · Manual Start, Black · 165 × 15 × 3 in · Sport · Manual Start, White · 165 × 15 × 3 in · G8 · Manual Start"
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-track-165-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "165"
+    ]
+   },
+   "allow": [
+    {
+     "value": "powerclaw_3",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_sport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-alpha-one-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro_alpha_one"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "powerclaw_2_6",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-gauge-display-154-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_package"
+    },
+    {
+     "value": "ac_sport",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: ac_g8_no_grr: Black · 154 × 15 × 2.6 in · G8 · Electric Start, Black · 154 × 15 × 2.6 in · G8 · Manual Start; ac_sport: Black · 154 × 15 × 2.6 in · Sport · Electric Start, Black · 154 × 15 × 2.6 in · Sport · Manual Start"
+  },
+  {
+   "id": "ac-m-858-sno-pro-starter-154-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro"
+    ],
+    "package": [
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_package"
+    },
+    {
+     "value": "recoil",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: electric_start: Black · 154 × 15 × 2.6 in · G8 · Electric Start, Black · 154 × 15 × 2.6 in · Sport · Electric Start; recoil: Black · 154 × 15 × 2.6 in · G8 · Manual Start, Black · 154 × 15 × 2.6 in · Sport · Manual Start"
+  },
+  {
+   "id": "ac-m-858-sno-pro-reverse-146-154-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-power-steering-146-154-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-front-shock-146-154-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac5s",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-skis-146-154-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "g2_proclimb_7_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-track-146-154-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro"
+    ],
+    "package": [
+     "146",
+     "154"
+    ]
+   },
+   "allow": [
+    {
+     "value": "powerclaw_2_6",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_sport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-m-858-sno-pro-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "m"
+    ],
+    "trim": [
+     "m_858_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-400-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_powersport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-400-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-400-reverse-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-400-power-steering-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-400-front-shock-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "hydraulic_twin_tube",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-400-skis-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "trail_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-400-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-7000-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_7000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_deluxe_digital",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-7000-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_7000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-7000-reverse-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_7000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-7000-power-steering-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_7000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-7000-front-shock-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_7000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "arctic_cat_ifp_1_5",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-7000-skis-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_7000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "protour_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-7000-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_7000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-9000-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_9000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-9000-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_9000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-9000-reverse-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_9000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-9000-power-steering-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_9000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-9000-front-shock-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_9000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "arctic_cat_ifp_1_5",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-9000-skis-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_9000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "protour_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-pantera-9000-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "pantera"
+    ],
+    "trim": [
+     "pantera_9000"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-thundercat-gauge-display-137-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "thundercat"
+    ],
+    "trim": [
+     "thundercat"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-thundercat-starter-137-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "thundercat"
+    ],
+    "trim": [
+     "thundercat"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-thundercat-reverse-137-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "thundercat"
+    ],
+    "trim": [
+     "thundercat"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-thundercat-power-steering-137-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "thundercat"
+    ],
+    "trim": [
+     "thundercat"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-thundercat-front-shock-137-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "thundercat"
+    ],
+    "trim": [
+     "thundercat"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "fox_1_5_iqs",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-thundercat-skis-137-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "thundercat"
+    ],
+    "trim": [
+     "thundercat"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "trail_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-thundercat-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "thundercat"
+    ],
+    "trim": [
+     "thundercat"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "cobra_1_35",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-thundercat-track-137-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "thundercat"
+    ],
+    "trim": [
+     "thundercat"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_ii_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-widescape-ws-250-gauge-display-105-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "widescape"
+    ],
+    "trim": [
+     "widescape_ws_250"
+    ],
+    "package": [
+     "105"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_digital",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-widescape-ws-250-starter-105-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "widescape"
+    ],
+    "trim": [
+     "widescape_ws_250"
+    ],
+    "package": [
+     "105"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-widescape-ws-250-power-steering-105-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "widescape"
+    ],
+    "trim": [
+     "widescape_ws_250"
+    ],
+    "package": [
+     "105"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-widescape-ws-250-skis-105-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "widescape"
+    ],
+    "trim": [
+     "widescape_ws_250"
+    ],
+    "package": [
+     "105"
+    ]
+   },
+   "allow": [
+    {
+     "value": "uhmw_material_with_single_keel_and_dual_sided_metal_lips_305_mm_12_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-widescape-ws-250-track-105-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "widescape"
+    ],
+    "trim": [
+     "widescape_ws_250"
+    ],
+    "package": [
+     "105"
+    ]
+   },
+   "allow": [
+    {
+     "value": "custom_soucy_track_1_5",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-400-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_powersport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-400-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-400-reverse-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-400-power-steering-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-400-front-shock-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "hydraulic_twin_tube",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-400-skis-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "trail_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-400-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_400"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "cobra_1_6",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-600-sno-pro-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_600_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_sport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-600-sno-pro-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_600_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-600-sno-pro-reverse-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_600_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-600-sno-pro-power-steering-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_600_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-600-sno-pro-front-shock-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_600_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac5s",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-600-sno-pro-skis-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_600_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "g2_proclimb_7_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-600-sno-pro-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_600_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "hurricane_1_75",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-sno-pro-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_package"
+    },
+    {
+     "value": "ac_sport",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: ac_g8_no_grr: Black · G8, Green · G8, White · G8; ac_sport: Black · Sport, Green · Sport"
+  },
+  {
+   "id": "ac-xf-858-sno-pro-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-sno-pro-reverse-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-sno-pro-power-steering-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-sno-pro-front-shock-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac5s",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-sno-pro-skis-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "g2_proclimb_7_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-sno-pro-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858_sno_pro"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "hurricane_1_75",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-gauge-display-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_deluxe_digital",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-starter-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-reverse-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-power-steering-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-front-shock-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "fox_1_5_iqs",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-skis-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "g2_proclimb_7_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-xf-858-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "xf"
+    ],
+    "trim": [
+     "xf_858"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "hurricane_1_75",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-120-starter-67-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_120"
+    ],
+    "package": [
+     "67"
+    ]
+   },
+   "allow": [
+    {
+     "value": "recoil",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-120-power-steering-67-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_120"
+    ],
+    "package": [
+     "67"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-120-front-shock-67-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_120"
+    ],
+    "package": [
+     "67"
+    ]
+   },
+   "allow": [
+    {
+     "value": "hydraulic_twin_tube",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-120-skis-67-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_120"
+    ],
+    "package": [
+     "67"
+    ]
+   },
+   "allow": [
+    {
+     "value": "youth_4_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-120-track-67-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_120"
+    ],
+    "package": [
+     "67"
+    ]
+   },
+   "allow": [
+    {
+     "value": "cobra_0_75",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-200-starter-93-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_200"
+    ],
+    "package": [
+     "93"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-200-power-steering-93-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_200"
+    ],
+    "package": [
+     "93"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-200-front-shock-93-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_200"
+    ],
+    "package": [
+     "93"
+    ]
+   },
+   "allow": [
+    {
+     "value": "hydraulic_twin_tube",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-200-skis-93-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_200"
+    ],
+    "package": [
+     "93"
+    ]
+   },
+   "allow": [
+    {
+     "value": "youth_5_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-200-track-93-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_200"
+    ],
+    "package": [
+     "93"
+    ]
+   },
+   "allow": [
+    {
+     "value": "cobra_1",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-r-xc-eps-gauge-display-137-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-r-xc-eps-starter-137-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-r-xc-eps-reverse-137-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-r-xc-eps-power-steering-137-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-r-xc-eps-front-shock-137-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "fox_qs3r",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-r-xc-eps-skis-137-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "c_a_pro_xpt",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-r-xc-eps-track-137-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "cobra_1_352",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-sno-pro-gauge-display-137-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_sno_pro"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_package"
+    },
+    {
+     "value": "ac_sport",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: ac_g8_no_grr: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS, White · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS; ac_sport: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · No EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · No EPS"
+  },
+  {
+   "id": "ac-zr-600-sno-pro-starter-129-137-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_sno_pro"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-sno-pro-reverse-129-137-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_sno_pro"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-sno-pro-power-steering-137-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_sno_pro"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_package"
+    },
+    {
+     "value": "no_eps",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: eps: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS, White · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS; no_eps: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · No EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · No EPS"
+  },
+  {
+   "id": "ac-zr-600-sno-pro-front-shock-129-137-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_sno_pro"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac5s",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-sno-pro-skis-129-137-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_sno_pro"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "trail_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-sno-pro-track-137-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_sno_pro"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_ii_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-sno-pro-gauge-display-129-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_sport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-sno-pro-power-steering-129-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-sno-pro-track-129-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-gauge-display-137-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_deluxe",
+     "origin": "factory_package"
+    },
+    {
+     "value": "ac_g8",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: ac_deluxe: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action ATAC · No EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action ATAC · No EPS; ac_g8: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action ATAC · EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action ATAC · EPS"
+  },
+  {
+   "id": "ac-zr-600-starter-129-137-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-reverse-129-137-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-power-steering-137-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_package"
+    },
+    {
+     "value": "no_eps",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: eps: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action ATAC · EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action ATAC · EPS; no_eps: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action ATAC · No EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action ATAC · No EPS"
+  },
+  {
+   "id": "ac-zr-600-front-shock-129-137-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "fox_1_5_iqs",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-skis-129-137-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "trail_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-track-137-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_ii_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-600-gauge-display-129-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_deluxe",
+     "origin": "factory_package"
+    },
+    {
+     "value": "ac_g8",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: ac_deluxe: Black · Ripsaw · 129 × 15 × 1.25 in · Slide-Action · No EPS, Green · Ripsaw · 129 × 15 × 1.25 in · Slide-Action · No EPS; ac_g8: Black · Ripsaw · 129 × 15 × 1.25 in · Slide-Action · EPS, Green · Ripsaw · 129 × 15 × 1.25 in · Slide-Action · EPS"
+  },
+  {
+   "id": "ac-zr-600-power-steering-129-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_package"
+    },
+    {
+     "value": "no_eps",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: eps: Black · Ripsaw · 129 × 15 × 1.25 in · Slide-Action · EPS, Green · Ripsaw · 129 × 15 × 1.25 in · Slide-Action · EPS; no_eps: Black · Ripsaw · 129 × 15 × 1.25 in · Slide-Action · No EPS, Green · Ripsaw · 129 × 15 × 1.25 in · Slide-Action · No EPS"
+  },
+  {
+   "id": "ac-zr-600-track-129-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_600"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-7000-gauge-display-137-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_7000"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_deluxe",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-7000-starter-137-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_7000"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-7000-reverse-137-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_7000"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-7000-power-steering-137-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_7000"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-7000-front-shock-137-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_7000"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "arctic_cat_ifp_1_5",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-7000-skis-137-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_7000"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "trail_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-7000-track-137-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_7000"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_ii_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-r-xc-eps-gauge-display-137-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-r-xc-eps-starter-137-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-r-xc-eps-reverse-137-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-r-xc-eps-power-steering-137-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-r-xc-eps-front-shock-137-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "fox_qs3r",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-r-xc-eps-skis-137-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "c_a_pro_xpt",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-r-xc-eps-track-137-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_r_xc_eps"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "cobra_1_352",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-sno-pro-gauge-display-137-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_sno_pro"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_package"
+    },
+    {
+     "value": "ac_sport",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: ac_g8_no_grr: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS, White · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS; ac_sport: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · No EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · No EPS"
+  },
+  {
+   "id": "ac-zr-858-sno-pro-starter-129-137-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_sno_pro"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-sno-pro-reverse-129-137-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_sno_pro"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-sno-pro-power-steering-137-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_sno_pro"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_package"
+    },
+    {
+     "value": "no_eps",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: eps: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS, White · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · EPS; no_eps: Black · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · No EPS, Green · Ripsaw II · 137 × 15 × 1.25 in · Slide-Action Coupled · No EPS"
+  },
+  {
+   "id": "ac-zr-858-sno-pro-front-shock-129-137-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_sno_pro"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac5s",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-sno-pro-skis-129-137-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_sno_pro"
+    ],
+    "package": [
+     "129",
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "trail_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-sno-pro-track-137-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_sno_pro"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_ii_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-sno-pro-gauge-display-129-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_sport",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-sno-pro-power-steering-129-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "no_eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-sno-pro-track-129-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_sno_pro"
+    ],
+    "package": [
+     "129"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-white-tiger-gauge-display-137-146-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_white_tiger"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_g8_no_grr",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-white-tiger-starter-137-146-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_white_tiger"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-white-tiger-reverse-137-146-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_white_tiger"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-white-tiger-power-steering-137-146-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_white_tiger"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-white-tiger-front-shock-137-146-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_white_tiger"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "fox_1_5_iqs",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-white-tiger-skis-137-146-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_white_tiger"
+    ],
+    "package": [
+     "137",
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "c_a_pro_xpt",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-white-tiger-track-146-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_white_tiger"
+    ],
+    "package": [
+     "146"
+    ]
+   },
+   "allow": [
+    {
+     "value": "arrowhead_1_3",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-white-tiger-track-137-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858_white_tiger"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "arrowhead_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-gauge-display-137-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ac_deluxe",
+     "origin": "factory_package"
+    },
+    {
+     "value": "ac_g8",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: ac_deluxe: Black · No EPS, Green · No EPS; ac_g8: Black · EPS, Green · EPS"
+  },
+  {
+   "id": "ac-zr-858-starter-137-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "electric_start",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-reverse-137-2027",
+   "feature": "reverse",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "push_button_reverse",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-power-steering-137-2027",
+   "feature": "power_steering",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "eps",
+     "origin": "factory_package"
+    },
+    {
+     "value": "no_eps",
+     "origin": "factory_package"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. By configuration: eps: Black · EPS, Green · EPS; no_eps: Black · No EPS, Green · No EPS"
+  },
+  {
+   "id": "ac-zr-858-front-shock-137-2027",
+   "feature": "front_shock",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "fox_1_5_iqs",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-skis-137-2027",
+   "feature": "skis",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "trail_6_in",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "ac-zr-858-track-137-2027",
+   "feature": "track",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "arctic_cat"
+    ],
+    "family": [
+     "zr"
+    ],
+    "trim": [
+     "zr_858"
+    ],
+    "package": [
+     "137"
+    ]
+   },
+   "allow": [
+    {
+     "value": "ripsaw_ii_1_25",
+     "origin": "factory_standard"
+    }
+   ],
+   "source": "arcticcat-ca-site-2026-12",
+   "status": "verified_manufacturer_source",
+   "note": "Arctic Cat CA configurations. Same on every configuration."
   }
  ],
  "aftermarket": [
@@ -36570,6 +44695,13 @@
    "url": "https://ski-doo.brp.com/ca/en/models/previous-models.html",
    "status": "verified_manufacturer_source",
    "note": "2024-2026 from the Previous Models pages, 2027 from the current lineup. Values parsed from each package's published specifications."
+  },
+  {
+   "id": "arcticcat-ca-site-2026-12",
+   "label": "Arctic Cat Canada website, 2027 model pages (arcticcat.com/en-ca), read December 2026",
+   "url": "https://www.arcticcat.com/en-ca/snowmobile/2027/all",
+   "status": "verified_manufacturer_source",
+   "note": "Each model's published configurations and technical specifications. Arctic Cat only publishes the current model year."
   }
  ]
 }

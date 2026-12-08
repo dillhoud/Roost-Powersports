@@ -10,3 +10,15 @@ How the Ski-Doo 2024–2027 (Canada) data in `src/data/fitment/snowmobile-catalo
 4. Update the year lists in the scripts for the new year, run `npm test`, and import or publish the result.
 
 Ski-Doo keeps only the last three previous years online, so 2023 isn't available from them any more.
+
+# Arctic Cat catalog import
+
+Arctic Cat only publishes the current model year. Each model page embeds every configuration (colour, track, gauge, starter, power steering) with its full spec sheet.
+
+1. Download `https://www.arcticcat.com/en-ca/snowmobile/<year>/all`, then each model linked from it (`/en-ca/snowmobile/<year>/<model>`) into an empty folder as `<model>.html`, one request per second.
+2. `python3 -I arcticcat_convert.py scripts/catalog <folder> ac-out.json review.txt` (set `YEAR` at the top first).
+3. `python3 -I merge_brand.py src/data/fitment/snowmobile-catalog.json ac-out.json arctic_cat <new version>` replaces the Arctic Cat records. Because only the current year is online, keep earlier years by merging their saved `ac-out.json` too, or by editing the catalog in admin.
+
+Equipment that's the same on every configuration of a track length is recorded as standard. Equipment that differs between configurations (e.g. G8 display with EPS, or Deluxe gauge without) is recorded as factory package equipment, and the rule note lists which configurations have which.
+
+`merge_brand.py` works for any manufacturer.
