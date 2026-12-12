@@ -5,6 +5,8 @@ import { requireAdmin } from "@/lib/auth";
 import { hasDb } from "@/lib/db";
 import { CONFIDENCES, conditionsFrom, list, parseAllow, parsePackages, parseYears, rulesFromCsv, trimsFromCsv, upsert } from "@/lib/fitment/catalog-tools";
 import { discardDraft, ensureDraft, publishDraft, rollbackTo, saveDraft } from "@/lib/fitment/store";
+import { applySheet, sheetCsvUrl } from "@/lib/fitment/sheet";
+import { prisma } from "@/lib/db";
 import type { Catalog, Confidence, Rule, TrimRecord } from "@/lib/fitment/types";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -229,3 +231,66 @@ export async function saveRawJson(fd: FormData) {
   go("/admin/catalog", { msg: "Saved the draft JSON." });
 }
 
+
+// ── Google Sheet spec database ──────────────────────────
+
+const SHEET_KEY = "spec-sheet";
+
+export interface SheetSettings {
+  modelsLink: string;
+  equipmentLink: string;
+  lastSync?: { at: string; trims: number; rules: number; newValues: string[]; replacedSeed: string[]; errors: string[] };
+}
+
+async function fetchCsv(link: string, label: string) {
+  let url: string;
+  try {
+    url = sheetCsvUrl(link);
+  } catch (e) {
+    throw new Error(`${label} link: ${(e as Error).message}`);
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20_000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, redirect: "follow", cache: "no-store" }).catch(() => {
+      throw new Error(`Couldn't reach Google Sheets to read the ${label} tab. Try again in a minute.`);
+    });
+    const type = res.headers.get("content-type") ?? "";
+    if (!res.ok || type.includes("text/html")) {
+      throw new Error(`Couldn't read the ${label} tab. In Google Sheets, click Share and set "Anyone with the link" to Viewer, then try again.`);
+    }
+    const text = await res.text();
+    if (text.length > 5_000_000) throw new Error(`The ${label} tab is over 5 MB.`);
+    return text;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function syncSheet(fd: FormData) {
+  await guard();
+  const modelsLink = s(fd, "modelsLink");
+  const equipmentLink = s(fd, "equipmentLink");
+  const saveOnly = s(fd, "op") === "save";
+  let settings: SheetSettings = { modelsLink, equipmentLink };
+  const prev = await prisma.setting.findUnique({ where: { key: SHEET_KEY } });
+  if (prev) settings = { ...(prev.value as unknown as SheetSettings), modelsLink, equipmentLink };
+  if (saveOnly) {
+    await prisma.setting.upsert({ where: { key: SHEET_KEY }, create: { key: SHEET_KEY, value: settings as object }, update: { value: settings as object } });
+    go("/admin/catalog/import", { msg: "Sheet links saved." });
+  }
+  let msg = "";
+  try {
+    const [models, equipment] = await Promise.all([fetchCsv(modelsLink, "Models"), fetchCsv(equipmentLink, "Equipment")]);
+    const d = await ensureDraft();
+    const r = applySheet(d.catalog, models, equipment, modelsLink);
+    await saveDraft(r.catalog);
+    settings.lastSync = { at: new Date().toISOString(), trims: r.trims, rules: r.rules, newValues: r.newValues, replacedSeed: r.replacedSeed, errors: r.errors };
+    msg = `Synced ${r.trims} models and ${r.rules} equipment rules into the draft${r.errors.length ? `, with ${r.errors.length} row${r.errors.length > 1 ? "s" : ""} skipped (see below)` : ""}. Check the overview, then publish.`;
+  } catch (e) {
+    await prisma.setting.upsert({ where: { key: SHEET_KEY }, create: { key: SHEET_KEY, value: settings as object }, update: { value: settings as object } });
+    go("/admin/catalog/import", { error: (e as Error).message });
+  }
+  await prisma.setting.upsert({ where: { key: SHEET_KEY }, create: { key: SHEET_KEY, value: settings as object }, update: { value: settings as object } });
+  go("/admin/catalog/import", { msg });
+}
