@@ -6,6 +6,7 @@ import { MAX_COMPARE, compareHref, parseCompare, popularMatchups, rivals } from 
 import { estPayment } from "@/lib/finance";
 import { all, cad, num } from "@/lib/format";
 import { CURRENT_YEAR, estimateMarketValue, expectedUsagePerYear, marketStats } from "@/lib/listings";
+import { getInventory } from "@/lib/inventory";
 import { SUB_LABELS, SUB_RATINGS, scoreFor } from "@/lib/reviews";
 import { AutoSubmitForm } from "@/components/AutoSubmitForm";
 import { Stars } from "@/components/Stars";
@@ -40,7 +41,7 @@ async function dataFor(m: VehicleModel) {
   return {
     m,
     s: scoreFor(m.slug),
-    market: marketStats(m.slug),
+    market: marketStats(await getInventory(), m.slug),
     issues,
     serious,
     offers,

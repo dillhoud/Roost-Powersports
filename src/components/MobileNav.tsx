@@ -10,6 +10,7 @@ const NAV = [
   { href: "/issues", label: "Buyer's Checklist" },
   { href: "/deals", label: "Deals" },
   { href: "/value", label: "Value" },
+  { href: "/dealers/join", label: "For dealers" },
 ];
 
 export function MobileNav() {

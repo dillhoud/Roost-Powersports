@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CATALOG, CATEGORIES, MAKES, USE_CASES } from "@/data/catalog";
 import { getIssues } from "@/lib/content";
 import { marketStats } from "@/lib/listings";
+import { getInventory } from "@/lib/inventory";
 import { scoreFor } from "@/lib/reviews";
 import { first, cad } from "@/lib/format";
 import { AutoSubmitForm } from "@/components/AutoSubmitForm";
@@ -15,6 +16,7 @@ export const metadata: Metadata = { title: "Research models" };
 type SP = Record<string, string | string[] | undefined>;
 
 export default async function ResearchPage({ searchParams }: { searchParams: Promise<SP> }) {
+  const inventory = await getInventory();
   const sp = await searchParams;
   const cat = first(sp.category);
   const make = first(sp.make);
@@ -30,7 +32,7 @@ export default async function ResearchPage({ searchParams }: { searchParams: Pro
     return {
       m,
       s: scoreFor(m.slug),
-      market: marketStats(m.slug),
+      market: marketStats(inventory, m.slug),
       majors: issues.filter((i) => i.severity === "major").length,
       issueCount: issues.length,
     };

@@ -1,3 +1,4 @@
+import { Photo } from "./Photo";
 import Link from "next/link";
 import { JUST_LISTED_DAYS, STALE_DAYS, lastDropDaysAgo, type Listing } from "@/lib/listings";
 import { estPayment } from "@/lib/finance";
@@ -8,7 +9,13 @@ import { VehicleArt } from "./VehicleArt";
 export function ListingCard({ l, distance }: { l: Listing; distance?: number }) {
   return (
     <Link href={`/listings/${l.id}`} className="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md sm:flex-row">
-      <VehicleArt category={l.model.category} color={l.color} className="h-40 sm:h-auto sm:w-56 sm:shrink-0" />
+      {l.photos[0] ? (
+        <div className="relative h-48 shrink-0 overflow-hidden bg-carbon-950 sm:h-auto sm:min-h-40 sm:w-56">
+          <Photo src={l.photos[0]} alt={`${l.year} ${l.model.make} ${l.model.model}`} sizes="(min-width: 640px) 224px, 100vw" className="object-cover transition group-hover:scale-[1.02]" />
+        </div>
+      ) : (
+        <VehicleArt category={l.model.category} color={l.color} className="h-40 sm:h-auto sm:w-56 sm:shrink-0" />
+      )}
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -29,12 +36,14 @@ export function ListingCard({ l, distance }: { l: Listing; distance?: number }) 
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <DealBadge deal={l.deal} />
-          <span className="text-xs text-zinc-500">
-            {l.savings >= 0 ? `${cad(l.savings)} below` : `${cad(-l.savings)} above`} est. market {cad(l.marketValue)}
-          </span>
-        </div>
+        {l.deal && (
+          <div className="flex flex-wrap items-center gap-2">
+            <DealBadge deal={l.deal} />
+            <span className="text-xs text-zinc-500">
+              {l.savings >= 0 ? `${cad(l.savings)} below` : `${cad(-l.savings)} above`} est. market {cad(l.marketValue)}
+            </span>
+          </div>
+        )}
         <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
           {l.status === "pending" && <span className="chip border-amber-500/40 bg-amber-500/10 text-amber-300">Sale pending</span>}
           {l.owners === 1 && <span className="chip">1 owner</span>}
