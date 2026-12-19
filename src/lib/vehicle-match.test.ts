@@ -8,6 +8,8 @@ test("matches catalog models from dealer text", () => {
   assert.equal(matchCatalogModel("Polaris", "Slingshot"), undefined);
   assert.equal(matchCatalogModel("Polaris", "RZR XP Turbo"), undefined);
   assert.equal(matchCatalogModel("Honda", "RZR XP 1000"), undefined);
+  assert.equal(matchCatalogModel("Ski-Doo", "Summit X with Expert Package 850 E-TEC", "154")?.model, "Summit X 850 E-TEC");
+  assert.equal(matchCatalogModel("Ski-Doo", "Summit X-RS 850 E-TEC"), undefined);
 });
 
 test("normalises makes and categories", () => {

@@ -7,6 +7,8 @@ import type { Catalog, EquipmentEntry, FitmentAnswers, Selection } from "./types
 
 export interface ListingFitment {
   catalogVersion: string;
+  /** "upload": filled in automatically from a spreadsheet row and not yet checked by the dealer. */
+  source?: "upload" | "dealer";
   /** The picker's answers, so the dealer can edit the listing later. */
   answers: FitmentAnswers;
   identity: ValidationResult["identity"];
@@ -45,6 +47,7 @@ export function checkListingFitment(catalog: Catalog, raw: string | null | undef
   return {
     fitment: {
       catalogVersion: r.catalogVersion,
+      source: "dealer",
       answers: { ...answers, selection: r.selection },
       identity: r.identity,
       equipment: r.equipment,

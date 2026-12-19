@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { toListing } from "@/lib/inventory";
 import { cad, daysAgo, num } from "@/lib/format";
 import { DealBadge } from "@/components/DealBadge";
+import { FINISH_LABEL, finishReason } from "@/lib/fitment/finish";
+import { getLiveCatalog } from "@/lib/fitment/store";
 
 export default async function DealerDashboard({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const dealer = await requireDealer();
@@ -23,6 +25,9 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
   const noPhotos = live.filter((l) => l.photos.length === 0);
   const quiet = live.filter((l) => (l.views ?? 0) >= 25 && !leadsBy.get(l.id)).sort((a, b) => (b.views ?? 0) - (a.views ?? 0));
   const rated = live.filter((l) => l.deal);
+  const sledRows = rows.filter((r) => r.category === "snowmobile");
+  const catalog = sledRows.length ? await getLiveCatalog() : null;
+  const toFinish = catalog ? sledRows.flatMap((r) => { const why = finishReason(catalog, r); return why ? [{ r, why }] : []; }) : [];
   const goodDeals = rated.filter((l) => l.deal === "great" || l.deal === "good").length;
 
   return (
@@ -89,6 +94,18 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
             ))}
           </Panel>
 
+          {toFinish.length > 0 && (
+            <Panel title={`Finish sled details (${toFinish.length})`} link={{ href: "/dealer/inventory?finish=1", label: "See all" }} empty="">
+              <li className="py-2 text-xs text-zinc-500">We couldn&apos;t tell the exact model or track from your upload. Pick it so buyers see the right factory equipment.</li>
+              {toFinish.slice(0, 6).map(({ r, why }) => (
+                <li key={r.id} className="flex justify-between gap-3 py-2.5 text-sm">
+                  <Link href={`/dealer/inventory/${r.id}`} className="min-w-0 truncate text-zinc-200 hover:text-brand-400">{r.year} {r.make} {r.model} {r.trim}{r.stockNumber && <span className="text-zinc-500"> · #{r.stockNumber}</span>}</Link>
+                  <span className="shrink-0 text-xs text-brand-300">{FINISH_LABEL[why]}</span>
+                </li>
+              ))}
+            </Panel>
+          )}
+
           {noPhotos.length > 0 && (
             <Panel title={`No photos (${noPhotos.length})`} empty="">
               <li className="py-2 text-xs text-zinc-500">Listings with photos get far more clicks. Add a few to these.</li>
@@ -137,7 +154,7 @@ function Stat({ n, label, href, highlight }: { n: number; label: string; href: s
 function Panel({ title, link, empty, children }: { title: string; link?: { href: string; label: string }; empty: string; children: React.ReactNode }) {
   const items = Array.isArray(children) ? children.flat().filter(Boolean) : children ? [children] : [];
   return (
-    <section className="card p-5">
+    <section className="card min-w-0 p-5">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-white">{title}</h2>
         {link && <Link href={link.href} className="text-xs font-bold uppercase tracking-wider text-zinc-500 hover:text-white">{link.label} →</Link>}
