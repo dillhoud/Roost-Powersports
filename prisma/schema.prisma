@@ -122,7 +122,8 @@ enum Verification {
   unverified
 }
 
-/// A dealer's snowmobile listing built with the fitment configurator.
+/// Legacy: snowmobile listings from the old admin-only form. Dealers now list snowmobiles in the
+/// dealer portal (Listing.fitment). Kept so no saved rows are lost; nothing writes here any more.
 model SnowmobileListing {
   id             String        @id @default(cuid())
   /// Catalog version the configuration was checked against, so later catalog edits don't rewrite it
@@ -259,6 +260,9 @@ model Listing {
   views          Int           @default(0)
   /// [{ date: "YYYY-MM-DD", price: number }], oldest first
   priceHistory   Json          @default("[]")
+  /// Snowmobiles listed with the fitment picker: catalog version, exact model, and each piece of
+  /// equipment with where it came from (factory, dealer, aftermarket, unknown). null otherwise.
+  fitment        Json?
   listedAt       DateTime      @default(now())
   soldAt         DateTime?
   createdAt      DateTime      @default(now())

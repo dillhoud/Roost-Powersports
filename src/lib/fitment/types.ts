@@ -126,3 +126,11 @@ export interface EquipmentEntry {
   catalog_status: Confidence;
   source_reference?: string;
 }
+
+/** A seller's answers from the fitment picker, as submitted and as kept on a listing for editing. */
+export interface FitmentAnswers {
+  selection: Selection;
+  factory: Record<string, string>;
+  factoryAftermarket: Record<string, string>;
+  aftermarket: { key: string; note?: string }[];
+}

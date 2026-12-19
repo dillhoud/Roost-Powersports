@@ -21,6 +21,8 @@ import { VehicleArt } from "@/components/VehicleArt";
 import { Stars } from "@/components/Stars";
 import { IssueCard } from "@/components/IssueCard";
 import { ListingCard } from "@/components/ListingCard";
+import { FitmentEquipment } from "@/components/FitmentEquipment";
+import { getCatalogByVersion } from "@/lib/fitment/store";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -36,6 +38,8 @@ export default async function ListingPage({ params }: Props) {
   if (!l) notFound();
   // Count a view for real listings, after the page has been sent.
   if (l.real && hasDb) after(() => prisma.listing.update({ where: { id: l.id }, data: { views: { increment: 1 } } }).catch(() => {}));
+  // Equipment labels come from the catalog version the listing was checked against.
+  const fitmentCatalog = l.fitment ? await getCatalogByVersion(l.fitment.catalogVersion) : null;
   const m = l.model;
   /** In the research catalog: has ratings, a buyer's checklist and comparisons. */
   const inCatalog = Boolean(m.slug);
@@ -115,6 +119,12 @@ export default async function ListingPage({ params }: Props) {
               </div>
             )}
           </div>
+
+          {l.fitment && fitmentCatalog && (
+            <div className="card p-6">
+              <FitmentEquipment fitment={l.fitment} catalog={fitmentCatalog} />
+            </div>
+          )}
 
           {inCatalog && (
           <div className="card p-6">

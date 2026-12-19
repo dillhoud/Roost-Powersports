@@ -18,6 +18,8 @@ import {
   verifyPassword,
 } from "@/lib/dealer-auth";
 import { parseListingInput, type ListingInput } from "@/lib/listing-input";
+import { checkListingFitment } from "@/lib/fitment/listing-fitment";
+import { getLiveCatalog } from "@/lib/fitment/store";
 import { copyPendingPhotos, resolvePhotoMap, resolvePhotos } from "@/lib/photo-copy";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -118,8 +120,13 @@ function nextHistory(old: Prisma.JsonValue, oldPrice: number, newPrice: number):
 export async function saveListing(_prev: ListingFormState, fd: FormData): Promise<ListingFormState> {
   const dealer = await requireDealer();
   const id = String(fd.get("id") ?? "");
-  const { data, errors } = parseListingInput(formRecord(fd));
-  if (!data) return { errors };
+  const parsed = parseListingInput(formRecord(fd));
+  // Snowmobiles listed with the fitment picker: check the configuration against the live catalog.
+  const sled = parsed.data?.category === "snowmobile" || String(fd.get("category")) === "snowmobile";
+  const fit = sled ? checkListingFitment(await getLiveCatalog(), String(fd.get("fitment") ?? "")) : { fitment: null, errors: [] };
+  const { data } = parsed;
+  const errors = [...parsed.errors, ...fit.errors];
+  if (!data || errors.length) return { errors };
   const resolved = await resolvePhotos(dealer.id, data.photos);
   data.photos = resolved.photos;
 
@@ -132,13 +139,20 @@ export async function saveListing(_prev: ListingFormState, fd: FormData): Promis
         where: { id: existing.id },
         data: {
           ...toData(data),
+          fitment: fit.fitment ? (fit.fitment as object) : Prisma.DbNull,
           priceHistory: nextHistory(existing.priceHistory, existing.price, data.price),
           soldAt: data.status === "sold" ? existing.soldAt ?? new Date() : null,
         },
       });
     } else {
       await prisma.listing.create({
-        data: { ...toData(data), dealerId: dealer.id, priceHistory: [{ date: today(), price: data.price }], soldAt: data.status === "sold" ? new Date() : null },
+        data: {
+          ...toData(data),
+          ...(fit.fitment ? { fitment: fit.fitment as object } : {}),
+          dealerId: dealer.id,
+          priceHistory: [{ date: today(), price: data.price }],
+          soldAt: data.status === "sold" ? new Date() : null,
+        },
       });
     }
   } catch (e) {

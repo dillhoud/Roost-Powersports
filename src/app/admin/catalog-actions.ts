@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { hasDb } from "@/lib/db";
 import { CONFIDENCES, conditionsFrom, list, parseAllow, parsePackages, parseYears, rulesFromCsv, trimsFromCsv, upsert } from "@/lib/fitment/catalog-tools";
-import { discardDraft, ensureDraft, publishDraft, rollbackTo, saveDraft } from "@/lib/fitment/store";
+import { discardDraft, ensureDraft, getDraft, getLiveCatalog, publishDraft, rollbackTo, saveDraft } from "@/lib/fitment/store";
+import { validateConfig, type ValidationResult } from "@/lib/fitment/engine";
+import { readAnswers } from "@/lib/fitment/listing-fitment";
 import { applySheet, sheetCsvUrl } from "@/lib/fitment/sheet";
 import { prisma } from "@/lib/db";
 import type { Catalog, Confidence, Rule, TrimRecord } from "@/lib/fitment/types";
@@ -293,4 +295,19 @@ export async function syncSheet(fd: FormData) {
   }
   await prisma.setting.upsert({ where: { key: SHEET_KEY }, create: { key: SHEET_KEY, value: settings as object }, update: { value: settings as object } });
   go("/admin/catalog/import", { msg });
+}
+
+// ── preview the dealer form against a catalog ───────────
+
+export interface PreviewState {
+  result?: ValidationResult;
+}
+
+/** Checks a picker configuration against the draft or live catalog and returns how a listing would store it. Saves nothing. */
+export async function previewFitment(_prev: PreviewState, fd: FormData): Promise<PreviewState> {
+  await requireAdmin();
+  const catalog = s(fd, "catalog") === "draft" ? (await getDraft())?.catalog : await getLiveCatalog();
+  const answers = readAnswers(String(fd.get("fitment") ?? ""));
+  if (!catalog || !answers) return {};
+  return { result: validateConfig(catalog, answers) };
 }

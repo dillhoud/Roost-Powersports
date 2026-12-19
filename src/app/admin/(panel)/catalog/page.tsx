@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Prisma } from "@prisma/client";
 import { hasDb, prisma } from "@/lib/db";
+import { asListingFitment } from "@/lib/fitment/listing-fitment";
 import { affectedListings, checkCatalog } from "@/lib/fitment/catalog-tools";
 import { getDraft, getLiveCatalog, listVersions, seedVersion } from "@/lib/fitment/store";
 import { shortDate } from "@/lib/format";
@@ -20,14 +22,28 @@ export default async function CatalogOverview({ searchParams }: { searchParams: 
       </div>
     );
   }
-  const [live, draft, versions, listings, usage] = await Promise.all([
+  const [live, draft, versions, usage] = await Promise.all([
     getLiveCatalog(),
     getDraft(),
     listVersions(),
-    prisma.snowmobileListing.findMany({ select: { id: true, title: true, year: true, manufacturer: true, family: true, trim: true, package: true, equipment: true } }),
-    prisma.snowmobileListing.groupBy({ by: ["catalogVersion"], _count: true }),
+    prisma.listing.findMany({ where: { NOT: { fitment: { equals: Prisma.DbNull } } }, select: { id: true, year: true, make: true, model: true, fitment: true, dealer: { select: { name: true } } } }),
   ]);
-  const used = new Map(usage.map((u) => [u.catalogVersion, u._count]));
+  // Dealer snowmobile listings made with the picker: what each would be offered under the draft.
+  const fitted = usage
+    .map((l) => ({ l, f: asListingFitment(l.fitment) }))
+    .filter((x): x is { l: (typeof usage)[number]; f: NonNullable<ReturnType<typeof asListingFitment>> } => !!x.f);
+  const listings = fitted.map(({ l, f }) => ({
+    id: l.id,
+    title: `${l.year} ${l.make} ${l.model} (${l.dealer.name})`,
+    year: f.answers.selection.year ?? l.year,
+    manufacturer: f.answers.selection.manufacturer ?? "",
+    family: f.answers.selection.family ?? null,
+    trim: f.answers.selection.trim ?? null,
+    package: f.answers.selection.package ?? null,
+    equipment: f.equipment,
+  }));
+  const used = new Map<string, number>();
+  for (const { f } of fitted) used.set(f.catalogVersion, (used.get(f.catalogVersion) ?? 0) + 1);
   const problems = draft ? checkCatalog({ ...draft.catalog, version: "check" }) : [];
   const impact = draft ? affectedListings(live, draft.catalog, listings as unknown as Parameters<typeof affectedListings>[2]) : [];
   const verifiedShare = (c: typeof live) => {
@@ -92,7 +108,7 @@ export default async function CatalogOverview({ searchParams }: { searchParams: 
                 <ul className="mt-2 max-h-64 space-y-2 overflow-auto text-sm">
                   {impact.map((i) => (
                     <li key={i.id}>
-                      <Link href={`/admin/listings/${i.id}`} className="font-semibold text-brand-400 hover:underline">{i.title}</Link>
+                      <Link href={`/listings/${i.id}`} className="font-semibold text-brand-400 hover:underline">{i.title}</Link>
                       <ul className="text-xs text-zinc-400">{i.reasons.map((r) => <li key={r}>– {r}</li>)}</ul>
                     </li>
                   ))}
