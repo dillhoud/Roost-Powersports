@@ -9,6 +9,8 @@ import { DealBadge } from "@/components/DealBadge";
 import { VehicleArt } from "@/components/VehicleArt";
 import { quickListing } from "../../actions";
 import { photoCopyStatus } from "@/lib/photo-copy";
+import { FINISH_LABEL, finishReason, type FinishReason } from "@/lib/fitment/finish";
+import { getLiveCatalog } from "@/lib/fitment/store";
 
 type SP = Record<string, string | undefined>;
 
@@ -31,7 +33,15 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
     photoCopyStatus(dealer.id),
   ]);
   const leadsBy = new Map(leadCounts.map((g) => [g.listingId, g._count]));
+  const sledRows = rows.filter((r) => r.category === "snowmobile");
+  const catalog = sledRows.length ? await getLiveCatalog() : null;
+  const finish = new Map<string, FinishReason>();
+  for (const r of sledRows) {
+    const why = catalog && finishReason(catalog, r);
+    if (why) finish.set(r.id, why);
+  }
   let list = rows.map((r) => toListing(r));
+  if (sp.finish) list = list.filter((l) => finish.has(l.id));
   if (q) list = list.filter((l) => `${l.year} ${l.model.make} ${l.model.model} ${l.trim} ${l.stockNumber ?? ""} ${l.vin ?? ""}`.toLowerCase().includes(q));
   if (sp.sort === "views") list.sort((a, b) => (b.views ?? 0) - (a.views ?? 0));
   if (sp.sort === "price") list.sort((a, b) => b.price - a.price);
@@ -60,6 +70,20 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
               their photos or upload them instead.
             </span>
           )}
+        </p>
+      )}
+      {finish.size > 0 && !sp.finish && (
+        <p className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-brand-500/40 bg-brand-500/10 px-4 py-3 text-sm text-zinc-200">
+          <span>
+            <b className="text-white">{finish.size} snowmobile{finish.size === 1 ? "" : "s"}</b> from your upload need{finish.size === 1 ? "s" : ""} a quick check so buyers see the right factory equipment.
+          </span>
+          <Link href={`/dealer/inventory?finish=1${status !== "live" ? `&status=${status}` : ""}`} className="btn-primary">Finish details</Link>
+        </p>
+      )}
+      {sp.finish && (
+        <p className="mt-4 rounded-sm border border-carbon-700 bg-carbon-850 px-4 py-3 text-sm text-zinc-300">
+          Showing sleds that need details. Open each one, pick the model or track, check the equipment and save.{" "}
+          <Link href="/dealer/inventory" className="text-brand-400 hover:underline">Show everything</Link>
         </p>
       )}
       {sp.saved && <p className="mt-4 rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">Saved. It&apos;s live on Roost now.</p>}
@@ -113,6 +137,11 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
                         {l.stockNumber ? `#${l.stockNumber} · ` : ""}{l.condition === "new" ? "New" : `${num(l.usage)} ${l.usageUnit}`} · {l.photos.length} photo{l.photos.length === 1 ? "" : "s"}
                         {l.status !== "active" && <span className={`ml-2 font-bold uppercase ${l.status === "pending" ? "text-amber-400" : "text-zinc-400"}`}>{l.status}</span>}
                       </div>
+                      {finish.has(l.id) && (
+                        <Link href={`/dealer/inventory/${l.id}`} className="mt-1 inline-block rounded-sm bg-brand-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-brand-300 hover:bg-brand-500/25">
+                          {FINISH_LABEL[finish.get(l.id)!]} →
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </td>

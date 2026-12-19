@@ -36,7 +36,10 @@ export function canonicalMake(make: string) {
  */
 export function matchCatalogModel(make: string, model: string, trim = "", category?: Category): VehicleModel | undefined {
   const mk = norm(canonicalMake(make));
-  const text = ` ${norm(`${model} ${trim}`)} `;
+  const full = norm(`${model} ${trim}`);
+  // Ski-Doo puts packages mid-name ("Summit X with Expert Package 850 E-TEC"); the base model
+  // ("Summit X 850 E-TEC") should still match.
+  const texts = [` ${full} `, ` ${full.replace(/\bwith( [a-z0-9]+){1,3}? package\b/g, " ").replace(/ +/g, " ")} `];
   let best: VehicleModel | undefined;
   let bestLen = 0;
   for (const m of CATALOG) {
@@ -45,7 +48,7 @@ export function matchCatalogModel(make: string, model: string, trim = "", catego
     // The whole catalog name must appear ("RZR XP 1000" in "RZR XP 1000 Premium"). Partial names
     // would rate an "RZR XP Turbo" against the XP 1000's price.
     const needle = norm(m.model);
-    if (text.includes(` ${needle} `) && needle.length > bestLen) {
+    if (texts.some((t) => t.includes(` ${needle} `)) && needle.length > bestLen) {
       best = m;
       bestLen = needle.length;
     }
