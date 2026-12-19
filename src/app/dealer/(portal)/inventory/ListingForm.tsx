@@ -1,7 +1,10 @@
 "use client";
 
 import { keepForm } from "@/lib/keep-form";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import type { OptionsResult } from "@/lib/fitment/engine";
+import type { FitmentAnswers } from "@/lib/fitment/types";
+import { SledFitmentPicker } from "@/components/SledFitmentPicker";
 import { CATALOG, CATEGORIES, MAKES } from "@/data/catalog";
 import { PhotoManager } from "@/components/PhotoManager";
 import { saveListing, type ListingFormState } from "../../actions";
@@ -35,8 +38,20 @@ export interface ListingDefaults {
 
 const tri = (v: boolean | null | undefined) => (v === true ? "yes" : v === false ? "no" : "default");
 
-export function ListingForm({ d, dealerId, uploadsEnabled }: { d: ListingDefaults; dealerId: string; uploadsEnabled: boolean }) {
+export function ListingForm({
+  d,
+  dealerId,
+  uploadsEnabled,
+  sled,
+}: {
+  d: ListingDefaults;
+  dealerId: string;
+  uploadsEnabled: boolean;
+  /** Snowmobile fitment picker: starting choices and any saved answers. */
+  sled: { initial: OptionsResult; answers: FitmentAnswers | null };
+}) {
   const [state, action, pending] = useActionState<ListingFormState, FormData>(saveListing, {});
+  const [category, setCategory] = useState(d.category ?? "");
   return (
     <form action={action} onSubmit={keepForm(action)} className="space-y-6">
       {d.id && <input type="hidden" name="id" value={d.id} />}
@@ -50,11 +65,17 @@ export function ListingForm({ d, dealerId, uploadsEnabled }: { d: ListingDefault
       <Section title="The machine">
         <div className="grid gap-4 sm:grid-cols-4">
           <F label="Type">
-            <select name="category" required defaultValue={d.category ?? ""} className="field">
+            <select name="category" required value={category} onChange={(e) => setCategory(e.target.value)} className="field">
               <option value="" disabled>Choose…</option>
               {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
           </F>
+        </div>
+        {category === "snowmobile" ? (
+          <SledFitmentPicker initial={sled.initial} answers={sled.answers} typed={{ year: d.year, make: d.make, model: d.model, trim: d.trim }} />
+        ) : (
+        <>
+        <div className="grid gap-4 sm:grid-cols-3">
           <F label="Year"><input name="year" type="number" required min={1970} defaultValue={d.year} className="field" /></F>
           <F label="Make">
             <input name="make" required list="makes" defaultValue={d.make} className="field" />
@@ -64,6 +85,10 @@ export function ListingForm({ d, dealerId, uploadsEnabled }: { d: ListingDefault
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <F label="Trim / package"><input name="trim" defaultValue={d.trim} placeholder="Premium, LE, 165 in. track…" className="field" /></F>
+        </div>
+        </>
+        )}
+        <div className="grid gap-4 sm:grid-cols-2">
           <F label="Research model (for the deal rating)" hint="Leave on automatic; pick one if we guessed wrong, or “none”.">
             <select name="modelSlug" defaultValue={d.modelSlug ?? "auto"} className="field">
               <option value="auto">Automatic match</option>

@@ -1,3 +1,4 @@
+import type { ListingFitment } from "./fitment/listing-fitment";
 import { CATALOG, type Category, type VehicleModel, getModel } from "@/data/catalog";
 import { between, hash, mulberry32, pick } from "./random";
 
@@ -108,6 +109,8 @@ export interface Listing {
   description: string;
   /** True for real dealer inventory, false for generated sample listings. */
   real: boolean;
+  /** Snowmobiles listed with the fitment picker: exact model and equipment by origin. */
+  fitment?: ListingFitment;
   /** Real listings only. */
   dealerId?: string;
   dealerSlug?: string;

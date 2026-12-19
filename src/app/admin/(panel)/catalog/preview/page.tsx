@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { optionsFor } from "@/lib/fitment/engine";
 import { getDraft, getLiveCatalog } from "@/lib/fitment/store";
-import { SnowmobileConfigurator } from "@/components/SnowmobileConfigurator";
+import { CatalogFormPreview } from "@/components/CatalogFormPreview";
 import { CatalogNav } from "../shared";
 
 export const metadata = { title: "Preview the listing form" };
@@ -25,7 +25,7 @@ export default async function PreviewPage({ searchParams }: { searchParams: Prom
     <div>
       <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">Preview the listing form</h1>
       <p className="mt-1 max-w-3xl text-sm text-zinc-500">
-        Pick any configuration to see exactly what a dealer would be offered, then check how it would be saved. Nothing is saved here.
+        The same snowmobile picker dealers use in their portal. Pick any configuration to see exactly what a dealer would be offered, then check how it would be saved. Nothing is saved here.
       </p>
       <div className="mt-6"><CatalogNav active="/admin/catalog/preview" /></div>
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
@@ -39,7 +39,7 @@ export default async function PreviewPage({ searchParams }: { searchParams: Prom
           <span className="chip px-3 py-1">Live {live.version} (no draft yet)</span>
         )}
       </div>
-      <SnowmobileConfigurator key={useDraft ? "draft" : "live"} initial={initial} catalog={useDraft ? "draft" : undefined} preview />
+      <CatalogFormPreview key={useDraft ? "draft" : "live"} initial={initial} catalog={useDraft ? "draft" : undefined} />
     </div>
   );
 }

@@ -5,6 +5,9 @@ import { prisma } from "@/lib/db";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { quickListing } from "../../../actions";
 import { ListingForm } from "../ListingForm";
+import { catalogYears, optionsFor } from "@/lib/fitment/engine";
+import { asListingFitment } from "@/lib/fitment/listing-fitment";
+import { getLiveCatalog } from "@/lib/fitment/store";
 
 export default async function EditUnit({ params }: { params: Promise<{ id: string }> }) {
   const dealer = await requireDealer();
@@ -13,6 +16,11 @@ export default async function EditUnit({ params }: { params: Promise<{ id: strin
   const l = isNew ? null : await prisma.listing.findFirst({ where: { id, dealerId: dealer.id } });
   if (!isNew && !l) notFound();
   const leads = l ? await prisma.lead.count({ where: { listingId: l.id } }) : 0;
+  // Snowmobile picker: resume saved answers, or start from the listing's year if the catalog covers it.
+  const catalog = await getLiveCatalog();
+  const answers = asListingFitment(l?.fitment)?.answers ?? null;
+  const start = answers?.selection ?? (l?.category === "snowmobile" && catalogYears(catalog).includes(l.year) ? { year: l.year } : {});
+  const sled = { initial: optionsFor(catalog, start), answers };
 
   return (
     <div className="max-w-4xl">
@@ -27,7 +35,7 @@ export default async function EditUnit({ params }: { params: Promise<{ id: strin
         </p>
       )}
       <div className="mt-6">
-        <ListingForm d={l ?? {}} dealerId={dealer.id} uploadsEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} />
+        <ListingForm d={l ?? {}} dealerId={dealer.id} uploadsEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} sled={sled} />
       </div>
       {l && (
         <form action={quickListing} className="mt-8 border-t border-carbon-800 pt-6">

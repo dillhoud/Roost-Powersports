@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { Dealer, Listing as DbListing } from "@prisma/client";
 import { getModel, type Category, type VehicleModel } from "@/data/catalog";
 import { hasDb, prisma } from "./db";
+import { asListingFitment } from "./fitment/listing-fitment";
 import {
   CITIES,
   CURRENT_YEAR,
@@ -96,6 +97,7 @@ export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): 
     dealerPhone: r.dealer.phone,
     stockNumber: r.stockNumber ?? undefined,
     views: r.views,
+    fitment: asListingFitment(r.fitment) ?? undefined,
   };
 }
 

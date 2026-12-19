@@ -110,9 +110,14 @@ npm run db:seed           # optional: load starter content
 npm run dev
 ```
 
-## Snowmobile listing form (`/admin/listings/new`)
+## Snowmobile listings (dealer portal)
 
-A fitment-aware form for dealers to list a snowmobile. It narrows step by step: year → manufacturer → model family → exact model/trim → package → factory equipment → aftermarket modifications → condition, history and price. Each step only offers what was sold for the choices before it.
+When a dealer picks **Snowmobile** on **Add unit**, the year, make and model boxes become a fitment-aware picker: year → manufacturer → model family → exact model → track/package → factory equipment → aftermarket modifications. Each step only offers what was sold for the choices before it, and year, make, model and trim fill themselves in.
+- **Older year / not listed** and **Other / not listed** switch to typed year, make and model, since the catalog covers 2024 onward. Those listings are saved without fitment.
+- When saving, the server checks the configuration against the live catalog. The listing stores it in `Listing.fitment`: the catalog version, the answers (so editing resumes where the dealer left off), the exact model, and each piece of equipment with its origin.
+- The public listing page shows an **Equipment** section grouped as factory, dealer-installed, added after the factory, and not known, with how far the configuration is verified.
+- Spreadsheet uploads don't carry fitment. A dealer can add it later by editing the unit.
+- The old admin-only form was removed. Its table (`SnowmobileListing`) is kept so no saved rows are lost.
 
 - **Catalog as data:** `src/data/fitment/snowmobile-catalog.json` (versioned) holds trims, packages, features and fitment rules. Rules can target years, a year range, manufacturer, family, trim, package and market. A more specific **exclusion** beats a broader allow rule.
 - **Rules engine:** `src/lib/fitment/engine.ts` is shared by the form, the options API (`GET /api/snowmobiles/fitment/options?year=&manufacturer=&family=&trim=&package=`) and server-side validation, so all three agree.
