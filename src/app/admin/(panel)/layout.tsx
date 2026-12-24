@@ -4,6 +4,7 @@ import { logout } from "../actions";
 
 const NAV = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/setup", label: "Go live" },
   { href: "/admin/dealers", label: "Dealers" },
   { href: "/admin/leads", label: "Leads" },
   { href: "/admin/applications", label: "Applications" },
