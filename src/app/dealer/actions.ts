@@ -18,7 +18,8 @@ import {
   verifyPassword,
 } from "@/lib/dealer-auth";
 import { parseListingInput, type ListingInput } from "@/lib/listing-input";
-import { checkListingFitment } from "@/lib/fitment/listing-fitment";
+import { autoFitment, rowFitsSaved } from "@/lib/fitment/auto-match";
+import { asListingFitment, checkListingFitment, type ListingFitment } from "@/lib/fitment/listing-fitment";
 import { getLiveCatalog } from "@/lib/fitment/store";
 import { copyPendingPhotos, resolvePhotoMap, resolvePhotos } from "@/lib/photo-copy";
 
@@ -200,10 +201,19 @@ export interface ImportState {
   /** Photo links queued to be copied into Roost's storage. */
   photosQueued?: number;
   skipped?: { row: number; reasons: string[] }[];
+  /** Snowmobiles matched to an exact catalog model and track (or already confirmed by the dealer). */
+  sledsMatched?: number;
+  /** Snowmobiles the catalog covers but that need the dealer to pick the model or track. */
+  sledsToCheck?: number;
   error?: string;
 }
 
+
 const MAX_ROWS = 2000;
+
+/** JSON with sorted keys: Postgres stores JSON with its own key order, so plain stringify can't compare. */
+const stableJson = (v: unknown): string =>
+  Array.isArray(v) ? `[${v.map(stableJson).join(",")}]` : v && typeof v === "object" ? `{${Object.keys(v).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${stableJson((v as Record<string, unknown>)[k])}`).join(",")}}` : JSON.stringify(v ?? null);
 
 export async function importInventory(_prev: ImportState, fd: FormData): Promise<ImportState> {
   const dealer = await requireDealer();
@@ -222,7 +232,8 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
   const byStock = new Map(existing.filter((l) => l.stockNumber).map((l) => [l.stockNumber!.toLowerCase(), l]));
   const byVin = new Map(existing.filter((l) => l.vin).map((l) => [l.vin!, l]));
 
-  const out: ImportState = { done: true, created: 0, updated: 0, unchanged: 0, markedSold: 0, skipped: [] };
+  const out: ImportState = { done: true, created: 0, updated: 0, unchanged: 0, markedSold: 0, skipped: [], sledsMatched: 0, sledsToCheck: 0 };
+  let catalog: Awaited<ReturnType<typeof getLiveCatalog>> | undefined;
   const seen = new Set<string>();
 
   // Parse every row first, so all photo links can be looked up in one go.
@@ -242,24 +253,42 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
       continue;
     }
     const match = (data.stockNumber && byStock.get(data.stockNumber.toLowerCase())) || (data.vin && byVin.get(data.vin)) || null;
+
+    // Snowmobiles: match the row to the catalog and fill in factory equipment. A configuration the
+    // dealer saved in the form is kept as long as the file row doesn't contradict it.
+    let fitment: ListingFitment | null = null;
+    if (data.category === "snowmobile") {
+      catalog ??= await getLiveCatalog();
+      const saved = match ? asListingFitment(match.fitment) : null;
+      if (saved && saved.source !== "upload" && rowFitsSaved(catalog, data, saved.answers.selection)) {
+        fitment = saved;
+        out.sledsMatched!++;
+      } else {
+        const auto = autoFitment(catalog, data);
+        fitment = auto.fitment;
+        if (auto.match.level === "exact") out.sledsMatched!++;
+        else if (auto.match.level !== "not_covered") out.sledsToCheck!++;
+      }
+    }
+
     if (match) {
       seen.add(match.id);
       // Keep photos the dealer added in Roost when the file has none.
-      const next = { ...toData(data), photos: data.photos.length ? data.photos : match.photos };
-      const changed = (Object.keys(next) as (keyof typeof next)[]).some((k) => JSON.stringify(next[k]) !== JSON.stringify(match[k]));
+      const next = { ...toData(data), photos: data.photos.length ? data.photos : match.photos, fitment: fitment as Prisma.JsonValue };
+      const changed = (Object.keys(next) as (keyof typeof next)[]).some((k) => stableJson(next[k]) !== stableJson(match[k]));
       if (!changed) {
         out.unchanged!++;
         continue;
       }
       await prisma.listing.update({
         where: { id: match.id },
-        data: { ...next, priceHistory: nextHistory(match.priceHistory, match.price, data.price), soldAt: data.status === "sold" ? match.soldAt ?? new Date() : null },
+        data: { ...next, fitment: fitment ? (fitment as object) : Prisma.DbNull, priceHistory: nextHistory(match.priceHistory, match.price, data.price), soldAt: data.status === "sold" ? match.soldAt ?? new Date() : null },
       });
       out.updated!++;
     } else {
       try {
         const created = await prisma.listing.create({
-          data: { ...toData(data), dealerId: dealer.id, priceHistory: [{ date: today(), price: data.price }], soldAt: data.status === "sold" ? new Date() : null },
+          data: { ...toData(data), ...(fitment ? { fitment: fitment as object } : {}), dealerId: dealer.id, priceHistory: [{ date: today(), price: data.price }], soldAt: data.status === "sold" ? new Date() : null },
         });
         seen.add(created.id);
         if (created.stockNumber) byStock.set(created.stockNumber.toLowerCase(), created);

@@ -8,6 +8,8 @@ import { ListingForm } from "../ListingForm";
 import { catalogYears, optionsFor } from "@/lib/fitment/engine";
 import { asListingFitment } from "@/lib/fitment/listing-fitment";
 import { getLiveCatalog } from "@/lib/fitment/store";
+import { matchSled } from "@/lib/fitment/auto-match";
+import { UNKNOWN } from "@/lib/fitment/types";
 
 export default async function EditUnit({ params }: { params: Promise<{ id: string }> }) {
   const dealer = await requireDealer();
@@ -18,9 +20,22 @@ export default async function EditUnit({ params }: { params: Promise<{ id: strin
   const leads = l ? await prisma.lead.count({ where: { listingId: l.id } }) : 0;
   // Snowmobile picker: resume saved answers, or start from the listing's year if the catalog covers it.
   const catalog = await getLiveCatalog();
-  const answers = asListingFitment(l?.fitment)?.answers ?? null;
-  const start = answers?.selection ?? (l?.category === "snowmobile" && catalogYears(catalog).includes(l.year) ? { year: l.year } : {});
-  const sled = { initial: optionsFor(catalog, start), answers };
+  const saved = asListingFitment(l?.fitment);
+  const fromUpload = saved?.source === "upload";
+  const answers = saved?.answers ?? null;
+  // An uploaded sled without a fitment starts from whatever the upload text identified (year, make, family).
+  const guess = !saved && l?.category === "snowmobile" ? matchSled(catalog, { year: l.year, make: l.make, model: l.model, trim: l.trim ?? "" }) : null;
+  let start = answers?.selection ?? guess?.selection ?? (l?.category === "snowmobile" && catalogYears(catalog).includes(l.year) ? { year: l.year } : {});
+  // The upload couldn't tell the track: ask for it rather than showing "I don't know".
+  if (fromUpload && start.package === UNKNOWN) start = { ...start, package: undefined };
+  const sled = { initial: optionsFor(catalog, start), answers: answers && { ...answers, selection: start } };
+  const notice = fromUpload
+    ? start.package
+      ? "We filled this in from your upload. Check the model, track and equipment below (factory options like a touchscreen aren't in a spreadsheet), then save."
+      : "We matched the model from your upload but couldn't tell the track. Pick it below, check the equipment, then save."
+    : guess && guess.level !== "not_covered"
+      ? `We couldn't tell the exact model from "${[l!.model, l!.trim].filter(Boolean).join(" ")}". Pick it below so buyers see the right factory equipment, then save.`
+      : null;
 
   return (
     <div className="max-w-4xl">
@@ -34,6 +49,7 @@ export default async function EditUnit({ params }: { params: Promise<{ id: strin
           <Link href={`/listings/${l.id}`} className="text-brand-400 hover:underline">see it on Roost ↗</Link>
         </p>
       )}
+      {notice && <p className="mt-4 rounded-sm border border-brand-500/40 bg-brand-500/10 px-4 py-3 text-sm text-zinc-200">{notice}</p>}
       <div className="mt-6">
         <ListingForm d={l ?? {}} dealerId={dealer.id} uploadsEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} sled={sled} />
       </div>

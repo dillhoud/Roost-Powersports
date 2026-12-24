@@ -33,6 +33,17 @@ export function UploadForm() {
             {!!state.markedSold && <li><b className="text-amber-400">{state.markedSold}</b> marked sold</li>}
             <li><b className={state.skipped?.length ? "text-red-400" : "text-zinc-400"}>{state.skipped?.length ?? 0}</b> skipped</li>
           </ul>
+          {!!(state.sledsMatched || state.sledsToCheck) && (
+            <p className="mt-3 text-zinc-300">
+              <b className="text-emerald-400">{state.sledsMatched}</b> snowmobile{state.sledsMatched === 1 ? "" : "s"} matched to the manufacturer&apos;s catalog, with factory equipment filled in.
+              {!!state.sledsToCheck && (
+                <>
+                  {" "}<b className="text-amber-400">{state.sledsToCheck}</b> need{state.sledsToCheck === 1 ? "s" : ""} a quick check (we couldn&apos;t tell the exact model or track).{" "}
+                  <Link href="/dealer/inventory?finish=1" className="font-semibold text-brand-400 underline">Finish details</Link>
+                </>
+              )}
+            </p>
+          )}
           {!!state.photosQueued && (
             <p className="mt-3 text-zinc-400">
               {state.photosQueued} photo link{state.photosQueued === 1 ? " is" : "s are"} being copied into Roost so they keep working if your website changes. Your listings show
