@@ -49,6 +49,12 @@ export default async function EditUnit({ params }: { params: Promise<{ id: strin
           <Link href={`/listings/${l.id}`} className="text-brand-400 hover:underline">see it on Roost ↗</Link>
         </p>
       )}
+      {l?.hidden && (
+        <p className="mt-4 rounded-sm border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-zinc-200">
+          Roost has taken this unit off the public site, usually because a buyer reported a problem with it. Fix the details below and{" "}
+          <Link href="/contact" className="font-semibold text-brand-400 hover:underline">contact us</Link> to have it shown again.
+        </p>
+      )}
       {notice && <p className="mt-4 rounded-sm border border-brand-500/40 bg-brand-500/10 px-4 py-3 text-sm text-zinc-200">{notice}</p>}
       <div className="mt-6">
         <ListingForm d={l ?? {}} dealerId={dealer.id} uploadsEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} sled={sled} />

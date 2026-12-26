@@ -28,6 +28,11 @@ export function Footer() {
         ))}
       </div>
       <div className="border-t border-carbon-800">
+        <nav className="mx-auto flex max-w-7xl flex-wrap gap-x-6 gap-y-2 px-4 pt-6 text-xs font-semibold text-zinc-400">
+          {[["About", "/about"], ["Contact", "/contact"], ["Terms", "/terms"], ["Privacy", "/privacy"]].map(([label, href]) => (
+            <Link key={href} href={href} className="hover:text-white">{label}</Link>
+          ))}
+        </nav>
         <p className="mx-auto max-w-7xl px-4 py-6 text-xs leading-relaxed text-zinc-600">
           Canada only; prices in CAD. Listings are posted by dealers, who are responsible for their accuracy. Deal ratings and values are estimates. Owner reviews are
           sample data while Roost is in preview. Buyer&apos;s checklist entries reflect recurring owner discussion and

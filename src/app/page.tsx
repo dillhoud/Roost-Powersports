@@ -18,7 +18,8 @@ export default async function Home() {
   const listings = liveListings(await getInventory());
   const cleanUsed = listings.filter((l) => l.condition === "used" && l.titleStatus === "Clean" && l.deal !== null && l.savings > 0);
   const bySavingsPct = [...cleanUsed].sort((a, b) => b.savings / b.marketValue - a.savings / a.marketValue);
-  const featured = bySavingsPct[0];
+  // An admin-featured unit takes the spotlight; otherwise the biggest saving.
+  const featured = listings.find((l) => l.featured) ?? bySavingsPct[0];
   // One deal per category so the row isn't all side-by-sides.
   const deals = CATEGORIES.map((c) => bySavingsPct.find((l) => l.model.category === c.id && l.id !== featured?.id)).filter(Boolean) as Listing[];
   const issues = [...ISSUES].sort((a, b) => b.mentions - a.mentions).slice(0, 6);
@@ -316,25 +317,29 @@ function HeroMachine() {
 }
 
 function FeaturedDeal({ l }: { l: Listing }) {
-  const pct = Math.round((l.savings / l.marketValue) * 100);
+  const pct = l.marketValue > 0 ? Math.round((l.savings / l.marketValue) * 100) : 0;
   return (
     <Link href={`/listings/${l.id}`} className="group relative grid grid-cols-[1fr_auto] items-center gap-4 rounded-sm border border-carbon-700 bg-carbon-900/90 p-5 backdrop-blur transition hover:border-carbon-600">
       <div className="min-w-0">
         <div className="flex items-center gap-3 whitespace-nowrap">
-          <span className="eyebrow text-zinc-500">Best deal today</span>
+          <span className="eyebrow text-zinc-500">{l.featured ? "Featured" : "Best deal today"}</span>
           <span className="hidden text-[11px] font-bold uppercase tracking-wider text-emerald-400 sm:inline">{dealLabel(l)}</span>
         </div>
         <div className="font-display mt-2 text-xl font-bold sm:truncate sm:text-2xl uppercase italic leading-none text-white">
           {l.year} {l.model.make} {l.model.model}
         </div>
         <div className="mt-1.5 text-xs text-zinc-500">
-          {num(l.usage)} {l.usageUnit} · {l.city.name}, {l.city.province} ·{" "}
-          <span className="whitespace-nowrap font-semibold text-emerald-400">{pct}% under market</span>
+          {num(l.usage)} {l.usageUnit} · {l.city.name}, {l.city.province}
+          {pct > 0 && (
+            <>
+              {" "}· <span className="whitespace-nowrap font-semibold text-emerald-400">{pct}% under market</span>
+            </>
+          )}
         </div>
       </div>
       <div className="text-right">
         <div className="font-display text-3xl font-bold tabular-nums text-white">{cad(l.price)}</div>
-        <div className="text-xs tabular-nums text-zinc-500 line-through">{cad(l.marketValue)}</div>
+        {pct > 0 && <div className="text-xs tabular-nums text-zinc-500 line-through">{cad(l.marketValue)}</div>}
       </div>
     </Link>
   );

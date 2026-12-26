@@ -9,6 +9,7 @@ import { findListing, getInventory } from "@/lib/inventory";
 import { hasDb, prisma } from "@/lib/db";
 import { ListingGallery } from "@/components/ListingGallery";
 import { LeadForm } from "@/components/LeadForm";
+import { ReportListing } from "@/components/ReportListing";
 import { bestPromoRate } from "@/lib/finance";
 import { CATEGORIES } from "@/data/catalog";
 import { PaymentCalculator } from "@/components/PaymentCalculator";
@@ -28,7 +29,11 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = await findListing((await params).id);
-  return { title: l ? `${l.year} ${l.model.make} ${l.model.model} — ${cad(l.price)}` : "Listing" };
+  return {
+    title: l ? `${l.year} ${l.model.make} ${l.model.model} — ${cad(l.price)}` : "Listing",
+    // Sample listings (shown before dealers join) shouldn't end up in search results.
+    ...(l && !l.real ? { robots: { index: false } } : {}),
+  };
 }
 
 export default async function ListingPage({ params }: Props) {
@@ -206,6 +211,12 @@ export default async function ListingPage({ params }: Props) {
               ) : (
                 <p className="mt-2 text-sm text-zinc-500">This is a sample listing, shown while dealers join Roost, so there&apos;s no dealer to contact yet.</p>
               )}
+            </div>
+          )}
+
+          {l.real && (
+            <div className="px-1">
+              <ReportListing listingId={l.id} />
             </div>
           )}
 
