@@ -31,7 +31,16 @@ const BUYERS: [string, string][] = [
   ["Compare", "Side-by-side models and listings"],
 ];
 
+/** Launch pricing. Change the wording here when pricing changes. */
+const PRICING = {
+  headline: "Free for founding dealers",
+  detail: "List your whole inventory and get every lead free during launch. No contract and no credit card.",
+  promise: "Before any pricing starts, we'll give you at least 60 days' notice, and you can leave any time.",
+  included: ["Unlimited units and photos", "Spreadsheet uploads and automatic sled matching", "Lead emails and your dealer dashboard", "Your own dealer page"],
+};
+
 const FAQ: [string, string][] = [
+  ["What does it cost?", `Nothing during launch. ${PRICING.promise}`],
   ["Does it work with my dealer system?", "If your system can export a spreadsheet (CSV), it works today. Columns are recognised by their usual names, such as Stock #, VIN, Year, Make, Model and Price, and there's a template to download if you'd rather start from ours."],
   ["Who sets the price?", "You do. Roost only shows how your price compares with the market, so buyers can see when a unit is a good deal."],
   ["Do I have to list every unit?", "No. Upload what you want on Roost, and add, edit or remove units whenever you like."],
@@ -61,7 +70,7 @@ export default function JoinPage() {
               <a href="#how-it-works" className="btn-ghost">How it works</a>
             </div>
             <p className="mt-6 text-sm text-zinc-500">
-              Already on Roost? <Link href="/dealer/login" className="font-semibold text-brand-400 hover:underline">Log in</Link>
+              <b className="text-emerald-400">{PRICING.headline}.</b> No contract, no card. Already on Roost? <Link href="/dealer/login" className="font-semibold text-brand-400 hover:underline">Log in</Link>
             </p>
           </div>
 
@@ -151,6 +160,33 @@ export default function JoinPage() {
                 <p className="mt-1 text-sm text-zinc-500">{d}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* pricing */}
+      <section id="pricing" className="border-t border-carbon-800 bg-carbon-900/40">
+        <div className="mx-auto grid max-w-7xl scroll-mt-20 gap-10 px-4 py-16 lg:grid-cols-[1fr_1fr] lg:items-center">
+          <div>
+            <div className="eyebrow text-brand-400">Pricing</div>
+            <h2 className="display mt-3 text-4xl text-white md:text-5xl">{PRICING.headline}</h2>
+            <p className="mt-4 max-w-lg leading-relaxed text-zinc-300">{PRICING.detail}</p>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-zinc-500">{PRICING.promise}</p>
+          </div>
+          <div className="card border-emerald-500/30 p-6">
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-5xl font-bold italic text-white">$0</span>
+              <span className="text-sm text-zinc-500">during launch</span>
+            </div>
+            <ul className="mt-5 space-y-2 text-sm text-zinc-300">
+              {PRICING.included.map((x) => (
+                <li key={x} className="flex gap-2">
+                  <span aria-hidden className="text-emerald-400">✓</span>
+                  {x}
+                </li>
+              ))}
+            </ul>
+            <a href="#get-started" className="btn-primary mt-6 inline-block">Become a founding dealer</a>
           </div>
         </div>
       </section>
