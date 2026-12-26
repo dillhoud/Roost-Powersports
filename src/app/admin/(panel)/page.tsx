@@ -3,6 +3,7 @@ import { getModel } from "@/data/catalog";
 import { hasDb, prisma } from "@/lib/db";
 import { daysUntil, shortDate } from "@/lib/format";
 import { loadStarter } from "../actions";
+import { goLiveChecks } from "@/lib/go-live";
 
 const DAY = 86_400_000;
 
@@ -30,6 +31,10 @@ export default async function AdminHome() {
     prisma.offerSource.count(),
   ]);
 
+  const live = await goLiveChecks();
+  const required = [...live.settings, ...live.content].filter((c) => c.state !== "optional");
+  const left = required.filter((c) => c.state === "todo").length;
+
   const empty = issues + drafts === 0 && promosLive + promosExpired + promosUnchecked === 0 && (await prisma.promo.count()) === 0;
 
   return (
@@ -41,6 +46,12 @@ export default async function AdminHome() {
           </p>
           <button className="btn-primary">Load starter content</button>
         </form>
+      )}
+      {left > 0 && (
+        <Link href="/admin/setup" className="card block border-brand-500/40 p-5 transition hover:border-brand-500">
+          <div className="font-semibold text-white">Go-live checklist: {required.length - left} of {required.length} done</div>
+          <p className="mt-1 text-sm text-zinc-400">{left} thing{left === 1 ? "" : "s"} left before you invite dealers, with step-by-step instructions. →</p>
+        </Link>
       )}
       <div>
         <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">Overview</h1>
