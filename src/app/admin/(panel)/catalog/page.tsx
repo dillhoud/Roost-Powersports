@@ -3,10 +3,10 @@ import { Prisma } from "@prisma/client";
 import { hasDb, prisma } from "@/lib/db";
 import { asListingFitment } from "@/lib/fitment/listing-fitment";
 import { affectedListings, checkCatalog } from "@/lib/fitment/catalog-tools";
-import { getDraft, getLiveCatalog, listVersions, seedVersion } from "@/lib/fitment/store";
+import { builtInSourcesMissing, getDraft, getLiveCatalog, listVersions, seedVersion } from "@/lib/fitment/store";
 import { shortDate } from "@/lib/format";
 import { ConfirmButton } from "@/components/ConfirmButton";
-import { discardDraftAction, publishDraftAction, rollbackAction, startDraft } from "../../catalog-actions";
+import { discardDraftAction, loadBuiltInAction, publishDraftAction, rollbackAction, startDraft } from "../../catalog-actions";
 import { Flash } from "../ui";
 import { CatalogNav } from "./shared";
 
@@ -44,6 +44,7 @@ export default async function CatalogOverview({ searchParams }: { searchParams: 
   }));
   const used = new Map<string, number>();
   for (const { f } of fitted) used.set(f.catalogVersion, (used.get(f.catalogVersion) ?? 0) + 1);
+  const newData = builtInSourcesMissing(live);
   const problems = draft ? checkCatalog({ ...draft.catalog, version: "check" }) : [];
   const impact = draft ? affectedListings(live, draft.catalog, listings as unknown as Parameters<typeof affectedListings>[2]) : [];
   const verifiedShare = (c: typeof live) => {
@@ -62,12 +63,25 @@ export default async function CatalogOverview({ searchParams }: { searchParams: 
       <Flash sp={sp} />
       <div className="mt-6"><CatalogNav active="/admin/catalog" /></div>
 
+      {newData.length > 0 && (
+        <section className="card mb-6 border-brand-500/40 p-5 text-sm">
+          <h2 className="font-semibold text-white">Newer built-in data is available</h2>
+          <p className="mt-1 text-zinc-400">
+            The site&apos;s built-in catalog ({seedVersion}) has data your published catalog doesn&apos;t: {newData.map((x) => x.label).join("; ")}. Load it into the draft, check it with Preview form, then publish.
+            This replaces the current draft, and edits you published by hand since would need redoing.
+          </p>
+          <form action={loadBuiltInAction} className="mt-3">
+            <ConfirmButton message="Replace the draft with the built-in catalog?" className="btn-primary">Load built-in catalog into draft</ConfirmButton>
+          </form>
+        </section>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card p-5 text-sm">
           <div className="eyebrow text-zinc-500">Live</div>
           <div className="mt-1 font-display text-2xl font-bold italic text-white">{live.version}</div>
           <p className="mt-1 text-zinc-400">{live.trims.length} models · {live.rules.length} rules · {verifiedShare(live)} records verified</p>
-          {live.version === seedVersion && <p className="mt-3 text-amber-300">This is the built-in seed data, which hasn&apos;t been verified. Replace it with checked manufacturer data before dealers rely on it.</p>}
+          {live.version === seedVersion && <p className="mt-3 text-zinc-500">This is the built-in catalog that comes with the site.</p>}
         </section>
 
         <section className="card p-5 text-sm">

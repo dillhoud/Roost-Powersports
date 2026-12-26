@@ -21,7 +21,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
       <section className="card mb-6 p-5">
         <h2 className="font-semibold text-white">Google Sheet spec database</h2>
         <p className="mt-1 max-w-3xl text-sm text-zinc-500">
-          Keep specs for brands whose websites can&apos;t be read automatically (like Polaris) in a Google Sheet with a <b className="text-zinc-300">Models</b> tab and an
+          Keep specs for brands whose websites can&apos;t be read automatically (or to add years and equipment the bundled data lacks, like Polaris 2024–2026) in a Google Sheet with a <b className="text-zinc-300">Models</b> tab and an
           <b className="text-zinc-300"> Equipment</b> tab. In Google Sheets, click <b className="text-zinc-300">Share</b> and set &quot;Anyone with the link&quot; to <b className="text-zinc-300">Viewer</b>. Then open each tab, copy its link from the address bar, and paste it here.
           <b className="text-zinc-300"> Sync now</b> reads both tabs into the draft. Models from the sheet replace that brand&apos;s unverified sample data, and running it again replaces the previous sync.
         </p>

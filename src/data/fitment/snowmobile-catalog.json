@@ -1,7 +1,7 @@
 {
- "version": "2026.12-skidoo-arcticcat.1",
+ "version": "2026.12-skidoo-arcticcat-polaris.1",
  "market": "CA",
- "note": "Ski-Doo 2024-2027 comes from Ski-Doo's Canadian model pages and Arctic Cat 2027 from Arctic Cat's Canadian model pages, both read December 2026. Arctic Cat only publishes the current model year, so its 2024-2026 models aren't included. Rules where Ski-Doo lists several values without saying which is standard are marked 'unknown' (needs review). Polaris records are still development seed data marked seed_unverified. The catalog covers Canadian models from 2024 on.",
+ "note": "Ski-Doo 2024-2027 comes from Ski-Doo's Canadian model pages and Arctic Cat 2027 from Arctic Cat's Canadian model pages, both read December 2026. Polaris 2027 comes from a Canadian Polaris dealer's model listings (Polaris's site refuses automated reads), read December 2026. Arctic Cat and Polaris only cover the current model year. Rules where Ski-Doo lists several values without saying which is standard are marked 'unknown' (needs review). The catalog covers Canadian models from 2024 on.",
  "manufacturers": [
   {
    "key": "arctic_cat",
@@ -110,6 +110,10 @@
     {
      "value": "ac_deluxe",
      "label": "Deluxe gauge"
+    },
+    {
+     "value": "polaris_7s",
+     "label": "7S touchscreen display (7 in.)"
     }
    ]
   },
@@ -389,6 +393,30 @@
     {
      "value": "lug_3_25",
      "label": "3.25 in"
+    },
+    {
+     "value": "lug_1_25",
+     "label": "1.25 in. lugs"
+    },
+    {
+     "value": "lug_1_35",
+     "label": "1.35 in. lugs"
+    },
+    {
+     "value": "lug_1_6",
+     "label": "1.6 in. lugs"
+    },
+    {
+     "value": "lug_2_0",
+     "label": "2.0 in. lugs"
+    },
+    {
+     "value": "lug_1_5",
+     "label": "1.5 in. lugs"
+    },
+    {
+     "value": "lug_1_8",
+     "label": "1.8 in. lugs"
     }
    ]
   },
@@ -565,6 +593,10 @@
     {
      "value": "fox_float",
      "label": "FOX FLOAT shocks"
+    },
+    {
+     "value": "polaris_dynamix",
+     "label": "Walker Evans DYNAMIX semi-active shocks"
     }
    ]
   },
@@ -667,118 +699,6 @@
   }
  ],
  "trims": [
-  {
-   "id": "pol-rmk-khaos-850",
-   "manufacturer": "polaris",
-   "family": "rmk",
-   "familyLabel": "RMK",
-   "trim": "rmk_khaos_850",
-   "trimLabel": "850 RMK Khaos",
-   "years": [
-    2024
-   ],
-   "engine": "850 Patriot two-stroke",
-   "packages": [
-    {
-     "key": "146",
-     "label": "146 in track"
-    },
-    {
-     "key": "155",
-     "label": "155 in track"
-    },
-    {
-     "key": "165",
-     "label": "165 in track"
-    }
-   ],
-   "market": [
-    "CA"
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "pol-rmk-khaos-9r",
-   "manufacturer": "polaris",
-   "family": "rmk",
-   "familyLabel": "RMK",
-   "trim": "rmk_khaos_9r",
-   "trimLabel": "9R RMK Khaos",
-   "years": [
-    2024
-   ],
-   "engine": "9R two-stroke",
-   "packages": [
-    {
-     "key": "155",
-     "label": "155 in track"
-    },
-    {
-     "key": "165",
-     "label": "165 in track"
-    }
-   ],
-   "market": [
-    "CA"
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "pol-rmk-khaos-boost",
-   "manufacturer": "polaris",
-   "family": "rmk",
-   "familyLabel": "RMK",
-   "trim": "rmk_khaos_boost",
-   "trimLabel": "Patriot Boost RMK Khaos",
-   "years": [
-    2024
-   ],
-   "engine": "850 Patriot Boost turbo two-stroke",
-   "packages": [
-    {
-     "key": "155",
-     "label": "155 in track"
-    },
-    {
-     "key": "165",
-     "label": "165 in track"
-    }
-   ],
-   "market": [
-    "CA"
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "pol-rmk-sp-650",
-   "manufacturer": "polaris",
-   "family": "rmk",
-   "familyLabel": "RMK",
-   "trim": "rmk_sp_650",
-   "trimLabel": "650 RMK SP",
-   "years": [
-    2024
-   ],
-   "engine": "650 Patriot two-stroke",
-   "packages": [
-    {
-     "key": "146",
-     "label": "146 in track"
-    },
-    {
-     "key": "155",
-     "label": "155 in track"
-    }
-   ],
-   "market": [
-    "CA"
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
   {
    "id": "skidoo-backcountry_adrenaline_600r_e_tec",
    "manufacturer": "ski_doo",
@@ -4493,262 +4413,1088 @@
    ],
    "source": "arcticcat-ca-site-2026-12",
    "status": "verified_manufacturer_source"
+  },
+  {
+   "id": "polaris-indy_200-2027",
+   "manufacturer": "polaris",
+   "family": "indy_200",
+   "familyLabel": "INDY 200",
+   "trim": "indy_200",
+   "trimLabel": "INDY 200",
+   "years": [
+    2027
+   ],
+   "engine": "200cc four-stroke (youth)",
+   "packages": [
+    {
+     "key": "std",
+     "label": "Track length not listed by the dealer"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_indy_adventure-2027",
+   "manufacturer": "polaris",
+   "family": "indy_adventure",
+   "familyLabel": "INDY Adventure",
+   "trim": "650_indy_adventure",
+   "trimLabel": "650 INDY Adventure",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_indy_sp-2027",
+   "manufacturer": "polaris",
+   "family": "indy_sp",
+   "familyLabel": "INDY SP",
+   "trim": "650_indy_sp",
+   "trimLabel": "650 INDY SP",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_indy_vr1-2027",
+   "manufacturer": "polaris",
+   "family": "indy_vr1",
+   "familyLabel": "INDY VR1",
+   "trim": "650_indy_vr1",
+   "trimLabel": "650 INDY VR1",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_indy_xc-2027",
+   "manufacturer": "polaris",
+   "family": "indy_xc",
+   "familyLabel": "INDY XC",
+   "trim": "650_indy_xc",
+   "trimLabel": "650 INDY XC",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_indy_xcr-2027",
+   "manufacturer": "polaris",
+   "family": "indy_xcr",
+   "familyLabel": "INDY XCR",
+   "trim": "650_indy_xcr",
+   "trimLabel": "650 INDY XCR",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "129",
+     "label": "129 in. track"
+    },
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_rmk_sp-2027",
+   "manufacturer": "polaris",
+   "family": "rmk_sp",
+   "familyLabel": "RMK SP",
+   "trim": "650_rmk_sp",
+   "trimLabel": "650 RMK SP",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_switchback_sp-2027",
+   "manufacturer": "polaris",
+   "family": "switchback_sp",
+   "familyLabel": "Switchback SP",
+   "trim": "650_switchback_sp",
+   "trimLabel": "650 Switchback SP",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_switchback_xc-2027",
+   "manufacturer": "polaris",
+   "family": "switchback_xc",
+   "familyLabel": "Switchback XC",
+   "trim": "650_switchback_xc",
+   "trimLabel": "650 Switchback XC",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_titan_adventure-2027",
+   "manufacturer": "polaris",
+   "family": "titan",
+   "familyLabel": "Titan",
+   "trim": "650_titan_adventure",
+   "trimLabel": "650 Titan Adventure",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_titan_sp-2027",
+   "manufacturer": "polaris",
+   "family": "titan",
+   "familyLabel": "Titan",
+   "trim": "650_titan_sp",
+   "trimLabel": "650 Titan SP",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_voyageur_adventure-2027",
+   "manufacturer": "polaris",
+   "family": "voyageur",
+   "familyLabel": "Voyageur",
+   "trim": "650_voyageur_adventure",
+   "trimLabel": "650 Voyageur Adventure",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_voyageur_adventure_ultimate-2027",
+   "manufacturer": "polaris",
+   "family": "voyageur",
+   "familyLabel": "Voyageur",
+   "trim": "650_voyageur_adventure_ultimate",
+   "trimLabel": "650 Voyageur Adventure Ultimate",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_voyageur_nordic_pro-2027",
+   "manufacturer": "polaris",
+   "family": "voyageur",
+   "familyLabel": "Voyageur",
+   "trim": "650_voyageur_nordic_pro",
+   "trimLabel": "650 Voyageur Nordic Pro",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "std",
+     "label": "Track length not listed by the dealer"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-650_voyageur_sp-2027",
+   "manufacturer": "polaris",
+   "family": "voyageur",
+   "familyLabel": "Voyageur",
+   "trim": "650_voyageur_sp",
+   "trimLabel": "650 Voyageur SP",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 650 two-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 in. track"
+    },
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-850_indy_vr1-2027",
+   "manufacturer": "polaris",
+   "family": "indy_vr1",
+   "familyLabel": "INDY VR1",
+   "trim": "850_indy_vr1",
+   "trimLabel": "850 INDY VR1",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 850 two-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-850_indy_xc-2027",
+   "manufacturer": "polaris",
+   "family": "indy_xc",
+   "familyLabel": "INDY XC",
+   "trim": "850_indy_xc",
+   "trimLabel": "850 INDY XC",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 850 two-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-850_rmk_sp-2027",
+   "manufacturer": "polaris",
+   "family": "rmk_sp",
+   "familyLabel": "RMK SP",
+   "trim": "850_rmk_sp",
+   "trimLabel": "850 RMK SP",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 850 two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-850_rmk_sps-2027",
+   "manufacturer": "polaris",
+   "family": "rmk_sps",
+   "familyLabel": "RMK SPS",
+   "trim": "850_rmk_sps",
+   "trimLabel": "850 RMK SPS",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 850 two-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 in. track"
+    },
+    {
+     "key": "155",
+     "label": "155 in. track"
+    },
+    {
+     "key": "165",
+     "label": "165 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-850_switchback_assault-2027",
+   "manufacturer": "polaris",
+   "family": "switchback_assault",
+   "familyLabel": "Switchback Assault",
+   "trim": "850_switchback_assault",
+   "trimLabel": "850 Switchback Assault",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 850 two-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-850_switchback_xc-2027",
+   "manufacturer": "polaris",
+   "family": "switchback_xc",
+   "familyLabel": "Switchback XC",
+   "trim": "850_switchback_xc",
+   "trimLabel": "850 Switchback XC",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 850 two-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-850_titan_adventure_ultimate-2027",
+   "manufacturer": "polaris",
+   "family": "titan",
+   "familyLabel": "Titan",
+   "trim": "850_titan_adventure_ultimate",
+   "trimLabel": "850 Titan Adventure Ultimate",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 850 two-stroke",
+   "packages": [
+    {
+     "key": "std",
+     "label": "Track length not listed by the dealer"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-850_titan_nordic_pro-2027",
+   "manufacturer": "polaris",
+   "family": "titan",
+   "familyLabel": "Titan",
+   "trim": "850_titan_nordic_pro",
+   "trimLabel": "850 Titan Nordic Pro",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 850 two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_9r_indy_vr1-2027",
+   "manufacturer": "polaris",
+   "family": "indy_vr1",
+   "familyLabel": "INDY VR1",
+   "trim": "patriot_9r_indy_vr1",
+   "trimLabel": "Patriot 9R INDY VR1",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 9R 899cc two-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_9r_indy_xcr-2027",
+   "manufacturer": "polaris",
+   "family": "indy_xcr",
+   "familyLabel": "INDY XCR",
+   "trim": "patriot_9r_indy_xcr",
+   "trimLabel": "Patriot 9R INDY XCR",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 9R 899cc two-stroke",
+   "packages": [
+    {
+     "key": "129",
+     "label": "129 in. track"
+    },
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_9r_pro_rmk-2027",
+   "manufacturer": "polaris",
+   "family": "pro_rmk",
+   "familyLabel": "PRO RMK",
+   "trim": "patriot_9r_pro_rmk",
+   "trimLabel": "Patriot 9R PRO RMK",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 9R 899cc two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    },
+    {
+     "key": "165",
+     "label": "165 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_9r_rmk_factory_edition-2027",
+   "manufacturer": "polaris",
+   "family": "rmk_factory_edition",
+   "familyLabel": "RMK Factory Edition",
+   "trim": "patriot_9r_rmk_factory_edition",
+   "trimLabel": "Patriot 9R RMK Factory Edition",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 9R 899cc two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_9r_rmk_khaos-2027",
+   "manufacturer": "polaris",
+   "family": "rmk_khaos",
+   "familyLabel": "RMK Khaos",
+   "trim": "patriot_9r_rmk_khaos",
+   "trimLabel": "Patriot 9R RMK Khaos",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 9R 899cc two-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 in. track"
+    },
+    {
+     "key": "155",
+     "label": "155 in. track"
+    },
+    {
+     "key": "165",
+     "label": "165 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_9r_rmk_sps-2027",
+   "manufacturer": "polaris",
+   "family": "rmk_sps",
+   "familyLabel": "RMK SPS",
+   "trim": "patriot_9r_rmk_sps",
+   "trimLabel": "Patriot 9R RMK SPS",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 9R 899cc two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    },
+    {
+     "key": "165",
+     "label": "165 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_9r_switchback_assault-2027",
+   "manufacturer": "polaris",
+   "family": "switchback_assault",
+   "familyLabel": "Switchback Assault",
+   "trim": "patriot_9r_switchback_assault",
+   "trimLabel": "Patriot 9R Switchback Assault",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot 9R 899cc two-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_boost_indy_vr1-2027",
+   "manufacturer": "polaris",
+   "family": "indy_vr1",
+   "familyLabel": "INDY VR1",
+   "trim": "patriot_boost_indy_vr1",
+   "trimLabel": "Patriot Boost INDY VR1",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot Boost turbocharged 850 two-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_boost_pro_rmk-2027",
+   "manufacturer": "polaris",
+   "family": "pro_rmk",
+   "familyLabel": "PRO RMK",
+   "trim": "patriot_boost_pro_rmk",
+   "trimLabel": "Patriot Boost PRO RMK",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot Boost turbocharged 850 two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    },
+    {
+     "key": "165",
+     "label": "165 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_boost_rmk_factory_edition-2027",
+   "manufacturer": "polaris",
+   "family": "rmk_factory_edition",
+   "familyLabel": "RMK Factory Edition",
+   "trim": "patriot_boost_rmk_factory_edition",
+   "trimLabel": "Patriot Boost RMK Factory Edition",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot Boost turbocharged 850 two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_boost_rmk_khaos-2027",
+   "manufacturer": "polaris",
+   "family": "rmk_khaos",
+   "familyLabel": "RMK Khaos",
+   "trim": "patriot_boost_rmk_khaos",
+   "trimLabel": "Patriot Boost RMK Khaos",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot Boost turbocharged 850 two-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    },
+    {
+     "key": "165",
+     "label": "165 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-patriot_boost_switchback_assault-2027",
+   "manufacturer": "polaris",
+   "family": "switchback_assault",
+   "familyLabel": "Switchback Assault",
+   "trim": "patriot_boost_switchback_assault",
+   "trimLabel": "Patriot Boost Switchback Assault",
+   "years": [
+    2027
+   ],
+   "engine": "Patriot Boost turbocharged 850 two-stroke",
+   "packages": [
+    {
+     "key": "146",
+     "label": "146 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-prostar_s4_indy_adventure-2027",
+   "manufacturer": "polaris",
+   "family": "indy_adventure",
+   "familyLabel": "INDY Adventure",
+   "trim": "prostar_s4_indy_adventure",
+   "trimLabel": "ProStar S4 INDY Adventure",
+   "years": [
+    2027
+   ],
+   "engine": "ProStar S4 998cc four-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-prostar_s4_indy_sp-2027",
+   "manufacturer": "polaris",
+   "family": "indy_sp",
+   "familyLabel": "INDY SP",
+   "trim": "prostar_s4_indy_sp",
+   "trimLabel": "ProStar S4 INDY SP",
+   "years": [
+    2027
+   ],
+   "engine": "ProStar S4 998cc four-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-prostar_s4_indy_xc-2027",
+   "manufacturer": "polaris",
+   "family": "indy_xc",
+   "familyLabel": "INDY XC",
+   "trim": "prostar_s4_indy_xc",
+   "trimLabel": "ProStar S4 INDY XC",
+   "years": [
+    2027
+   ],
+   "engine": "ProStar S4 998cc four-stroke",
+   "packages": [
+    {
+     "key": "137",
+     "label": "137 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-prostar_s4_titan_adventure-2027",
+   "manufacturer": "polaris",
+   "family": "titan",
+   "familyLabel": "Titan",
+   "trim": "prostar_s4_titan_adventure",
+   "trimLabel": "ProStar S4 Titan Adventure",
+   "years": [
+    2027
+   ],
+   "engine": "ProStar S4 998cc four-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-prostar_s4_titan_adventure_ultimate-2027",
+   "manufacturer": "polaris",
+   "family": "titan",
+   "familyLabel": "Titan",
+   "trim": "prostar_s4_titan_adventure_ultimate",
+   "trimLabel": "ProStar S4 Titan Adventure Ultimate",
+   "years": [
+    2027
+   ],
+   "engine": "ProStar S4 998cc four-stroke",
+   "packages": [
+    {
+     "key": "std",
+     "label": "Track length not listed by the dealer"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-prostar_s4_titan_nordic_pro-2027",
+   "manufacturer": "polaris",
+   "family": "titan",
+   "familyLabel": "Titan",
+   "trim": "prostar_s4_titan_nordic_pro",
+   "trimLabel": "ProStar S4 Titan Nordic Pro",
+   "years": [
+    2027
+   ],
+   "engine": "ProStar S4 998cc four-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-prostar_s4_voyageur_adventure-2027",
+   "manufacturer": "polaris",
+   "family": "voyageur",
+   "familyLabel": "Voyageur",
+   "trim": "prostar_s4_voyageur_adventure",
+   "trimLabel": "ProStar S4 Voyageur Adventure",
+   "years": [
+    2027
+   ],
+   "engine": "ProStar S4 998cc four-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-prostar_s4_voyageur_adventure_ultimate-2027",
+   "manufacturer": "polaris",
+   "family": "voyageur",
+   "familyLabel": "Voyageur",
+   "trim": "prostar_s4_voyageur_adventure_ultimate",
+   "trimLabel": "ProStar S4 Voyageur Adventure Ultimate",
+   "years": [
+    2027
+   ],
+   "engine": "ProStar S4 998cc four-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-prostar_s4_voyageur_nordic_pro-2027",
+   "manufacturer": "polaris",
+   "family": "voyageur",
+   "familyLabel": "Voyageur",
+   "trim": "prostar_s4_voyageur_nordic_pro",
+   "trimLabel": "ProStar S4 Voyageur Nordic Pro",
+   "years": [
+    2027
+   ],
+   "engine": "ProStar S4 998cc four-stroke",
+   "packages": [
+    {
+     "key": "std",
+     "label": "Track length not listed by the dealer"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
+  },
+  {
+   "id": "polaris-prostar_s4_voyageur_sp-2027",
+   "manufacturer": "polaris",
+   "family": "voyageur",
+   "familyLabel": "Voyageur",
+   "trim": "prostar_s4_voyageur_sp",
+   "trimLabel": "ProStar S4 Voyageur SP",
+   "years": [
+    2027
+   ],
+   "engine": "ProStar S4 998cc four-stroke",
+   "packages": [
+    {
+     "key": "155",
+     "label": "155 in. track"
+    }
+   ],
+   "market": [
+    "CA"
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog"
   }
  ],
  "rules": [
-  {
-   "id": "pol-rmk-gauge",
-   "feature": "gauge_display",
-   "when": {
-    "manufacturer": [
-     "polaris"
-    ],
-    "family": [
-     "rmk"
-    ]
-   },
-   "allow": [
-    {
-     "value": "digital_color_display",
-     "origin": "factory_standard"
-    },
-    {
-     "value": "large_touchscreen_display",
-     "origin": "factory_option"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified",
-   "note": "Khaos trims: touchscreen offered as a factory option."
-  },
-  {
-   "id": "pol-rmk-sp-gauge",
-   "feature": "gauge_display",
-   "when": {
-    "manufacturer": [
-     "polaris"
-    ],
-    "family": [
-     "rmk"
-    ],
-    "trim": [
-     "rmk_sp_650"
-    ]
-   },
-   "allow": [
-    {
-     "value": "basic_lcd",
-     "origin": "factory_standard"
-    },
-    {
-     "value": "large_touchscreen_display",
-     "origin": "dealer_accessory"
-    }
-   ],
-   "exclude": [
-    "digital_color_display"
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified",
-   "note": "On the SP the touchscreen is a dealer-installed accessory, not factory."
-  },
-  {
-   "id": "pol-rmk-lug",
-   "feature": "lug_height",
-   "when": {
-    "manufacturer": [
-     "polaris"
-    ],
-    "family": [
-     "rmk"
-    ]
-   },
-   "allow": [
-    {
-     "value": "lug_2_75",
-     "origin": "factory_standard"
-    },
-    {
-     "value": "lug_3_0",
-     "origin": "factory_option"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "pol-rmk-146-lug",
-   "feature": "lug_height",
-   "when": {
-    "manufacturer": [
-     "polaris"
-    ],
-    "family": [
-     "rmk"
-    ],
-    "package": [
-     "146"
-    ]
-   },
-   "allow": [
-    {
-     "value": "lug_2_5",
-     "origin": "factory_standard"
-    }
-   ],
-   "exclude": [
-    "lug_2_75",
-    "lug_3_0"
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "pol-rmk-starter",
-   "feature": "starter",
-   "when": {
-    "manufacturer": [
-     "polaris"
-    ],
-    "family": [
-     "rmk"
-    ]
-   },
-   "allow": [
-    {
-     "value": "recoil",
-     "origin": "factory_standard"
-    },
-    {
-     "value": "electric_start",
-     "origin": "factory_option"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "pol-rmk-boost-starter",
-   "feature": "starter",
-   "when": {
-    "manufacturer": [
-     "polaris"
-    ],
-    "family": [
-     "rmk"
-    ],
-    "trim": [
-     "rmk_khaos_boost"
-    ]
-   },
-   "allow": [
-    {
-     "value": "electric_start",
-     "origin": "factory_standard"
-    }
-   ],
-   "exclude": [
-    "recoil"
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "pol-rmk-reverse",
-   "feature": "reverse",
-   "when": {
-    "manufacturer": [
-     "polaris"
-    ],
-    "family": [
-     "rmk"
-    ]
-   },
-   "allow": [
-    {
-     "value": "electronic_reverse",
-     "origin": "factory_standard"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "pol-rmk-shocks",
-   "feature": "shock_package",
-   "when": {
-    "manufacturer": [
-     "polaris"
-    ],
-    "family": [
-     "rmk"
-    ]
-   },
-   "allow": [
-    {
-     "value": "walker_evans",
-     "origin": "factory_standard"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "pol-rmk-sp-shocks",
-   "feature": "shock_package",
-   "when": {
-    "manufacturer": [
-     "polaris"
-    ],
-    "family": [
-     "rmk"
-    ],
-    "trim": [
-     "rmk_sp_650"
-    ]
-   },
-   "allow": [
-    {
-     "value": "standard_shocks",
-     "origin": "factory_standard"
-    }
-   ],
-   "exclude": [
-    "walker_evans"
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified"
-  },
-  {
-   "id": "all-windshield",
-   "feature": "windshield",
-   "when": {
-    "yearRange": [
-     2024,
-     2024
-    ],
-    "manufacturer": [
-     "polaris"
-    ]
-   },
-   "allow": [
-    {
-     "value": "no_windshield",
-     "origin": "factory_standard"
-    },
-    {
-     "value": "low_windshield",
-     "origin": "dealer_accessory"
-    },
-    {
-     "value": "mid_windshield",
-     "origin": "dealer_accessory"
-    }
-   ],
-   "source": "seed-2026-11",
-   "status": "seed_unverified",
-   "note": "Seed data for Polaris and Arctic Cat only."
-  },
   {
    "id": "sd-backcountry-x-rs-850-e-tec-gauge-display-2024-2025",
    "feature": "gauge_display",
@@ -44606,6 +45352,733 @@
    "source": "arcticcat-ca-site-2026-12",
    "status": "verified_manufacturer_source",
    "note": "Arctic Cat CA configurations. Same on every configuration."
+  },
+  {
+   "id": "pol-650_indy_adventure-lug_height-2027",
+   "feature": "lug_height",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "indy_adventure"
+    ],
+    "trim": [
+     "650_indy_adventure"
+    ]
+   },
+   "allow": [
+    {
+     "value": "lug_1_25",
+     "origin": "factory_option"
+    },
+    {
+     "value": "lug_1_35",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Lug heights listed: 1.25\", 1.35\"."
+  },
+  {
+   "id": "pol-650_indy_vr1-shock_package-2027",
+   "feature": "shock_package",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "indy_vr1"
+    ],
+    "trim": [
+     "650_indy_vr1"
+    ]
+   },
+   "allow": [
+    {
+     "value": "polaris_dynamix",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without DYNAMIX."
+  },
+  {
+   "id": "pol-650_indy_xc-gauge_display-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "indy_xc"
+    ],
+    "trim": [
+     "650_indy_xc"
+    ]
+   },
+   "allow": [
+    {
+     "value": "polaris_7s",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without the 7S display. The display on versions without it isn't named."
+  },
+  {
+   "id": "pol-650_rmk_sp-starter-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "rmk_sp"
+    ],
+    "trim": [
+     "650_rmk_sp"
+    ]
+   },
+   "allow": [
+    {
+     "value": "recoil",
+     "origin": "factory_option"
+    },
+    {
+     "value": "electric_start",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without electric start (ES)."
+  },
+  {
+   "id": "pol-650_switchback_xc-gauge_display-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "switchback_xc"
+    ],
+    "trim": [
+     "650_switchback_xc"
+    ]
+   },
+   "allow": [
+    {
+     "value": "polaris_7s",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without the 7S display. The display on versions without it isn't named."
+  },
+  {
+   "id": "pol-650_switchback_xc-lug_height-2027",
+   "feature": "lug_height",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "switchback_xc"
+    ],
+    "trim": [
+     "650_switchback_xc"
+    ]
+   },
+   "allow": [
+    {
+     "value": "lug_1_35",
+     "origin": "factory_option"
+    },
+    {
+     "value": "lug_1_6",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Lug heights listed: 1.35\", 1.6\"."
+  },
+  {
+   "id": "pol-650_voyageur_adventure_ultimate-lug_height-2027",
+   "feature": "lug_height",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "voyageur"
+    ],
+    "trim": [
+     "650_voyageur_adventure_ultimate"
+    ]
+   },
+   "allow": [
+    {
+     "value": "lug_1_6",
+     "origin": "factory_option"
+    },
+    {
+     "value": "lug_2_0",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Lug heights listed: 1.6\", 2.0\"."
+  },
+  {
+   "id": "pol-850_indy_vr1-shock_package-2027",
+   "feature": "shock_package",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "indy_vr1"
+    ],
+    "trim": [
+     "850_indy_vr1"
+    ]
+   },
+   "allow": [
+    {
+     "value": "polaris_dynamix",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without DYNAMIX."
+  },
+  {
+   "id": "pol-850_indy_xc-gauge_display-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "indy_xc"
+    ],
+    "trim": [
+     "850_indy_xc"
+    ]
+   },
+   "allow": [
+    {
+     "value": "polaris_7s",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without the 7S display. The display on versions without it isn't named."
+  },
+  {
+   "id": "pol-850_rmk_sp-starter-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "rmk_sp"
+    ],
+    "trim": [
+     "850_rmk_sp"
+    ]
+   },
+   "allow": [
+    {
+     "value": "recoil",
+     "origin": "factory_option"
+    },
+    {
+     "value": "electric_start",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without electric start (ES)."
+  },
+  {
+   "id": "pol-850_rmk_sps-gauge_display-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "rmk_sps"
+    ],
+    "trim": [
+     "850_rmk_sps"
+    ]
+   },
+   "allow": [
+    {
+     "value": "polaris_7s",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without the 7S display. The display on versions without it isn't named."
+  },
+  {
+   "id": "pol-850_rmk_sps-starter-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "rmk_sps"
+    ],
+    "trim": [
+     "850_rmk_sps"
+    ]
+   },
+   "allow": [
+    {
+     "value": "recoil",
+     "origin": "factory_option"
+    },
+    {
+     "value": "electric_start",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without electric start (ES)."
+  },
+  {
+   "id": "pol-850_switchback_xc-gauge_display-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "switchback_xc"
+    ],
+    "trim": [
+     "850_switchback_xc"
+    ]
+   },
+   "allow": [
+    {
+     "value": "polaris_7s",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without the 7S display. The display on versions without it isn't named."
+  },
+  {
+   "id": "pol-850_switchback_xc-lug_height-2027",
+   "feature": "lug_height",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "switchback_xc"
+    ],
+    "trim": [
+     "850_switchback_xc"
+    ]
+   },
+   "allow": [
+    {
+     "value": "lug_1_35",
+     "origin": "factory_option"
+    },
+    {
+     "value": "lug_1_6",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Lug heights listed: 1.35\", 1.6\"."
+  },
+  {
+   "id": "pol-850_titan_adventure_ultimate-lug_height-2027",
+   "feature": "lug_height",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "titan"
+    ],
+    "trim": [
+     "850_titan_adventure_ultimate"
+    ]
+   },
+   "allow": [
+    {
+     "value": "lug_1_5",
+     "origin": "factory_option"
+    },
+    {
+     "value": "lug_1_8",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Lug heights listed: 1.5\", 1.8\"."
+  },
+  {
+   "id": "pol-patriot_9r_indy_vr1-shock_package-2027",
+   "feature": "shock_package",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "indy_vr1"
+    ],
+    "trim": [
+     "patriot_9r_indy_vr1"
+    ]
+   },
+   "allow": [
+    {
+     "value": "polaris_dynamix",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without DYNAMIX."
+  },
+  {
+   "id": "pol-patriot_9r_rmk_factory_edition-lug_height-2027",
+   "feature": "lug_height",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "rmk_factory_edition"
+    ],
+    "trim": [
+     "patriot_9r_rmk_factory_edition"
+    ]
+   },
+   "allow": [
+    {
+     "value": "lug_2_75",
+     "origin": "factory_option"
+    },
+    {
+     "value": "lug_3_25",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Lug heights listed: 2.75\", 3.25\"."
+  },
+  {
+   "id": "pol-patriot_9r_rmk_sps-gauge_display-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "rmk_sps"
+    ],
+    "trim": [
+     "patriot_9r_rmk_sps"
+    ]
+   },
+   "allow": [
+    {
+     "value": "polaris_7s",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without the 7S display. The display on versions without it isn't named."
+  },
+  {
+   "id": "pol-patriot_9r_rmk_sps-starter-2027",
+   "feature": "starter",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "rmk_sps"
+    ],
+    "trim": [
+     "patriot_9r_rmk_sps"
+    ]
+   },
+   "allow": [
+    {
+     "value": "recoil",
+     "origin": "factory_option"
+    },
+    {
+     "value": "electric_start",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without electric start (ES)."
+  },
+  {
+   "id": "pol-patriot_boost_indy_vr1-shock_package-2027",
+   "feature": "shock_package",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "indy_vr1"
+    ],
+    "trim": [
+     "patriot_boost_indy_vr1"
+    ]
+   },
+   "allow": [
+    {
+     "value": "polaris_dynamix",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without DYNAMIX."
+  },
+  {
+   "id": "pol-patriot_boost_rmk_factory_edition-lug_height-2027",
+   "feature": "lug_height",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "rmk_factory_edition"
+    ],
+    "trim": [
+     "patriot_boost_rmk_factory_edition"
+    ]
+   },
+   "allow": [
+    {
+     "value": "lug_2_75",
+     "origin": "factory_option"
+    },
+    {
+     "value": "lug_3_25",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Lug heights listed: 2.75\", 3.25\"."
+  },
+  {
+   "id": "pol-prostar_s4_indy_adventure-lug_height-2027",
+   "feature": "lug_height",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "indy_adventure"
+    ],
+    "trim": [
+     "prostar_s4_indy_adventure"
+    ]
+   },
+   "allow": [
+    {
+     "value": "lug_1_35",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Lug heights listed: 1.35\"."
+  },
+  {
+   "id": "pol-prostar_s4_indy_xc-gauge_display-2027",
+   "feature": "gauge_display",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "indy_xc"
+    ],
+    "trim": [
+     "prostar_s4_indy_xc"
+    ]
+   },
+   "allow": [
+    {
+     "value": "polaris_7s",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Sold with and without the 7S display. The display on versions without it isn't named."
+  },
+  {
+   "id": "pol-prostar_s4_titan_adventure_ultimate-lug_height-2027",
+   "feature": "lug_height",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "titan"
+    ],
+    "trim": [
+     "prostar_s4_titan_adventure_ultimate"
+    ]
+   },
+   "allow": [
+    {
+     "value": "lug_1_5",
+     "origin": "factory_option"
+    },
+    {
+     "value": "lug_1_8",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Lug heights listed: 1.5\", 1.8\"."
+  },
+  {
+   "id": "pol-prostar_s4_voyageur_adventure_ultimate-lug_height-2027",
+   "feature": "lug_height",
+   "when": {
+    "years": [
+     2027
+    ],
+    "manufacturer": [
+     "polaris"
+    ],
+    "family": [
+     "voyageur"
+    ],
+    "trim": [
+     "prostar_s4_voyageur_adventure_ultimate"
+    ]
+   },
+   "allow": [
+    {
+     "value": "lug_1_6",
+     "origin": "factory_option"
+    },
+    {
+     "value": "lug_2_0",
+     "origin": "factory_option"
+    }
+   ],
+   "source": "polaris-ca-dealer-2026-12",
+   "status": "verified_dealer_catalog",
+   "note": "Lug heights listed: 1.6\", 2.0\"."
   }
  ],
  "aftermarket": [
@@ -44684,12 +46157,6 @@
  ],
  "sources": [
   {
-   "id": "seed-2026-11",
-   "label": "Development seed data (November 2026)",
-   "status": "seed_unverified",
-   "note": "Not checked against manufacturer catalogs. Replace with verified year-specific Canadian catalog data."
-  },
-  {
    "id": "skidoo-ca-site-2026-12",
    "label": "Ski-Doo Canada website, model pages (ski-doo.brp.com/ca/en), read December 2026",
    "url": "https://ski-doo.brp.com/ca/en/models/previous-models.html",
@@ -44702,6 +46169,13 @@
    "url": "https://www.arcticcat.com/en-ca/snowmobile/2027/all",
    "status": "verified_manufacturer_source",
    "note": "Each model's published configurations and technical specifications. Arctic Cat only publishes the current model year."
+  },
+  {
+   "id": "polaris-ca-dealer-2026-12",
+   "label": "Polaris 2027 configurations as listed by a Canadian Polaris dealer (RM Motosport, Victoriaville QC), read December 2026",
+   "url": "https://www.rmmotosport.com/en/new/snowmobile/polaris/",
+   "status": "verified_dealer_catalog",
+   "note": "Polaris's own site refuses automated reads. Engines, track lengths, lugs, 7S display and electric-start versions come from the dealer's model pages; anything not in a configuration name is not recorded."
   }
  ]
 }

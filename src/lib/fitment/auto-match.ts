@@ -33,7 +33,7 @@ export interface SledMatch {
 }
 
 /** Words that don't tell trims apart (engine technology, filler). */
-const STOP = new Set(["with", "package", "pkg", "edition", "etec", "e", "tec", "ace", "efi", "rotax", "cc", "two", "four", "stroke", "twostroke", "fourstroke", "hp", "the", "and", "in"]);
+const STOP = new Set(["patriot", "prostar", "with", "package", "pkg", "edition", "etec", "e", "tec", "ace", "efi", "rotax", "cc", "two", "four", "stroke", "twostroke", "fourstroke", "hp", "the", "and", "in"]);
 
 /** Lowercase, accents and trademark signs removed, hyphenated words joined ("X-RS" → "xrs"). */
 export function tokens(s: string): string[] {

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { hasDb } from "@/lib/db";
 import { CONFIDENCES, conditionsFrom, list, parseAllow, parsePackages, parseYears, rulesFromCsv, trimsFromCsv, upsert } from "@/lib/fitment/catalog-tools";
-import { discardDraft, ensureDraft, getDraft, getLiveCatalog, publishDraft, rollbackTo, saveDraft } from "@/lib/fitment/store";
+import { discardDraft, draftFromBuiltIn, ensureDraft, getDraft, getLiveCatalog, publishDraft, rollbackTo, saveDraft } from "@/lib/fitment/store";
 import { validateConfig, type ValidationResult } from "@/lib/fitment/engine";
 import { readAnswers } from "@/lib/fitment/listing-fitment";
 import { applySheet, sheetCsvUrl } from "@/lib/fitment/sheet";
@@ -47,6 +47,12 @@ export async function discardDraftAction() {
   await guard();
   await discardDraft();
   go("/admin/catalog", { msg: "Draft discarded." });
+}
+
+export async function loadBuiltInAction() {
+  await guard();
+  await draftFromBuiltIn();
+  go("/admin/catalog", { msg: "The draft now holds the built-in catalog. Check it (Preview form), then publish." });
 }
 
 export async function publishDraftAction(fd: FormData) {
