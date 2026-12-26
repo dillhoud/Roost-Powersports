@@ -85,3 +85,15 @@ export async function listVersions() {
 }
 
 export const seedVersion = seed.version;
+
+/** Data sources in the built-in catalog that the live catalog doesn't have yet (e.g. after an app update adds a brand). */
+export function builtInSourcesMissing(live: Catalog) {
+  if (live.version === seed.version) return [];
+  const have = new Set(live.sources.map((x) => x.id));
+  return seed.sources.filter((x) => !have.has(x.id));
+}
+
+/** Replace the draft with the built-in catalog, to review and publish. */
+export async function draftFromBuiltIn() {
+  await saveDraft(seed);
+}

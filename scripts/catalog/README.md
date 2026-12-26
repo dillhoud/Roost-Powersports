@@ -22,3 +22,13 @@ Arctic Cat only publishes the current model year. Each model page embeds every c
 Equipment that's the same on every configuration of a track length is recorded as standard. Equipment that differs between configurations (e.g. G8 display with EPS, or Deluxe gauge without) is recorded as factory package equipment, and the rule note lists which configurations have which.
 
 `merge_brand.py` works for any manufacturer.
+
+# Polaris catalog import
+
+Polaris's own site refuses automated reads, so the 2027 data comes from a Canadian Polaris dealer's model pages, which list every configuration by name (engine, track length, lug height, 7S display, ES, DYNAMIX).
+
+1. Download `https://www.rmmotosport.com/en/new/snowmobile/polaris/` and each model page linked from it (`/en/new/snowmobile/polaris/<model>/`) into an empty folder as `m-<model>.html`, one request per second.
+2. `python3 -I polaris_dealer_convert.py <folder> pol-out.json review.txt` (set `YEAR` at the top first). review.txt lists models with no track length named and details that aren't recorded.
+3. `python3 -I merge_brand.py src/data/fitment/snowmobile-catalog.json pol-out.json polaris <new version>`.
+
+Only what's in a configuration name is recorded, so Polaris standard equipment isn't included.
