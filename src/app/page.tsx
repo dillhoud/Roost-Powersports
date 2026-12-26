@@ -257,16 +257,60 @@ function HeroMachine() {
       {/* studio spotlight + red rim glow so a black machine reads on a black page */}
       <div aria-hidden className="absolute inset-x-[10%] top-0 bottom-[35%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.07),transparent)] blur-2xl" />
       <div aria-hidden className="absolute inset-x-[20%] top-[10%] bottom-[30%] rounded-full bg-[radial-gradient(closest-side,rgba(225,18,31,0.3),transparent)] blur-3xl" />
-      <div aria-hidden className="absolute inset-x-[12%] bottom-[4%] h-6 rounded-[100%] bg-black/70 blur-md" />
-      <Image
-        src="/img/hero-sled.webp"
-        alt="Black mountain snowmobile with orange suspension"
-        width={1400}
-        height={796}
-        priority
-        sizes="(min-width: 1024px) 560px, 100vw"
-        className="relative w-full drop-shadow-[0_20px_30px_rgba(0,0,0,0.6)]"
-      />
+      <div className="relative">
+        {/* Snow the sled sits in: a ground surface behind it, then contact shadows. Coordinates match the 1400x796 image. */}
+        <svg aria-hidden viewBox="0 0 1400 796" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
+          <defs>
+            <radialGradient id="snow-ground" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#dbe6f0" stopOpacity="0.22" />
+              <stop offset="60%" stopColor="#c7d4e0" stopOpacity="0.07" />
+              <stop offset="100%" stopColor="#c7d4e0" stopOpacity="0" />
+            </radialGradient>
+            <filter id="soft-12" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="12" /></filter>
+            <filter id="soft-26" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="26" /></filter>
+          </defs>
+          <ellipse cx="720" cy="660" rx="820" ry="190" fill="url(#snow-ground)" />
+          <g fill="#000" filter="url(#soft-26)" opacity="0.75">
+            <ellipse cx="370" cy="612" rx="320" ry="34" />
+            <ellipse cx="820" cy="706" rx="250" ry="26" />
+            <ellipse cx="1130" cy="622" rx="230" ry="22" />
+          </g>
+          <g fill="#000" filter="url(#soft-12)" opacity="0.6">
+            <ellipse cx="360" cy="604" rx="270" ry="14" />
+            <ellipse cx="800" cy="700" rx="200" ry="10" />
+            <ellipse cx="1120" cy="616" rx="190" ry="9" />
+          </g>
+        </svg>
+        <Image
+          src="/img/hero-sled.webp"
+          alt="Black mountain snowmobile with orange suspension"
+          width={1400}
+          height={796}
+          priority
+          sizes="(min-width: 1024px) 560px, 100vw"
+          className="relative w-full"
+        />
+        {/* Powder in front of the track lugs and skis, so it sits in the snow rather than on top of the page. */}
+        <svg aria-hidden viewBox="0 0 1400 796" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
+          <defs>
+            <radialGradient id="powder" cx="50%" cy="40%" r="50%">
+              <stop offset="0%" stopColor="#f1f5f9" stopOpacity="0.5" />
+              <stop offset="60%" stopColor="#e2e8f0" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#e2e8f0" stopOpacity="0" />
+            </radialGradient>
+            <filter id="powder-blur" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="6" /></filter>
+          </defs>
+          <g fill="url(#powder)" filter="url(#powder-blur)">
+            <ellipse cx="200" cy="604" rx="170" ry="26" />
+            <ellipse cx="420" cy="612" rx="200" ry="28" />
+            <ellipse cx="590" cy="618" rx="120" ry="22" />
+            <ellipse cx="720" cy="712" rx="170" ry="20" />
+            <ellipse cx="900" cy="716" rx="150" ry="18" />
+            <ellipse cx="1060" cy="628" rx="160" ry="18" />
+            <ellipse cx="1240" cy="624" rx="140" ry="16" />
+          </g>
+        </svg>
+      </div>
     </div>
   );
 }
