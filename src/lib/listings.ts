@@ -117,6 +117,8 @@ export interface Listing {
   dealerPhone?: string;
   stockNumber?: string;
   views?: number;
+  /** Featured by a Roost admin: sorted first and highlighted. */
+  featured?: boolean;
 }
 
 export type ConditionGrade = "New" | "Excellent" | "Very good" | "Good" | "Fair";
@@ -324,7 +326,7 @@ export function filterListings(all: Listing[], f: ListingFilters) {
       return true;
     });
   const sorters: Record<string, (a: (typeof rows)[0], b: (typeof rows)[0]) => number> = {
-    best: (a, b) => dealOrder(a.deal) - dealOrder(b.deal) || b.savings - a.savings,
+    best: (a, b) => Number(!!b.featured) - Number(!!a.featured) || dealOrder(a.deal) - dealOrder(b.deal) || b.savings - a.savings,
     "price-asc": (a, b) => a.price - b.price,
     "price-desc": (a, b) => b.price - a.price,
     "year-desc": (a, b) => b.year - a.year,
