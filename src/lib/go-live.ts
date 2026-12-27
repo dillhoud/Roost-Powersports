@@ -45,16 +45,16 @@ export async function goLiveChecks(): Promise<{ settings: Check[]; content: Chec
     },
     {
       id: "email",
-      title: "Lead emails to dealers",
+      title: "Lead emails to dealers and buyers",
       state: set("RESEND_API_KEY") && set("EMAIL_FROM") ? "done" : "todo",
       status:
         set("RESEND_API_KEY") && set("EMAIL_FROM")
-          ? "Set. Use “Send a test email” below to confirm it arrives."
+          ? `Set. Use “Send a test email” below to confirm it arrives${/resend\.dev/i.test(process.env.EMAIL_FROM ?? "") ? ". EMAIL_FROM uses Resend's test address, which only delivers to your own Resend login: verify your domain so dealers and buyers get emails" : ""}.`
           : `Missing ${[!set("RESEND_API_KEY") && "RESEND_API_KEY", !set("EMAIL_FROM") && "EMAIL_FROM"].filter(Boolean).join(" and ")} — leads are saved in the dealer portal, but nobody is emailed.`,
-      why: "Dealers answer leads fast when they get an email; most won't check a portal.",
+      why: "Dealers answer leads fast when they get an email; most won't check a portal. Buyers get a copy of their enquiry, so they know it went through.",
       steps: [
         "Sign up at resend.com (free for 3,000 emails a month).",
-        "Resend → Domains → Add your domain and add the DNS records it shows at your domain registrar. Wait for it to say Verified.",
+        "Resend → Domains → Add your domain and add the DNS records it shows at your domain registrar. Wait for it to say Verified. Until then Resend only delivers to your own address, so dealers and buyers get nothing.",
         "Resend → API Keys → Create API key (Sending access).",
         `${VARS} → Add RESEND_API_KEY = the key, and EMAIL_FROM = Roost <leads@yourdomain.ca> (any address on the verified domain).`,
         REDEPLOY,

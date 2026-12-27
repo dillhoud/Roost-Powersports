@@ -8,11 +8,14 @@ import { parseLead, CONTACT_METHODS } from "@/lib/lead-input";
 import { throttled } from "@/lib/throttle";
 import { recordEvent } from "@/lib/analytics";
 import { leadSource } from "@/lib/lead-source";
+import { buyerConfirmation } from "@/lib/lead-confirm";
 
 export interface LeadState {
   ok?: boolean;
   /** The same enquiry was already sent (double click, resubmit, or sent again within minutes). */
   duplicate?: boolean;
+  /** The buyer's copy of the enquiry was emailed to them. */
+  copied?: boolean;
   /** How the dealer will reach the buyer, for the confirmation. */
   via?: string;
   error?: string;
@@ -82,9 +85,24 @@ export async function submitLead(_prev: LeadState, fd: FormData): Promise<LeadSt
 
   const title = `${listing.year} ${listing.make} ${listing.model} ${listing.trim}`.trim();
   const price = listing.salePrice ?? listing.price;
-  const emailed = await sendEmail({ kind: "lead",
+  // The dealer's lead email and the buyer's copy go out together.
+  const dealerTo = [...new Set([listing.dealer.leadEmail || listing.dealer.email, ...listing.dealer.leadCc])];
+  const copy = buyerConfirmation({
+    buyerName: d.name,
+    title,
+    price: cad(price),
+    stockNumber: listing.stockNumber ?? "",
+    dealerName: listing.dealer.name,
+    dealerPhone: listing.dealer.phone,
+    dealerAddress: [listing.dealer.street, listing.dealer.city, listing.dealer.province].filter(Boolean).join(", "),
+    via,
+    bestTime: d.bestTime,
+    message: d.message,
+    listingUrl: `${siteUrl()}/listings/${listing.id}`,
+  });
+  const [emailed, copied] = await Promise.all([sendEmail({ kind: "lead",
     // The lead email (or login email) plus any extra recipients the dealer set in Settings.
-    to: [...new Set([listing.dealer.leadEmail || listing.dealer.email, ...listing.dealer.leadCc])],
+    to: dealerTo,
     replyTo: d.email,
     subject: `New lead: ${title} — ${d.name}`,
     text: [
@@ -104,7 +122,10 @@ export async function submitLead(_prev: LeadState, fd: FormData): Promise<LeadSt
     ]
       .filter((x) => x !== false && x !== "")
       .join("\n"),
-  });
+  }),
+    // Replies go straight to the dealer.
+    sendEmail({ kind: "lead_confirm", to: d.email, replyTo: dealerTo[0], subject: copy.subject, text: copy.text }),
+  ]);
   if (emailed) await prisma.lead.update({ where: { id: lead.id }, data: { emailed: true } });
-  return { ok: true, via };
+  return { ok: true, via, copied };
 }

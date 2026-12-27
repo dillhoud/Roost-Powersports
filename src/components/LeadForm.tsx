@@ -48,7 +48,7 @@ export function LeadForm({
         <b>{state.duplicate ? "Already sent." : "Sent."}</b>{" "}
         {state.duplicate
           ? `${dealerName} already has your message about this unit. They'll be in touch.`
-          : `${dealerName} has your message and will contact you${state.via ? ` by ${state.via}` : ""}. Most dealers answer within a business day.`}
+          : `${dealerName} has your message and will contact you${state.via ? ` by ${state.via}` : ""}. Most dealers answer within a business day.${state.copied ? " We've emailed you a copy." : ""}`}
       </div>
     );
   }
