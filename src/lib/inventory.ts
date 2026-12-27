@@ -98,6 +98,7 @@ export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): 
     stockNumber: r.stockNumber ?? undefined,
     views: r.views,
     fitment: asListingFitment(r.fitment) ?? undefined,
+    featured: r.featured || undefined,
   };
 }
 
@@ -110,7 +111,7 @@ export const getInventory = cache(async (): Promise<Listing[]> => {
   const samplesAllowed = process.env.SAMPLE_LISTINGS !== "off";
   if (!hasDb) return samplesAllowed ? sampleListings() : [];
   const rows = await prisma.listing.findMany({
-    where: { dealer: { active: true } },
+    where: { dealer: { active: true }, hidden: false },
     include: { dealer: true },
     orderBy: { listedAt: "desc" },
   });

@@ -40,6 +40,7 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
     const why = catalog && finishReason(catalog, r);
     if (why) finish.set(r.id, why);
   }
+  const hidden = new Set(rows.filter((r) => r.hidden).map((r) => r.id));
   let list = rows.map((r) => toListing(r));
   if (sp.finish) list = list.filter((l) => finish.has(l.id));
   if (q) list = list.filter((l) => `${l.year} ${l.model.make} ${l.model.model} ${l.trim} ${l.stockNumber ?? ""} ${l.vin ?? ""}`.toLowerCase().includes(q));
@@ -136,6 +137,7 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
                       <div className="text-xs text-zinc-500">
                         {l.stockNumber ? `#${l.stockNumber} · ` : ""}{l.condition === "new" ? "New" : `${num(l.usage)} ${l.usageUnit}`} · {l.photos.length} photo{l.photos.length === 1 ? "" : "s"}
                         {l.status !== "active" && <span className={`ml-2 font-bold uppercase ${l.status === "pending" ? "text-amber-400" : "text-zinc-400"}`}>{l.status}</span>}
+                        {hidden.has(l.id) && <span className="ml-2 font-bold uppercase text-red-400" title="Taken off the public site by Roost. Contact us if you think this is a mistake.">Hidden by Roost</span>}
                       </div>
                       {finish.has(l.id) && (
                         <Link href={`/dealer/inventory/${l.id}`} className="mt-1 inline-block rounded-sm bg-brand-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-brand-300 hover:bg-brand-500/25">

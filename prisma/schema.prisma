@@ -263,11 +263,16 @@ model Listing {
   /// Snowmobiles listed with the fitment picker: catalog version, exact model, and each piece of
   /// equipment with where it came from (factory, dealer, aftermarket, unknown). null otherwise.
   fitment        Json?
+  /// Hidden by a Roost admin (e.g. after a report): off the public site, still in the dealer portal
+  hidden         Boolean       @default(false)
+  /// Featured by a Roost admin: shown first and highlighted
+  featured       Boolean       @default(false)
   listedAt       DateTime      @default(now())
   soldAt         DateTime?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
   leads          Lead[]
+  reports        Report[]
 
   @@unique([dealerId, stockNumber])
   @@index([status])
@@ -360,4 +365,35 @@ model Setting {
   key       String   @id
   value     Json
   updatedAt DateTime @updatedAt
+}
+
+/// A visitor's "report this listing"
+model Report {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  /// "sold" | "wrong" | "scam" | "duplicate" | "offensive" | "other"
+  reason    String
+  details   String   @default("")
+  /// Optional, so we can follow up
+  email     String   @default("")
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([resolved, createdAt])
+}
+
+/// Sent from the public contact page
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  /// "buyer" | "dealer" | "privacy" | "other"
+  topic     String   @default("other")
+  message   String
+  emailed   Boolean  @default(false)
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([resolved, createdAt])
 }

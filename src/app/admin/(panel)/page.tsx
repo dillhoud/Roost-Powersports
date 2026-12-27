@@ -31,6 +31,11 @@ export default async function AdminHome() {
     prisma.offerSource.count(),
   ]);
 
+  const [openReports, openMessages] = await Promise.all([
+    prisma.report.count({ where: { resolved: false } }),
+    prisma.contactMessage.count({ where: { resolved: false } }),
+  ]);
+
   const live = await goLiveChecks();
   const required = [...live.settings, ...live.content].filter((c) => c.state !== "optional");
   const left = required.filter((c) => c.state === "todo").length;
@@ -46,6 +51,14 @@ export default async function AdminHome() {
           </p>
           <button className="btn-primary">Load starter content</button>
         </form>
+      )}
+      {openReports + openMessages > 0 && (
+        <Link href="/admin/reports" className="card block border-amber-500/40 p-5 transition hover:border-amber-500">
+          <div className="font-semibold text-white">
+            {[openReports && `${openReports} reported listing${openReports === 1 ? "" : "s"}`, openMessages && `${openMessages} contact message${openMessages === 1 ? "" : "s"}`].filter(Boolean).join(" and ")} to look at
+          </div>
+          <p className="mt-1 text-sm text-zinc-400">Hide a listing or dismiss the report, and reply to messages. →</p>
+        </Link>
       )}
       {left > 0 && (
         <Link href="/admin/setup" className="card block border-brand-500/40 p-5 transition hover:border-brand-500">

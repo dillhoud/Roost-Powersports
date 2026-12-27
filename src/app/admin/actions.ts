@@ -233,3 +233,31 @@ export async function addBrandSources() {
   await checkAllSources(prisma);
   redirect("/admin/sources?checked=1");
 }
+
+// ── moderation ───────────────────────────────────────────
+
+/** Hide/unhide or feature/unfeature one listing. */
+export async function setListingFlag(fd: FormData) {
+  await guard();
+  const id = str(fd, "id");
+  const flag = str(fd, "flag");
+  const on = str(fd, "on") === "1";
+  if (flag !== "hidden" && flag !== "featured") return;
+  await prisma.listing.update({ where: { id }, data: { [flag]: on } });
+  // Hiding a listing settles its open reports.
+  if (flag === "hidden" && on) await prisma.report.updateMany({ where: { listingId: id, resolved: false }, data: { resolved: true } });
+  refreshPublicPages();
+  redirect(safeBack(fd, "/admin/listings"));
+}
+
+export async function resolveReport(fd: FormData) {
+  await guard();
+  await prisma.report.update({ where: { id: str(fd, "id") }, data: { resolved: true } });
+  redirect(safeBack(fd, "/admin/reports"));
+}
+
+export async function resolveMessage(fd: FormData) {
+  await guard();
+  await prisma.contactMessage.update({ where: { id: str(fd, "id") }, data: { resolved: true } });
+  redirect(safeBack(fd, "/admin/reports"));
+}

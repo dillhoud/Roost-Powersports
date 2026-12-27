@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { keepForm } from "@/lib/keep-form";
 import { useActionState } from "react";
 import { submitLead, type LeadState } from "@/app/leads/actions";
@@ -34,7 +35,9 @@ export function LeadForm({ listingId, dealerName, listingTitle }: { listingId: s
       </label>
       {state.error && <p className="text-sm text-red-400">{state.error}</p>}
       <button disabled={pending} className="btn-primary w-full disabled:opacity-60">{pending ? "Sending…" : "Send to dealer"}</button>
-      <p className="text-xs text-zinc-600">Your details go only to {dealerName}.</p>
+      <p className="text-xs text-zinc-600">
+        Your details go only to {dealerName}. <Link href="/privacy" className="underline hover:text-zinc-400">Privacy</Link>
+      </p>
     </form>
   );
 }

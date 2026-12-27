@@ -12,7 +12,7 @@ async function load(slug: string) {
   if (!hasDb) return null;
   return prisma.dealer.findFirst({
     where: { slug, active: true },
-    include: { listings: { where: { status: { in: ["active", "pending"] } }, orderBy: { listedAt: "desc" } } },
+    include: { listings: { where: { status: { in: ["active", "pending"] }, hidden: false }, orderBy: { listedAt: "desc" } } },
   });
 }
 
