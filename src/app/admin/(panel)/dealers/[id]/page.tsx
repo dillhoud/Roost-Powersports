@@ -222,7 +222,7 @@ export default async function AdminDealer({ params, searchParams }: Props) {
       </section>
       <form action={deleteDealer}>
         <input type="hidden" name="id" value={d.id} />
-        <ConfirmButton message={`Delete ${d.name}, all ${total} of their units and their leads? To stop them temporarily, untick Active instead.`} className="text-xs font-bold uppercase tracking-wider text-red-400 hover:text-red-300">
+        <ConfirmButton message={`Delete ${d.name}, all ${total} of their units and their leads for good? To stop them temporarily, set the status to Inactive instead.`} confirmLabel="Yes, delete" className="text-xs font-bold uppercase tracking-wider text-red-400 hover:text-red-300">
           Delete dealer
         </ConfirmButton>
       </form>
