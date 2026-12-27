@@ -31,9 +31,10 @@ export default async function AdminHome() {
     prisma.offerSource.count(),
   ]);
 
-  const [openReports, openMessages] = await Promise.all([
+  const [openReports, openMessages, inReview] = await Promise.all([
     prisma.report.count({ where: { resolved: false } }),
     prisma.contactMessage.count({ where: { resolved: false } }),
+    prisma.listing.count({ where: { status: "pending_review" } }),
   ]);
 
   const live = await goLiveChecks();
@@ -51,6 +52,12 @@ export default async function AdminHome() {
           </p>
           <button className="btn-primary">Load starter content</button>
         </form>
+      )}
+      {inReview > 0 && (
+        <Link href="/admin/listings?show=review" className="card block border-sky-400/40 p-5 transition hover:border-sky-400">
+          <div className="font-semibold text-white">{inReview} listing{inReview === 1 ? "" : "s"} waiting for review</div>
+          <p className="mt-1 text-sm text-zinc-400">Units from dealers who aren&apos;t verified yet. Approve or reject each one. →</p>
+        </Link>
       )}
       {openReports + openMessages > 0 && (
         <Link href="/admin/reports" className="card block border-amber-500/40 p-5 transition hover:border-amber-500">

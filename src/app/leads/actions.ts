@@ -40,7 +40,7 @@ export async function submitLead(_prev: LeadState, fd: FormData): Promise<LeadSt
   if (throttled(ip)) return { error: "You've sent several messages in a few minutes. Please wait a bit and try again." };
 
   const listing = await prisma.listing.findUnique({ where: { id: s("listingId") }, include: { dealer: true } });
-  if (!listing || !listing.dealer.active || !(listing.status === "active" || listing.status === "pending")) {
+  if (!listing || !listing.dealer.active || !(listing.status === "published" || listing.status === "pending_sale") || listing.hidden) {
     return { error: "This listing is no longer available." };
   }
 

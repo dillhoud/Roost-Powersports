@@ -19,6 +19,10 @@ import {
   verifyPassword,
 } from "@/lib/dealer-auth";
 import { parseListingInput, type ListingInput } from "@/lib/listing-input";
+import { completeness } from "@/lib/listing-completeness";
+import { duplicateWarnings, type DupCandidate } from "@/lib/listing-duplicates";
+import { logEvent, logEvents } from "@/lib/listing-events";
+import { dealerOps, isSearchable, opTarget, type ListingStatus } from "@/lib/listing-status";
 import { autoFitment, rowFitsSaved } from "@/lib/fitment/auto-match";
 import { asListingFitment, checkListingFitment, type ListingFitment } from "@/lib/fitment/listing-fitment";
 import { getLiveCatalog } from "@/lib/fitment/store";
@@ -95,6 +99,7 @@ function toData(d: ListingInput) {
     modelSlug: d.modelSlug,
     condition: d.condition,
     price: d.price,
+    salePrice: d.salePrice,
     priceType: d.priceType,
     usage: d.usage,
     colour: d.colour,
@@ -103,13 +108,18 @@ function toData(d: ListingInput) {
     grade: d.grade,
     owners: d.owners,
     serviceRecords: d.serviceRecords,
+    serviceNotes: d.serviceNotes,
     titleStatus: d.titleStatus,
     features: d.features,
+    accessories: d.accessories,
+    modifications: d.modifications,
+    specs: d.specs,
+    location: d.location,
     description: d.description,
     photos: d.photos,
     financing: d.financing,
     delivery: d.delivery,
-    status: d.status,
+    tradeIns: d.tradeIns,
   };
 }
 
@@ -121,22 +131,53 @@ function nextHistory(old: Prisma.JsonValue, oldPrice: number, newPrice: number):
   return h.slice(-20);
 }
 
+const isVerified = (d: { verification: string }) => d.verification === "verified";
+
+/** Status-change fields: sold date, and "days on market" restarting when a unit goes (back) on sale. */
+function statusData(from: ListingStatus, to: ListingStatus) {
+  return {
+    status: to,
+    soldAt: to === "sold" ? new Date() : null,
+    ...(to === "published" && !isSearchable(from) ? { listedAt: new Date() } : {}),
+    ...(to === "pending_review" || to === "published" ? { rejectionReason: "" } : {}),
+  };
+}
+
+/**
+ * Saves the add/edit form. The submit button says what to do:
+ * - "draft": save without publishing (new units start here);
+ * - "publish": save, then publish (verified dealers) or send to Roost for review (everyone else);
+ * - "save": save changes and keep the current status.
+ * Publishing, or saving a unit that's already public, needs every required field (see completeness).
+ */
 export async function saveListing(_prev: ListingFormState, fd: FormData): Promise<ListingFormState> {
   const dealer = await requireDealer();
   const id = String(fd.get("id") ?? "");
-  const parsed = parseListingInput(formRecord(fd));
+  const intent = String(fd.get("intent") ?? "save");
+  const existing = id ? await prisma.listing.findFirst({ where: { id, dealerId: dealer.id } }) : null;
+  if (id && !existing) return { errors: ["That listing wasn't found in your inventory."] };
+
+  const parsed = parseListingInput(formRecord(fd), { draft: intent === "draft" || (!!existing && !isSearchable(existing.status) && intent !== "publish") });
   // Snowmobiles listed with the fitment picker: check the configuration against the live catalog.
   const sled = parsed.data?.category === "snowmobile" || String(fd.get("category")) === "snowmobile";
   const fit = sled ? checkListingFitment(await getLiveCatalog(), String(fd.get("fitment") ?? "")) : { fitment: null, errors: [] };
   const { data } = parsed;
   const errors = [...parsed.errors, ...fit.errors];
   if (!data || errors.length) return { errors };
+
+  const from: ListingStatus = existing?.status ?? "draft";
+  const to: ListingStatus = intent === "publish" ? opTarget("publish", isVerified(dealer)) : existing ? from : "draft";
+  if (isSearchable(to) || to === "pending_review") {
+    const c = completeness({ ...data, specs: data.specs });
+    if (!c.canPublish) {
+      return { errors: [`${isSearchable(from) ? "A unit buyers can see" : "To publish, a unit"} needs: ${c.missing.join(", ").toLowerCase()}.`, ...(intent === "publish" && !existing ? ["Or save it as a draft and finish it later."] : [])] };
+    }
+  }
+
   const resolved = await resolvePhotos(dealer.id, data.photos);
   data.photos = resolved.photos;
 
-  const existing = id ? await prisma.listing.findFirst({ where: { id, dealerId: dealer.id } }) : null;
-  if (id && !existing) return { errors: ["That listing wasn't found in your inventory."] };
-
+  let savedId: string;
   try {
     if (existing) {
       await prisma.listing.update({
@@ -144,59 +185,92 @@ export async function saveListing(_prev: ListingFormState, fd: FormData): Promis
         data: {
           ...toData(data),
           fitment: fit.fitment ? (fit.fitment as object) : Prisma.DbNull,
-          priceHistory: nextHistory(existing.priceHistory, existing.price, data.price),
-          soldAt: data.status === "sold" ? existing.soldAt ?? new Date() : null,
+          priceHistory: nextHistory(existing.priceHistory, existing.salePrice ?? existing.price, data.salePrice ?? data.price),
+          ...(to !== from ? statusData(from, to) : {}),
         },
       });
+      savedId = existing.id;
     } else {
-      await prisma.listing.create({
+      const created = await prisma.listing.create({
         data: {
           ...toData(data),
           ...(fit.fitment ? { fitment: fit.fitment as object } : {}),
           dealerId: dealer.id,
-          priceHistory: [{ date: today(), price: data.price }],
-          soldAt: data.status === "sold" ? new Date() : null,
+          status: to,
+          priceHistory: [{ date: today(), price: data.salePrice ?? data.price }],
         },
       });
+      savedId = created.id;
     }
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return { errors: [`Stock # ${data.stockNumber} is already used by another unit in your inventory.`] };
     throw e;
   }
+  await logEvent(savedId, "dealer", existing ? (to !== from ? (to === "pending_review" ? "submitted" : "published") : "edited") : "created", existing ? from : "", to);
   refreshPublic();
   if (resolved.pending) copyPhotosLater(dealer.id);
-  redirect(`/dealer/inventory?saved=1`);
+  redirect(`/dealer/inventory/${savedId}?saved=${to === from && existing ? "1" : to}`);
 }
 
-const STATUSES = ["active", "pending", "sold", "expired"] as const;
-
+/** One-click status changes from the inventory list or the edit page, plus delete and "publish all ready drafts". */
 export async function quickListing(fd: FormData) {
   const dealer = await requireDealer();
   const id = String(fd.get("id") ?? "");
   const op = String(fd.get("op") ?? "");
+  const back = String(fd.get("back") ?? "");
+  const goBack = (extra = "") => {
+    const url = back.startsWith("/dealer/") ? back : "/dealer/inventory";
+    redirect(extra ? `${url}${url.includes("?") ? "&" : "?"}${extra}` : url);
+  };
+
+  if (op === "publishDrafts") {
+    const drafts = await prisma.listing.findMany({ where: { dealerId: dealer.id, status: "draft" } });
+    const ready = drafts.filter((l) => completeness(l).canPublish);
+    const to = opTarget("publish", isVerified(dealer));
+    if (ready.length) {
+      await prisma.listing.updateMany({ where: { id: { in: ready.map((l) => l.id) }, status: "draft" }, data: { status: to, listedAt: new Date(), rejectionReason: "" } });
+      await logEvents(ready.map((l) => ({ listingId: l.id, actor: "dealer" as const, action: to === "published" ? "published" : "submitted", fromStatus: "draft", toStatus: to })));
+      refreshPublic();
+    }
+    goBack(`bulk=${ready.length}&to=${to}`);
+  }
+
   const listing = await prisma.listing.findFirst({ where: { id, dealerId: dealer.id } });
   if (!listing) redirect("/dealer/inventory");
   if (op === "delete") {
     await prisma.listing.delete({ where: { id } });
-  } else {
-    const status = STATUSES.find((s) => s === op);
-    if (status) {
-      await prisma.listing.update({
-        where: { id },
-        // Relisting resets "days on market", as dealers expect.
-        data: { status, soldAt: status === "sold" ? new Date() : null, ...(status === "active" && listing.status !== "pending" && listing.status !== "active" ? { listedAt: new Date() } : {}) },
-      });
-    }
+    refreshPublic();
+    redirect("/dealer/inventory?deleted=1");
   }
+  const dop = dealerOps(listing.status).find((o) => o === op);
+  if (!dop) goBack();
+  const to = opTarget(dop!, isVerified(dealer));
+  if ((isSearchable(to) || to === "pending_review") && !completeness(listing).canPublish) goBack(`incomplete=${listing.id}`);
+  await prisma.listing.update({ where: { id }, data: statusData(listing.status, to) });
+  await logEvent(id, "dealer", dop === "publish" ? (to === "pending_review" ? "submitted" : "published") : "status", listing.status, to);
   refreshPublic();
-  const back = String(fd.get("back") ?? "");
-  redirect(back.startsWith("/dealer/") ? back : "/dealer/inventory");
+  goBack(dop === "publish" ? `done=${to}` : "");
 }
 
 // ── CSV import ───────────────────────────────────────────
 
+export interface ImportRow {
+  row: number;
+  title: string;
+  stock: string;
+  price: number;
+  /** new = added as a draft; update = changes an existing unit (status kept); skip = has errors. */
+  action: "new" | "update" | "unchanged" | "skip";
+  errors: string[];
+  warnings: string[];
+  /** For new rows: whether the draft has everything needed to publish. */
+  ready?: boolean;
+}
+
 export interface ImportState {
-  done?: boolean;
+  /** "preview": nothing saved yet. "done": imported. */
+  stage?: "preview" | "done";
+  rows?: ImportRow[];
   created?: number;
   updated?: number;
   unchanged?: number;
@@ -208,6 +282,8 @@ export interface ImportState {
   sledsMatched?: number;
   /** Snowmobiles the catalog covers but that need the dealer to pick the model or track. */
   sledsToCheck?: number;
+  /** Units the "complete inventory" option would mark sold (preview) or did (done). */
+  missing?: number;
   error?: string;
 }
 
@@ -218,8 +294,15 @@ const MAX_ROWS = 2000;
 const stableJson = (v: unknown): string =>
   Array.isArray(v) ? `[${v.map(stableJson).join(",")}]` : v && typeof v === "object" ? `{${Object.keys(v).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${stableJson((v as Record<string, unknown>)[k])}`).join(",")}}` : JSON.stringify(v ?? null);
 
+/**
+ * CSV inventory upload, in two steps with the same file: "preview" checks every row and saves
+ * nothing; "import" saves. New units always arrive as drafts (never published automatically).
+ * Units already on Roost (matched by Stock # or VIN) are updated in place and keep their status,
+ * so a nightly price update doesn't take live units down.
+ */
 export async function importInventory(_prev: ImportState, fd: FormData): Promise<ImportState> {
   const dealer = await requireDealer();
+  const commit = fd.get("intent") === "import";
   const file = fd.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a CSV file to upload." };
   if (file.size > 4_000_000) return { error: "That file is over 4 MB. Split it into smaller files." };
@@ -235,27 +318,50 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
   const byStock = new Map(existing.filter((l) => l.stockNumber).map((l) => [l.stockNumber!.toLowerCase(), l]));
   const byVin = new Map(existing.filter((l) => l.vin).map((l) => [l.vin!, l]));
 
-  const out: ImportState = { done: true, created: 0, updated: 0, unchanged: 0, markedSold: 0, skipped: [], sledsMatched: 0, sledsToCheck: 0 };
+  // Parse every row first (drafts may leave the price blank), so photo links and VINs can be looked up in one go.
+  const parsed = records.map((rec) => parseListingInput(rec, { draft: true }));
+  const fileVins = [...new Set(parsed.flatMap((p) => (p.data?.vin ? [p.data.vin] : [])))];
+  const otherVins = fileVins.length
+    ? await prisma.listing.findMany({ where: { vin: { in: fileVins }, dealerId: { not: dealer.id }, status: { notIn: ["archived"] } }, select: { id: true, dealerId: true, year: true, make: true, model: true, trim: true, price: true, usage: true, vin: true, stockNumber: true, status: true } })
+    : [];
+  const others: DupCandidate[] = [...existing, ...otherVins];
+
+  const out: ImportState = { stage: commit ? "done" : "preview", rows: [], created: 0, updated: 0, unchanged: 0, markedSold: 0, skipped: [], sledsMatched: 0, sledsToCheck: 0 };
   let catalog: Awaited<ReturnType<typeof getLiveCatalog>> | undefined;
   const seen = new Set<string>();
+  const fileStocks = new Map<string, number>();
+  const fileVinRows = new Map<string, number>();
+  const history: Parameters<typeof logEvents>[0] = [];
 
-  // Parse every row first, so all photo links can be looked up in one go.
-  const parsed = records.map((rec) => parseListingInput(rec));
-  const { map: copies, pending } = await resolvePhotoMap(dealer.id, parsed.flatMap((p) => p.data?.photos ?? []));
-  out.photosQueued = pending;
+  const photos = commit ? await resolvePhotoMap(dealer.id, parsed.flatMap((p) => p.data?.photos ?? [])) : null;
+  out.photosQueued = photos?.pending ?? 0;
 
   for (const [i, { data, errors }] of parsed.entries()) {
-    if (data) data.photos = data.photos.map((u) => copies.get(u) ?? u);
     const row = i + 2; // header is row 1
-    if (!data) {
-      out.skipped!.push({ row, reasons: errors });
+    const rec = records[i];
+    const label = data ? `${data.year} ${data.make} ${data.model}${data.trim ? ` ${data.trim}` : ""}` : [rec.year, rec.make, rec.model].filter(Boolean).join(" ") || "—";
+    const info: ImportRow = { row, title: label, stock: data?.stockNumber ?? "", price: data?.salePrice ?? data?.price ?? 0, action: "skip", errors: [...errors], warnings: [] };
+    out.rows!.push(info);
+    if (data && !data.stockNumber && !data.vin) info.errors.push("Needs a Stock # or VIN.");
+    // The same unit twice in one file: only the first row counts.
+    const sKey = data?.stockNumber?.toLowerCase();
+    if (sKey && fileStocks.has(sKey)) info.errors.push(`Stock # ${data!.stockNumber} is also on row ${fileStocks.get(sKey)}.`);
+    if (data?.vin && fileVinRows.has(data.vin)) info.warnings.push(`Same VIN as row ${fileVinRows.get(data.vin)}.`);
+    if (!data || info.errors.length) {
+      out.skipped!.push({ row, reasons: info.errors });
       continue;
     }
-    if (!data.stockNumber && !data.vin) {
-      out.skipped!.push({ row, reasons: ["Needs a Stock # or VIN."] });
-      continue;
-    }
+    if (sKey) fileStocks.set(sKey, row);
+    if (data.vin) fileVinRows.set(data.vin, row);
+    if (photos) data.photos = data.photos.map((u) => photos.map.get(u) ?? u);
     const match = (data.stockNumber && byStock.get(data.stockNumber.toLowerCase())) || (data.vin && byVin.get(data.vin)) || null;
+
+    info.warnings.push(
+      ...duplicateWarnings({ id: match?.id, dealerId: dealer.id, ...data, status: match?.status ?? "draft" }, others)
+        // Matching an existing unit by stock # or VIN is the update path, not a duplicate.
+        .filter((w) => !(match && w.otherId === match.id))
+        .map((w) => w.message),
+    );
 
     // Snowmobiles: match the row to the catalog and fill in factory equipment. A configuration the
     // dealer saved in the form is kept as long as the file row doesn't contradict it.
@@ -276,43 +382,82 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
 
     if (match) {
       seen.add(match.id);
-      // Keep photos the dealer added in Roost when the file has none.
-      const next = { ...toData(data), photos: data.photos.length ? data.photos : match.photos, fitment: fitment as Prisma.JsonValue };
-      const changed = (Object.keys(next) as (keyof typeof next)[]).some((k) => stableJson(next[k]) !== stableJson(match[k]));
+            // Blank cells never wipe what the dealer already has (many exports leave descriptions or specs empty).
+      const keep = <T,>(v: T, old: T) => (v === "" || v === null || (Array.isArray(v) && v.length === 0) ? old : v);
+      const next = {
+        ...toData(data),
+        photos: keep(data.photos, match.photos),
+        price: data.price || match.price,
+        description: keep(data.description, match.description),
+        serviceNotes: keep(data.serviceNotes, match.serviceNotes),
+        location: keep(data.location, match.location),
+        colour: keep(data.colour, match.colour),
+        vin: keep(data.vin, match.vin),
+        features: keep(data.features, match.features),
+        accessories: keep(data.accessories, match.accessories),
+        modifications: keep(data.modifications, match.modifications),
+        specs: { ...(match.specs && typeof match.specs === "object" && !Array.isArray(match.specs) ? (match.specs as object) : {}), ...data.specs },
+        fitment: fitment as Prisma.JsonValue,
+      };
+      const sold = data.markSold && match.status !== "sold";
+      const changed = sold || (Object.keys(next) as (keyof typeof next)[]).some((k) => stableJson(next[k]) !== stableJson(match[k]));
+      info.action = changed ? "update" : "unchanged";
+      if (isSearchable(match.status) && !completeness({ ...next, specs: data.specs }).canPublish) {
+        info.warnings.push(`This unit is live, but the file leaves it without: ${completeness({ ...next, specs: data.specs }).missing.join(", ").toLowerCase()}. It stays live; fix it in Roost.`);
+      }
       if (!changed) {
         out.unchanged!++;
         continue;
       }
+      out.updated!++;
+      if (!commit) continue;
       await prisma.listing.update({
         where: { id: match.id },
-        data: { ...next, fitment: fitment ? (fitment as object) : Prisma.DbNull, priceHistory: nextHistory(match.priceHistory, match.price, data.price), soldAt: data.status === "sold" ? match.soldAt ?? new Date() : null },
+        data: {
+          ...next,
+          fitment: fitment ? (fitment as object) : Prisma.DbNull,
+          priceHistory: nextHistory(match.priceHistory, match.salePrice ?? match.price, data.salePrice ?? next.price),
+          ...(sold ? statusData(match.status, "sold") : {}),
+        },
       });
-      out.updated!++;
+      history.push({ listingId: match.id, actor: "import", action: sold ? "status" : "edited", fromStatus: match.status, toStatus: sold ? "sold" : match.status, note: "Spreadsheet upload" });
     } else {
+      info.action = "new";
+      info.ready = completeness({ ...data, specs: data.specs }).canPublish;
+      out.created!++;
+      if (!commit) continue;
       try {
         const created = await prisma.listing.create({
-          data: { ...toData(data), ...(fitment ? { fitment: fitment as object } : {}), dealerId: dealer.id, priceHistory: [{ date: today(), price: data.price }], soldAt: data.status === "sold" ? new Date() : null },
+          data: { ...toData(data), ...(fitment ? { fitment: fitment as object } : {}), dealerId: dealer.id, status: "draft", priceHistory: data.price ? [{ date: today(), price: data.salePrice ?? data.price }] : [] },
         });
         seen.add(created.id);
         if (created.stockNumber) byStock.set(created.stockNumber.toLowerCase(), created);
         if (created.vin) byVin.set(created.vin, created);
-        out.created!++;
+        history.push({ listingId: created.id, actor: "import", action: "created", toStatus: "draft", note: "Spreadsheet upload" });
       } catch (e) {
-        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") out.skipped!.push({ row, reasons: [`Stock # ${data.stockNumber} appears twice in the file.`] });
-        else throw e;
+        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+          out.created!--;
+          info.action = "skip";
+          info.errors.push(`Stock # ${data.stockNumber} is already used.`);
+          out.skipped!.push({ row, reasons: info.errors });
+        } else throw e;
       }
     }
   }
 
   if (fd.get("markMissingSold") === "on") {
-    const missing = existing.filter((l) => !seen.has(l.id) && (l.status === "active" || l.status === "pending"));
-    if (missing.length) {
+    const missing = existing.filter((l) => !seen.has(l.id) && isSearchable(l.status));
+    out.missing = missing.length;
+    if (commit && missing.length) {
       await prisma.listing.updateMany({ where: { id: { in: missing.map((m) => m.id) } }, data: { status: "sold", soldAt: new Date() } });
+      history.push(...missing.map((m) => ({ listingId: m.id, actor: "import" as const, action: "status", fromStatus: m.status, toStatus: "sold", note: "Not in the uploaded file" })));
       out.markedSold = missing.length;
     }
   }
+  if (!commit) return out;
+  await logEvents(history);
   refreshPublic();
-  if (pending) copyPhotosLater(dealer.id);
+  if (photos?.pending) copyPhotosLater(dealer.id);
   return out;
 }
 

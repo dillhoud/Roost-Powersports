@@ -110,10 +110,14 @@ model OfferSource {
 }
 
 enum ListingStatus {
-  active
-  pending
+  draft
+  pending_review
+  published
+  paused
+  pending_sale
   sold
-  expired
+  archived
+  rejected
 }
 
 enum Verification {
@@ -155,7 +159,7 @@ model SnowmobileListing {
   dealer         String
   postalCode     String
   notes          String        @default("")
-  status         ListingStatus @default(active)
+  status         ListingStatus @default(draft)
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
@@ -232,58 +236,73 @@ model Dealer {
 
 /// A unit for sale, any machine type. Shown on the public site while active or pending.
 model Listing {
-  id             String        @id @default(cuid())
-  dealerId       String
-  dealer         Dealer        @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  id              String         @id @default(cuid())
+  dealerId        String
+  dealer          Dealer         @relation(fields: [dealerId], references: [id], onDelete: Cascade)
   /// "atv" | "sxs" | "snowmobile" | "motorcycle"
-  category       String
-  year           Int
-  make           String
-  model          String
-  trim           String        @default("")
+  category        String
+  year            Int
+  make            String
+  model           String
+  trim            String         @default("")
   /// Matching model in the research catalog, if any — enables deal ratings and model research links
-  modelSlug      String?
-  /// "new" | "used"
-  condition      String
-  price          Int
+  modelSlug       String?
+  /// "new" | "demo" | "used"
+  condition       String
+  price           Int
   /// "negotiable" | "fixed"
-  priceType      String        @default("negotiable")
+  priceType       String         @default("negotiable")
   /// Hours for ATVs and side-by-sides, km for snowmobiles and motorcycles
-  usage          Int           @default(0)
-  colour         String        @default("")
-  vin            String?
+  usage           Int            @default(0)
+  colour          String         @default("")
+  vin             String?
   /// The dealer's stock number; inventory uploads match on this
-  stockNumber    String?
+  stockNumber     String?
   /// "New" | "Excellent" | "Very good" | "Good" | "Fair"
-  grade          String        @default("Good")
-  owners         Int           @default(1)
+  grade           String         @default("Good")
+  owners          Int            @default(1)
   /// "full" | "partial" | "none"
-  serviceRecords String        @default("none")
-  titleStatus    String        @default("Clean")
-  features       String[]
-  description    String        @default("")
+  serviceRecords  String         @default("none")
+  titleStatus     String         @default("Clean")
+  features        String[]
+  description     String         @default("")
   /// Photo URLs, first one is the cover
-  photos         String[]
+  photos          String[]
   /// null = use the dealer's default
-  financing      Boolean?
-  delivery       Boolean?
-  status         ListingStatus @default(active)
-  views          Int           @default(0)
+  financing       Boolean?
+  delivery        Boolean?
+  status          ListingStatus  @default(draft)
+  views           Int            @default(0)
   /// [{ date: "YYYY-MM-DD", price: number }], oldest first
-  priceHistory   Json          @default("[]")
+  priceHistory    Json           @default("[]")
   /// Snowmobiles listed with the fitment picker: catalog version, exact model, and each piece of
   /// equipment with where it came from (factory, dealer, aftermarket, unknown). null otherwise.
-  fitment        Json?
+  fitment         Json?
+  /// Optional sale price; when set, it is what buyers pay and price shows as the regular price
+  salePrice       Int?
+  /// Where the unit is, if not at the dealer's main address
+  location        String         @default("")
+  /// Free-text service history (work done, dates, who did it)
+  serviceNotes    String         @default("")
+  accessories     String[]       @default([])
+  modifications   String[]       @default([])
+  /// null = use the dealer's default
+  tradeIns        Boolean?
+  /// Type-specific specs, e.g. { "engineCc": 999, "drivetrain": "4WD" }. See src/lib/vehicle-specs.ts
+  specs           Json           @default("{}")
+  /// Why Roost rejected it (shown to the dealer)
+  rejectionReason String         @default("")
   /// Hidden by a Roost admin (e.g. after a report): off the public site, still in the dealer portal
-  hidden         Boolean       @default(false)
+  hidden          Boolean        @default(false)
   /// Featured by a Roost admin: shown first and highlighted
-  featured       Boolean       @default(false)
-  listedAt       DateTime      @default(now())
-  soldAt         DateTime?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  leads          Lead[]
-  reports        Report[]
+  featured        Boolean        @default(false)
+  listedAt        DateTime       @default(now())
+  soldAt          DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  leads           Lead[]
+  reports         Report[]
+  events          ListingEvent[]
 
   @@unique([dealerId, stockNumber])
   @@index([status])
@@ -413,4 +432,21 @@ model ContactMessage {
   createdAt DateTime @default(now())
 
   @@index([resolved, createdAt])
+}
+
+/// Listing history: status changes and who made them
+model ListingEvent {
+  id         String   @id @default(cuid())
+  listingId  String
+  listing    Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  /// "dealer" | "admin" | "import"
+  actor      String
+  /// e.g. "created", "published", "submitted", "approved", "rejected", "status", "edited"
+  action     String
+  fromStatus String   @default("")
+  toStatus   String   @default("")
+  note       String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([listingId, createdAt])
 }

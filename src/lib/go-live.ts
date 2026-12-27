@@ -108,8 +108,8 @@ export async function goLiveChecks(): Promise<{ settings: Check[]; content: Chec
     prisma.offerSource.count({ where: { active: true } }),
     prisma.offerSource.findFirst({ where: { active: true, lastCheckedAt: { not: null } }, orderBy: { lastCheckedAt: "desc" }, select: { lastCheckedAt: true } }),
     prisma.dealer.count({ where: { active: true } }),
-    prisma.dealer.count({ where: { active: true, listings: { some: { status: { in: ["active", "pending"] } } } } }),
-    prisma.listing.count({ where: { status: { in: ["active", "pending"] }, dealer: { active: true } } }),
+    prisma.dealer.count({ where: { active: true, listings: { some: { status: { in: ["published", "pending_sale"] } } } } }),
+    prisma.listing.count({ where: { status: { in: ["published", "pending_sale"] }, dealer: { active: true } } }),
   ]);
   const checkedRecently = !!lastCheck?.lastCheckedAt && Date.now() - lastCheck.lastCheckedAt.getTime() < 2 * day;
   const samplesOff = process.env.SAMPLE_LISTINGS === "off";

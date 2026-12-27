@@ -38,6 +38,10 @@ body {
 @utility btn-ghost {
   @apply inline-flex items-center justify-center gap-2 rounded-sm border border-carbon-600 bg-transparent px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-zinc-300 hover:text-white;
 }
+/* Small row action buttons (dealer inventory, admin lists). */
+@utility qbtn {
+  @apply inline-flex items-center whitespace-nowrap rounded-sm border border-carbon-700 px-2 py-1 text-[11px] font-semibold text-zinc-300 hover:border-zinc-400 hover:text-white;
+}
 @utility field {
   @apply w-full rounded-sm border border-carbon-700 bg-carbon-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25;
 }

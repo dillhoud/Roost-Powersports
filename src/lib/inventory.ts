@@ -4,6 +4,8 @@ import type { Dealer, Listing as DbListing } from "@prisma/client";
 import { getModel, type Category, type VehicleModel } from "@/data/catalog";
 import { hasDb, prisma } from "./db";
 import { asListingFitment } from "./fitment/listing-fitment";
+import { PUBLIC_PAGE, isSearchable } from "./listing-status";
+import { asSpecs } from "./vehicle-specs";
 import {
   CITIES,
   CURRENT_YEAR,
@@ -49,13 +51,15 @@ export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): 
   const category = (catalog?.category ?? r.category) as Category;
   const model = catalog ?? placeholderModel(category, r.make, r.model);
   const condition = r.condition === "new" ? "new" : "used";
-  const market = catalog ? estimateMarketValue(catalog, r.year, r.usage, condition) : r.price;
+  // On sale: buyers pay the sale price, so that's what's rated and searched.
+  const price = r.salePrice ?? r.price;
+  const market = catalog ? estimateMarketValue(catalog, r.year, r.usage, condition) : price;
   const daysOnMarket = Math.max(0, Math.floor((now - r.listedAt.getTime()) / DAY));
   const points = (Array.isArray(r.priceHistory) ? (r.priceHistory as PricePoint[]) : []).filter((p) => p && typeof p.price === "number");
   const history = points.length
     ? points.map((p) => ({ daysAgo: Math.max(0, Math.floor((now - new Date(p.date).getTime()) / DAY)), price: p.price }))
-    : [{ daysAgo: daysOnMarket, price: r.price }];
-  const highest = Math.max(r.price, ...history.map((h) => h.price));
+    : [{ daysAgo: daysOnMarket, price }];
+  const highest = Math.max(price, ...history.map((h) => h.price));
 
   return {
     id: r.id,
@@ -63,17 +67,17 @@ export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): 
     model,
     year: r.year,
     condition,
-    price: r.price,
+    price,
     marketValue: market,
-    deal: catalog ? rateDeal(r.price, market) : null,
-    savings: market - r.price,
+    deal: catalog ? rateDeal(price, market) : null,
+    savings: market - price,
     usage: r.usage,
     usageUnit: usageUnit(category),
     city: dealerCity(r.dealer),
     seller: r.dealer.name,
     postalCode: r.dealer.postalCode,
     daysOnMarket,
-    priceDrop: Math.max(0, highest - r.price),
+    priceDrop: Math.max(0, highest - price),
     color: r.colour,
     features: r.features,
     titleStatus: r.titleStatus === "Rebuilt" ? "Rebuilt" : "Clean",
@@ -100,7 +104,14 @@ export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): 
     fitment: asListingFitment(r.fitment) ?? undefined,
     featured: r.featured || undefined,
     dealerVerified: r.dealer.verification === "verified" || undefined,
-    tradeIns: r.dealer.tradeIns || undefined,
+    tradeIns: (r.tradeIns ?? r.dealer.tradeIns) || undefined,
+    demo: r.condition === "demo" || undefined,
+    wasPrice: r.salePrice !== null && r.salePrice < r.price ? r.price : undefined,
+    specs: asSpecs(r.specs),
+    location: r.location || undefined,
+    serviceNotes: r.serviceNotes || undefined,
+    accessories: r.accessories,
+    modifications: r.modifications,
   };
 }
 
@@ -113,11 +124,12 @@ export const getInventory = cache(async (): Promise<Listing[]> => {
   const samplesAllowed = process.env.SAMPLE_LISTINGS !== "off";
   if (!hasDb) return samplesAllowed ? sampleListings() : [];
   const rows = await prisma.listing.findMany({
-    where: { dealer: { active: true }, hidden: false },
+    // Public pages: published, sale pending, and sold (whose page stays up, marked sold).
+    where: { dealer: { active: true }, hidden: false, status: { in: PUBLIC_PAGE } },
     include: { dealer: true },
     orderBy: { listedAt: "desc" },
   });
-  const live = rows.some((r) => r.status === "active" || r.status === "pending");
+  const live = rows.some((r) => isSearchable(r.status));
   if (!live && samplesAllowed) return sampleListings();
   const now = Date.now();
   return rows.map((r) => toListing(r, now));

@@ -1,16 +1,30 @@
 "use client";
 
 import { Photo } from "./Photo";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Edits a listing's photo list: upload from the device (when Vercel Blob is set up), paste
  * links, reorder, remove. The first photo is the cover. Submits as a hidden "photos" field,
  * one URL per line.
  */
-export function PhotoManager({ initial, dealerId, uploadsEnabled }: { initial: string[]; dealerId: string; uploadsEnabled: boolean }) {
+export function PhotoManager({
+  initial,
+  dealerId,
+  uploadsEnabled,
+  onChange,
+}: {
+  initial: string[];
+  dealerId: string;
+  uploadsEnabled: boolean;
+  /** Told the photo list whenever it changes (the listing form's completeness meter uses it). */
+  onChange?: (photos: string[]) => void;
+}) {
   const [photos, setPhotos] = useState<string[]>(initial);
   const [busy, setBusy] = useState<string | null>(null);
+  /** Upload progress of the current file, 0–100. */
+  const [pct, setPct] = useState(0);
+  useEffect(() => onChange?.(photos), [photos, onChange]);
   const [error, setError] = useState<string | null>(null);
   const [link, setLink] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -19,20 +33,25 @@ export function PhotoManager({ initial, dealerId, uploadsEnabled }: { initial: s
     if (!files?.length) return;
     setError(null);
     const { upload } = await import("@vercel/blob/client");
-    const added: string[] = [];
     const list = Array.from(files).slice(0, 40 - photos.length);
     for (const [n, file] of list.entries()) {
-      setBusy(`Uploading ${n + 1} of ${list.length}…`);
+      setBusy(`Uploading ${n + 1} of ${list.length}`);
+      setPct(0);
       try {
         const body = await shrink(file);
         const safe = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/\.(heic|png|webp|avif)$/i, ".jpg");
-        const blob = await upload(`listings/${dealerId}/${safe}`, body, { access: "public", handleUploadUrl: "/api/dealer/photos", contentType: body.type || file.type });
-        added.push(blob.url);
+        const blob = await upload(`listings/${dealerId}/${safe}`, body, {
+          access: "public",
+          handleUploadUrl: "/api/dealer/photos",
+          contentType: body.type || file.type,
+          onUploadProgress: (e) => setPct(Math.round(e.percentage)),
+        });
+        // Show each photo as soon as it's up, so a long batch visibly makes progress.
+        setPhotos((p) => [...p, blob.url]);
       } catch (e) {
         setError(`Couldn't upload ${file.name}: ${(e as Error).message}`);
       }
     }
-    setPhotos((p) => [...p, ...added]);
     setBusy(null);
     if (fileRef.current) fileRef.current.value = "";
   }
@@ -80,8 +99,9 @@ export function PhotoManager({ initial, dealerId, uploadsEnabled }: { initial: s
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
         {uploadsEnabled ? (
-          <label className="btn-ghost cursor-pointer">
-            {busy ?? "Upload photos"}
+          <label className={`btn-ghost relative cursor-pointer overflow-hidden ${busy ? "pointer-events-none" : ""}`} aria-busy={!!busy}>
+            {busy && <span className="absolute inset-y-0 left-0 bg-brand-500/25 transition-[width]" style={{ width: `${pct}%` }} aria-hidden />}
+            <span className="relative">{busy ? `${busy} · ${pct}%` : "Upload photos"}</span>
             <input ref={fileRef} type="file" accept="image/*" multiple className="sr-only" disabled={!!busy} onChange={(e) => onFiles(e.target.files)} />
           </label>
         ) : (

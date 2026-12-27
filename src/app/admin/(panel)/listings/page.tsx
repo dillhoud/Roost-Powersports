@@ -4,21 +4,29 @@ import type { Prisma } from "@prisma/client";
 import { hasDb, prisma } from "@/lib/db";
 import { cad } from "@/lib/format";
 import { setListingFlag } from "../../actions";
+import { STATUS_LABEL, STATUS_TONE } from "@/lib/listing-status";
+import { Flash } from "../ui";
 
 const SHOW = [
+  ["review", "In review"],
   ["live", "Live"],
   ["featured", "Featured"],
   ["hidden", "Hidden"],
   ["reported", "Reported"],
+  ["rejected", "Rejected"],
+  ["all", "All"],
 ] as const;
 
-export default async function AdminListings({ searchParams }: { searchParams: Promise<{ q?: string; show?: string }> }) {
+export default async function AdminListings({ searchParams }: { searchParams: Promise<{ q?: string; show?: string; msg?: string; error?: string }> }) {
   if (!hasDb) redirect("/admin");
   const sp = await searchParams;
-  const show = SHOW.some(([k]) => k === sp.show) ? sp.show! : "live";
+  const inReview = await prisma.listing.count({ where: { status: "pending_review" } });
+  const show = SHOW.some(([k]) => k === sp.show) ? sp.show! : inReview ? "review" : "live";
   const q = (sp.q ?? "").trim();
   const where: Prisma.ListingWhereInput = {
-    ...(show === "live" ? { status: { in: ["active", "pending"] }, hidden: false } : {}),
+    ...(show === "live" ? { status: { in: ["published", "pending_sale"] }, hidden: false } : {}),
+    ...(show === "review" ? { status: "pending_review" } : {}),
+    ...(show === "rejected" ? { status: "rejected" } : {}),
     ...(show === "featured" ? { featured: true } : {}),
     ...(show === "hidden" ? { hidden: true } : {}),
     ...(show === "reported" ? { reports: { some: { resolved: false } } } : {}),
@@ -29,7 +37,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
   const rows = await prisma.listing.findMany({
     where,
     include: { dealer: true, _count: { select: { reports: { where: { resolved: false } } } } },
-    orderBy: [{ featured: "desc" }, { listedAt: "desc" }],
+    orderBy: show === "review" ? [{ updatedAt: "asc" }] : [{ featured: "desc" }, { listedAt: "desc" }],
     take: 200,
   });
   const back = `/admin/listings?show=${show}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
@@ -43,8 +51,9 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
     <div>
       <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">Listings</h1>
       <p className="mt-1 text-sm text-zinc-500">
-        Every dealer unit. <b className="text-zinc-300">Hide</b> takes one off the public site (the dealer still sees it in their portal). <b className="text-zinc-300">Feature</b> puts it first in search, with a Featured tag, and in the home-page spotlight.
+        Every dealer unit. Open one to approve or reject it, change its status or see its history. <b className="text-zinc-300">Hide</b> takes one off the public site (the dealer still sees it in their portal). <b className="text-zinc-300">Feature</b> puts it first in search, with a Featured tag, and in the home-page spotlight.
       </p>
+      <Flash sp={sp} />
       <form className="mt-5 flex flex-wrap items-center gap-2">
         <input type="hidden" name="show" value={show} />
         <input name="q" defaultValue={q} placeholder="Make, model, stock #, VIN or dealer" className="field max-w-sm" />
@@ -52,7 +61,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
       </form>
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
         {SHOW.map(([k, label]) => (
-          <Link key={k} href={`/admin/listings?show=${k}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={`chip ${k === show ? "border-brand-500 text-white" : ""}`}>{label}</Link>
+          <Link key={k} href={`/admin/listings?show=${k}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={`chip ${k === show ? "border-brand-500 text-white" : ""}`}>{label}{k === "review" && inReview > 0 && <span className="ml-1.5 rounded-sm bg-sky-400/20 px-1 text-sky-300">{inReview}</span>}</Link>
         ))}
       </div>
       <div className="card mt-4 overflow-x-auto">
@@ -71,7 +80,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
             {rows.map((l) => (
               <tr key={l.id}>
                 <td className="p-3">
-                  <Link href={`/listings/${l.id}`} className="text-zinc-200 hover:text-brand-400">{l.year} {l.make} {l.model} <span className="text-zinc-500">{l.trim}</span></Link>
+                  <Link href={`/admin/listings/${l.id}`} className="text-zinc-200 hover:text-brand-400">{l.year} {l.make} {l.model} <span className="text-zinc-500">{l.trim}</span></Link>
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     {l.featured && <span className="chip border-brand-500 bg-brand-500 text-white">Featured</span>}
                     {l.hidden && <span className="chip border-red-500/30 bg-red-500/10 text-red-400">Hidden</span>}
@@ -79,10 +88,11 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
                   </div>
                 </td>
                 <td className="p-3"><Link href={`/admin/dealers/${l.dealerId}`} className="text-zinc-300 hover:text-brand-400">{l.dealer.name}</Link>{l.stockNumber && <div className="text-xs text-zinc-500">#{l.stockNumber}</div>}</td>
-                <td className="p-3 tabular-nums text-zinc-300">{cad(l.price)}</td>
-                <td className="p-3 text-xs font-bold uppercase text-zinc-400">{l.status}</td>
+                <td className="p-3 tabular-nums text-zinc-300">{l.price ? cad(l.salePrice ?? l.price) : "—"}</td>
+                <td className="p-3"><span className={`whitespace-nowrap rounded-sm border px-1.5 py-0.5 text-[10px] font-bold uppercase ${STATUS_TONE[l.status]}`}>{STATUS_LABEL[l.status]}</span></td>
                 <td className="p-3">
                   <div className="flex justify-end gap-2">
+                    {l.status === "pending_review" && <Link href={`/admin/listings/${l.id}`} className="btn-primary !px-3 !py-1.5 text-xs">Review</Link>}
                     <Flag id={l.id} flag="featured" on={!l.featured} label={l.featured ? "Unfeature" : "Feature"} />
                     <Flag id={l.id} flag="hidden" on={!l.hidden} label={l.hidden ? "Unhide" : "Hide"} primary={!l.hidden} />
                   </div>

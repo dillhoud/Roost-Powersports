@@ -119,6 +119,16 @@ export interface Listing {
   views?: number;
   /** Featured by a Roost admin: sorted first and highlighted. */
   featured?: boolean;
+  /** Demo unit (shown as "Demo"; valued as used). */
+  demo?: boolean;
+  /** Regular price when the unit is on sale (price is then the sale price). */
+  wasPrice?: number;
+  /** Type-specific specs, see src/lib/vehicle-specs.ts */
+  specs?: Record<string, string | number | boolean>;
+  location?: string;
+  serviceNotes?: string;
+  accessories?: string[];
+  modifications?: string[];
   /** The dealer has been verified by Roost. */
   dealerVerified?: boolean;
   /** The dealer takes trade-ins. */
@@ -126,7 +136,7 @@ export interface Listing {
 }
 
 export type ConditionGrade = "New" | "Excellent" | "Very good" | "Good" | "Fair";
-export type ListingStatus = "active" | "pending" | "sold" | "expired";
+export type ListingStatus = "draft" | "pending_review" | "published" | "paused" | "pending_sale" | "sold" | "archived" | "rejected";
 
 const TRIMS: Record<Category, string[]> = {
   atv: ["Base", "EPS", "Premium", "XT", "Limited"],
@@ -233,7 +243,7 @@ function dealerDetails(m: VehicleModel, id: string, isNew: boolean, oneOwner: bo
   const vin = r() < 0.88 ? Array.from({ length: 17 }, () => VIN_CHARS[Math.floor(r() * VIN_CHARS.length)]).join("") : undefined;
   const grades: ConditionGrade[] = ["Excellent", "Very good", "Good", "Fair"];
   const roll = r();
-  const status: ListingStatus = roll < 0.07 ? "pending" : roll < 0.1 ? "sold" : roll < 0.12 ? "expired" : "active";
+  const status: ListingStatus = roll < 0.07 ? "pending_sale" : roll < 0.1 ? "sold" : roll < 0.12 ? "archived" : "published";
   const lastTouch = priceDrop ? Math.floor(daysOnMarket / 2) : Math.floor(r() * Math.min(daysOnMarket, 10));
   return {
     trim: pick(r, TRIMS[m.category]),
@@ -259,7 +269,7 @@ export function sampleListings(): Listing[] {
 
 /** Listings buyers can still act on: active, or pending sale. Sold and expired ones are hidden from search. */
 export function liveListings(all: Listing[]): Listing[] {
-  return all.filter((l) => l.status === "active" || l.status === "pending");
+  return all.filter((l) => l.status === "published" || l.status === "pending_sale");
 }
 
 export function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
