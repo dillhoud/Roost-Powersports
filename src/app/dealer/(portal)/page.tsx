@@ -10,6 +10,7 @@ import { getLiveCatalog } from "@/lib/fitment/store";
 import { ProfileCard } from "./ProfileCard";
 import { OnboardingChecklist } from "./OnboardingChecklist";
 import { loadOnboarding } from "@/lib/onboarding-server";
+import { NEXT_WHY } from "@/lib/onboarding";
 
 const DENIED: Record<string, string> = {
   edit_listings: "Your role can't add or change listings.",
@@ -20,7 +21,7 @@ const DENIED: Record<string, string> = {
   business: "Only the owner can change business details, locations and the plan.",
 };
 
-export default async function DealerDashboard({ searchParams }: { searchParams: Promise<{ welcome?: string; denied?: string }> }) {
+export default async function DealerDashboard({ searchParams }: { searchParams: Promise<{ welcome?: string; denied?: string; leadtest?: string }> }) {
   const m = await requireMember();
   const dealer = m.dealer;
   const seesLeads = can(m.role, "view_leads");
@@ -52,6 +53,15 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
   return (
     <div className="space-y-10">
       {sp.denied && DENIED[sp.denied] && <p role="alert" className="rounded-sm border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">{DENIED[sp.denied]} Ask your dealership&apos;s owner or manager if you need it.</p>}
+      {sp.leadtest && (
+        <p role="status" className={`card p-4 text-sm ${sp.leadtest === "ok" ? "border-emerald-500/40 text-emerald-300" : "border-amber-500/40 text-amber-200"}`}>
+          {sp.leadtest === "ok"
+            ? "Test lead sent. Check the inbox (and spam folder) of everyone who gets your lead emails."
+            : sp.leadtest === "wait"
+              ? "You've sent several test leads this hour. Please wait a bit."
+              : "The test lead couldn't be sent. Check the addresses under Settings, or ask Roost for help."}
+        </p>
+      )}
       {sp.welcome && (
         <div className="card border-brand-500/40 p-5 text-sm text-zinc-300">
           <b className="text-white">Welcome to Roost.</b> The checklist below walks you through setup. You can come back to it any time.
@@ -63,7 +73,7 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
           <Link href="/dealer/leads" className="underline">Leads</Link>. If this keeps happening, check the lead email under <Link href="/dealer/settings" className="underline">Settings</Link>.
         </div>
       )}
-      {onboarding && !onboarding.complete && <OnboardingChecklist p={onboarding} role={m.role} loginEmail={dealer.email} />}
+      {onboarding && !onboarding.complete && <OnboardingChecklist p={onboarding} role={m.role} recipients={[...new Set([dealer.leadEmail || dealer.email, ...dealer.leadCc])]} why={onboarding.next ? NEXT_WHY[onboarding.next.id] : undefined} />}
       <div>
         <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">Dashboard</h1>
         <p className="mt-1 text-sm text-zinc-500">How your inventory is doing on Roost.</p>

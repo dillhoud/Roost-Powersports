@@ -58,7 +58,7 @@ async function main() {
   if (gone.count) console.log(`Removed ${gone.count} earlier test dealers.`);
 
   const make = (slug: string, name: string, email: string, extra: Partial<Prisma.DealerCreateInput> = {}) =>
-    prisma.dealer.create({ data: { ...base, slug: `test-${slug}`, name: `TEST ${name}`, email, passwordHash: hash, status: "beta", active: true, ...extra } });
+    prisma.dealer.create({ data: { ...base, slug: `test-${slug}`, name: `TEST ${name}`, email, passwordHash: hash, registeredAt: new Date(), status: "beta", active: true, ...extra } });
 
   await make("single", "Single Location Sleds", "single@roost.test", { listings: { create: units(6, { published: true }) } });
   await make("multi", "Multi Location Powersports", "multi@roost.test", {
@@ -73,7 +73,7 @@ async function main() {
   await make("incomplete", "Incomplete Data Rec", "incomplete@roost.test", { about: "", phone: "", street: "", website: "", hours: [], listings: { create: units(5, { incomplete: true }) } });
   await make("badcsv", "Bad CSV Cycles", "badcsv@roost.test", { about: "", hours: [] });
   await make("suspended", "Suspended Sleds", "suspended@roost.test", { status: "suspended", active: false, listings: { create: units(3, { published: true }) } });
-  await make("invited", "Invited Not Joined", "invited@roost.test", { status: "invited", active: false, passwordHash: null, invitedAt: new Date() });
+  await make("invited", "Invited Not Joined", "invited@roost.test", { status: "invited", active: false, passwordHash: null, registeredAt: null, invitedAt: new Date() });
 
   console.log("Test accounts ready. Log in at /dealer/login with TEST_PASSWORD:");
   console.log("  single@roost.test · multi@roost.test · owner-staff@roost.test (+ manager@, salesperson@, inventory@, readonly@)");

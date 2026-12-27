@@ -7,7 +7,7 @@ import { DEALER_STATUSES, dealerStatusLabel, isDealerStatus } from "@/lib/dealer
 import { onboardingFactsFor } from "@/lib/onboarding-server";
 import { onboardingProgress } from "@/lib/onboarding";
 
-const STATUS_TONE: Record<string, string> = { invited: "text-sky-300", pending: "text-amber-300", approved: "text-zinc-200", beta: "text-emerald-300", active: "text-emerald-300", inactive: "text-zinc-500", suspended: "text-red-300" };
+const STATUS_TONE: Record<string, string> = { invited: "text-sky-300", pending: "text-amber-300", approved: "text-zinc-200", beta: "text-emerald-300", active: "text-emerald-300", inactive: "text-zinc-500", suspended: "text-red-300", rejected: "text-red-300" };
 
 export default async function AdminDealers({ searchParams }: { searchParams: Promise<{ deleted?: string; status?: string }> }) {
   if (!hasDb) redirect("/admin");

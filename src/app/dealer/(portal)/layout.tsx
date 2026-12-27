@@ -5,6 +5,7 @@ import { requireMember } from "@/lib/dealer-auth";
 import { can, roleLabel } from "@/lib/dealer-roles";
 import { prisma } from "@/lib/db";
 import { dealerLogout } from "../actions";
+import { dismissAnnouncement } from "../onboarding-actions";
 
 // Gives background photo copying (started after saves and uploads) room to finish.
 export const maxDuration = 60;
@@ -13,7 +14,18 @@ export default async function PortalLayout({ children }: { children: React.React
   const m = await requireMember();
   const dealer = m.dealer;
   const seesLeads = can(m.role, "view_leads");
-  const [newLeads, photos] = await Promise.all([seesLeads ? prisma.lead.count({ where: { dealerId: dealer.id, status: "new" } }) : 0, photoCopyStatus(dealer.id)]);
+  const who = m.user?.id ?? "owner";
+  const [newLeads, photos, notices] = await Promise.all([
+    seesLeads ? prisma.lead.count({ where: { dealerId: dealer.id, status: "new" } }) : 0,
+    photoCopyStatus(dealer.id),
+    // Announcements from Roost for this dealership that this person hasn't closed.
+    prisma.announcementRecipient.findMany({
+      where: { dealerId: dealer.id, NOT: { dismissedBy: { has: who } }, announcement: { channel: { in: ["app", "both"] }, showUntil: { gt: new Date() } } },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+      include: { announcement: { select: { id: true, title: true, body: true, link: true } } },
+    }),
+  ]);
   // Pick up any photo copying an earlier request didn't finish.
   if (photos.pending) after(() => copyPendingPhotos({ dealerId: dealer.id, budgetMs: 40_000 }).catch(() => {}));
   const nav = [
@@ -48,6 +60,26 @@ export default async function PortalLayout({ children }: { children: React.React
           </form>
         </div>
       </div>
+      {notices.length > 0 && (
+        <div className="mb-6 space-y-2">
+          {notices.map(({ announcement: a }) => (
+            <section key={a.id} aria-label="Message from Roost" className="card flex items-start gap-3 border-brand-500/40 p-4 text-sm">
+              <div className="min-w-0 flex-1">
+                <div className="eyebrow text-brand-400">From Roost</div>
+                <h2 className="font-semibold text-white">{a.title}</h2>
+                <p className="mt-1 whitespace-pre-wrap text-zinc-300">{a.body}</p>
+                {a.link && (a.link.startsWith("/")
+                  ? <Link href={a.link} className="mt-1 inline-block font-semibold text-brand-400 hover:underline">Open →</Link>
+                  : <a href={a.link} rel="noopener noreferrer" target="_blank" className="mt-1 inline-block font-semibold text-brand-400 hover:underline">Open ↗</a>)}
+              </div>
+              <form action={dismissAnnouncement}>
+                <input type="hidden" name="id" value={a.id} />
+                <button aria-label={`Close: ${a.title}`} className="px-1 text-lg leading-none text-zinc-500 hover:text-white">×</button>
+              </form>
+            </section>
+          ))}
+        </div>
+      )}
       {children}
     </div>
   );

@@ -4,12 +4,16 @@ import { prisma } from "@/lib/db";
 import { parseHours } from "@/lib/dealer-hours";
 import { can, roleLabel } from "@/lib/dealer-roles";
 import { removeLocation } from "../../actions";
+import { sendTestLead } from "../../onboarding-actions";
+import { asOnboarding } from "@/lib/onboarding";
 import { AddLocation, SettingsForms } from "./SettingsForms";
 
 const PLAN_LABEL: Record<string, string> = { trial: "Beta (free)", starter: "Starter", dealer: "Dealer", enterprise: "Enterprise" };
 
-export default async function DealerSettings() {
+export default async function DealerSettings({ searchParams }: { searchParams: Promise<{ leadtest?: string }> }) {
   const m = await requireMember();
+  const sp = await searchParams;
+  const tested = asOnboarding(m.dealer.onboarding).leadTestedAt;
   const d = m.dealer;
   const canBusiness = can(m.role, "business");
   const locations = await prisma.dealerLocation.findMany({ where: { dealerId: d.id }, orderBy: { name: "asc" } });
@@ -49,6 +53,18 @@ export default async function DealerSettings() {
         canPrefs={can(m.role, "preferences")}
         loginEmail={d.email}
       />
+
+      {can(m.role, "preferences") && (
+        <section id="lead-test" className="card scroll-mt-20 p-6">
+          <h2 className="font-semibold text-white">Test your lead emails</h2>
+          <p className="mt-1 text-sm text-zinc-500">
+            Sends a clearly marked test to {[...new Set([d.leadEmail || d.email, ...d.leadCc])].join(", ")}. No lead is created.
+            {tested && ` Last successful test: ${tested.slice(0, 10)}.`}
+          </p>
+          {sp.leadtest && <p role="status" className={`mt-2 text-sm ${sp.leadtest === "ok" ? "text-emerald-300" : "text-amber-300"}`}>{sp.leadtest === "ok" ? "Sent. Check those inboxes, and spam folders." : sp.leadtest === "wait" ? "Several tests this hour already. Wait a bit." : "It couldn't be sent. Check the addresses above."}</p>}
+          <form action={sendTestLead} className="mt-3"><input type="hidden" name="back" value="settings" /><button className="btn-ghost">Send test lead</button></form>
+        </section>
+      )}
 
       <section id="locations" className="card scroll-mt-20 p-6">
         <h2 className="font-semibold text-white">Locations</h2>

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { onboardingProgress } from "@/lib/onboarding";
 import { can, type Role } from "@/lib/dealer-roles";
-import { confirmLeadEmails, reviewShowroom, setChecklistHidden, skipStep } from "../onboarding-actions";
+import { reviewShowroom, sendTestLead, setChecklistHidden, skipStep } from "../onboarding-actions";
 
 type Progress = ReturnType<typeof onboardingProgress>;
 
 /** First-login setup checklist: progress, the next step highlighted, optional steps skippable, and dismissible. */
-export function OnboardingChecklist({ p, role, loginEmail }: { p: Progress; role: Role; loginEmail: string }) {
+export function OnboardingChecklist({ p, role, recipients, why }: { p: Progress; role: Role; recipients: string[]; why?: string }) {
   if (p.dismissed) {
     return (
       <form action={setChecklistHidden} className="flex flex-wrap items-center gap-3 text-sm text-zinc-400">
@@ -22,6 +22,9 @@ export function OnboardingChecklist({ p, role, loginEmail }: { p: Progress; role
         <div>
           <h2 id="setup-title" className="font-semibold text-white">Get set up on Roost</h2>
           <p className="mt-0.5 text-sm text-zinc-400">{p.done} of {p.total} done. Each step takes a few minutes.</p>
+          {p.next && why && (
+            <p className="mt-1 text-sm text-zinc-300"><b className="text-white">Recommended next:</b> {p.next.label.toLowerCase()}. {why}</p>
+          )}
         </div>
         <form action={setChecklistHidden}>
           <input type="hidden" name="hide" value="1" />
@@ -51,12 +54,12 @@ export function OnboardingChecklist({ p, role, loginEmail }: { p: Progress; role
                 <div className="flex flex-wrap items-center gap-2">
                   {s.id === "showroom" ? (
                     <form action={reviewShowroom}><button className={isNext ? "btn-primary !py-1.5 text-xs" : "qbtn"}>Open my showroom</button></form>
+                  ) : s.id === "notifications" ? (
+                    <form action={sendTestLead}><button className={isNext ? "btn-primary !py-1.5 text-xs" : "qbtn"} title={`Goes to ${recipients.join(", ")}`}>Send test lead</button></form>
                   ) : (
                     <Link href={s.href} className={isNext ? "btn-primary !py-1.5 text-xs" : "qbtn"}>{isNext ? "Do this next" : "Go"}</Link>
                   )}
-                  {s.id === "notifications" && (
-                    <form action={confirmLeadEmails}><button className="qbtn" title={`Lead emails go to ${loginEmail}`}>Use {loginEmail}</button></form>
-                  )}
+                  {s.id === "notifications" && <Link href="/dealer/settings" className="text-xs text-zinc-500 underline hover:text-white">Change recipients</Link>}
                   {s.optional && (
                     <form action={skipStep}><input type="hidden" name="step" value={s.id} /><button className="text-xs text-zinc-500 underline hover:text-white">Skip, it&apos;s just me</button></form>
                   )}

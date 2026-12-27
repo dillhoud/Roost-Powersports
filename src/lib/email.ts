@@ -1,7 +1,7 @@
 import "server-only";
 import { hasDb, prisma } from "./db";
 
-export type EmailKind = "lead" | "invite" | "reset" | "alert" | "ops" | "login" | "other";
+export type EmailKind = "lead" | "lead_test" | "invite" | "reset" | "alert" | "ops" | "login" | "announce" | "other";
 
 /** Keeps a record of every send attempt, so failed emails show up in admin (System health). */
 async function logEmail(kind: EmailKind, to: string[], subject: string, ok: boolean, error = "") {

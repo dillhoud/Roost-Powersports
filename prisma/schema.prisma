@@ -191,59 +191,59 @@ model CatalogVersion {
 
 /// A dealership with a login to the dealer portal. Roost lists dealer inventory only.
 model Dealer {
-  id               String              @id @default(cuid())
+  id               String                  @id @default(cuid())
   /// Used in the public URL: /dealers/<slug>
-  slug             String              @unique
+  slug             String                  @unique
   name             String
   /// Login email
-  email            String              @unique
+  email            String                  @unique
   /// scrypt hash; null until a password is set
   passwordHash     String?
-  phone            String              @default("")
-  website          String              @default("")
-  street           String              @default("")
+  phone            String                  @default("")
+  website          String                  @default("")
+  street           String                  @default("")
   city             String
   province         String
   postalCode       String
   /// Closest city in the site's city list, used for distance search
   nearestCity      String
   /// Where new leads are emailed; falls back to the login email
-  leadEmail        String              @default("")
+  leadEmail        String                  @default("")
   /// Extra addresses that also get every new lead (e.g. the sales manager), max 5
-  leadCc           String[]            @default([])
+  leadCc           String[]                @default([])
   /// Default for new listings: "negotiable" | "fixed"
-  defaultPriceType String              @default("negotiable")
-  about            String              @default("")
+  defaultPriceType String                  @default("negotiable")
+  about            String                  @default("")
   /// Default dealer offers, shown on every listing unless a listing overrides them
-  financing        Boolean             @default(true)
-  delivery         Boolean             @default(false)
+  financing        Boolean                 @default(true)
+  delivery         Boolean                 @default(false)
   /// Public contact email for buyers; empty = not shown (the login email is never shown)
-  publicEmail      String              @default("")
+  publicEmail      String                  @default("")
   /// Logo image URL (uploaded to our storage or a link to the dealer's site)
-  logoUrl          String              @default("")
+  logoUrl          String                  @default("")
   /// Opening hours, Monday first: [{ "open": "09:00", "close": "17:30" } | null] x 7. [] = not set
-  hours            Json                @default("[]")
+  hours            Json                    @default("[]")
   /// Takes trade-ins (off until the dealer says so)
-  tradeIns         Boolean             @default(false)
+  tradeIns         Boolean                 @default(false)
   /// Set by Roost admins only
-  verification     DealerVerification  @default(unverified)
+  verification     DealerVerification      @default(unverified)
   verifiedAt       DateTime?
   /// Inactive dealers can't log in and their listings are hidden. Kept in step with `status`
   /// (true only for approved / beta / active), so public queries only need this flag.
-  active           Boolean             @default(true)
+  active           Boolean                 @default(true)
   /// Account lifecycle, set by Roost admins. See src/lib/dealer-status.ts
-  status           DealerStatus        @default(active)
+  status           DealerStatus            @default(active)
   /// Private Roost notes about onboarding (never shown to the dealer)
-  internalNotes    String              @default("")
+  internalNotes    String                  @default("")
   /// Onboarding checklist state: { dismissedAt?, skipped?: string[], showroomReviewedAt?, leadsConfirmedAt? }
-  onboarding       Json                @default("{}")
+  onboarding       Json                    @default("{}")
   invitedAt        DateTime?
   /// Last time anyone from the dealership used the portal (updated at most hourly)
   lastSeenAt       DateTime?
-  plan             String              @default("trial")
+  plan             String                  @default("trial")
   lastLoginAt      DateTime?
-  createdAt        DateTime            @default(now())
-  updatedAt        DateTime            @updatedAt
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
   listings         Listing[]
   leads            Lead[]
   users            DealerUser[]
@@ -252,6 +252,9 @@ model Dealer {
   imports          ImportLog[]
   importTemplates  ImportTemplate[]
   supportRequests  SupportRequest[]
+  announcements    AnnouncementRecipient[]
+  /// When the dealer set their password from an invitation (or was given one)
+  registeredAt     DateTime?
 }
 
 enum DealerStatus {
@@ -262,20 +265,26 @@ enum DealerStatus {
   active
   inactive
   suspended
+  /// Turned down during the beta; no access
+  rejected
 }
 
 /// Single-use links: dealer invitations and password resets. Only a hash of the token is stored.
 model AuthToken {
-  id        String    @id @default(cuid())
+  id           String    @id @default(cuid())
   /// "invite" | "reset"
-  kind      String
-  tokenHash String    @unique
+  kind         String
+  tokenHash    String    @unique
   /// The dealership login, or a staff account (exactly one is set)
-  dealerId  String?
-  userId    String?
-  expiresAt DateTime
-  usedAt    DateTime?
-  createdAt DateTime  @default(now())
+  dealerId     String?
+  userId       String?
+  expiresAt    DateTime
+  usedAt       DateTime?
+  /// First time the link was opened while still valid (email scanners can trigger this too)
+  openedAt     DateTime?
+  /// A newer link of the same kind replaced this one
+  supersededAt DateTime?
+  createdAt    DateTime  @default(now())
 
   @@index([dealerId])
   @@index([userId])
@@ -336,24 +345,103 @@ model ErrorLog {
 
 /// Help, bug reports, feature requests, feedback and call requests from the dealer portal.
 model SupportRequest {
-  id            String   @id @default(cuid())
+  id            String              @id @default(cuid())
   dealerId      String
-  dealer        Dealer   @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  dealer        Dealer              @relation(fields: [dealerId], references: [id], onDelete: Cascade)
   /// Who sent it (login email)
   actor         String
   /// "help" | "bug" | "feature" | "feedback" | "call"
   kind          String
   message       String
   /// The portal page they were on
-  page          String   @default("")
-  phone         String   @default("")
-  preferredTime String   @default("")
-  status        String   @default("new")
-  adminNote     String   @default("")
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @default(now()) @updatedAt
+  page          String              @default("")
+  /// Which page or feature it's about, as the dealer described it
+  feature       String              @default("")
+  phone         String              @default("")
+  preferredTime String              @default("")
+  /// new | reviewing | planned | in_progress | completed | declined
+  status        String              @default("new")
+  /// bug | data | question | feature | content | account (set by Roost; defaults from kind)
+  category      String              @default("")
+  /// urgent | high | normal | low (set by Roost)
+  priority      String              @default("normal")
+  adminNote     String              @default("")
+  /// Feature requests on the dealer voting board show this title, never the dealer's own message
+  publicTitle   String              @default("")
+  shared        Boolean             @default(false)
+  /// A duplicate merged into another request
+  mergedIntoId  String?
+  mergedInto    SupportRequest?     @relation("FeedbackMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  duplicates    SupportRequest[]    @relation("FeedbackMerge")
+  votes         FeedbackVote[]
+  attachment    FeedbackAttachment?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @default(now()) @updatedAt
 
   @@index([status, createdAt])
+  @@index([dealerId, createdAt])
+  @@index([shared, status])
+}
+
+/// One vote per dealership per feature request.
+model FeedbackVote {
+  id        String         @id @default(cuid())
+  requestId String
+  request   SupportRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  dealerId  String
+  /// Who clicked (login email)
+  voter     String
+  createdAt DateTime       @default(now())
+
+  @@unique([requestId, dealerId])
+  @@index([dealerId])
+}
+
+/// A screenshot on a feedback request. Kept in the database, not at a public URL, because it may show buyer details.
+model FeedbackAttachment {
+  id        String         @id @default(cuid())
+  requestId String         @unique
+  request   SupportRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  mime      String
+  size      Int
+  data      Bytes
+  createdAt DateTime       @default(now())
+}
+
+/// A message from Roost to a group of dealers, by email and/or a banner in the portal.
+model Announcement {
+  id          String                  @id @default(cuid())
+  title       String
+  body        String
+  link        String                  @default("")
+  /// all | new | inventory | unpublished | selected
+  audience    String
+  /// email | app | both
+  channel     String
+  /// Repeat-submit guard: the form's one-time key
+  key         String                  @unique
+  emailed     Int                     @default(0)
+  emailFailed Int                     @default(0)
+  /// The banner stops showing after this
+  showUntil   DateTime
+  createdAt   DateTime                @default(now())
+  recipients  AnnouncementRecipient[]
+}
+
+model AnnouncementRecipient {
+  id             String       @id @default(cuid())
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  dealerId       String
+  dealer         Dealer       @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  /// null = not emailed (banner only); true/false = email result
+  emailOk        Boolean?
+  /// Member keys ("owner" or a staff user id) who closed the banner
+  dismissedBy    String[]     @default([])
+  createdAt      DateTime     @default(now())
+
+  @@unique([announcementId, dealerId])
+  @@index([dealerId])
 }
 
 /// Pricing, demo, inventory-feed and sales requests from the public plans page.
@@ -551,7 +639,7 @@ model Listing {
   hidden          Boolean             @default(false)
   /// Which of the dealer's extra locations the unit is at (null = main address)
   /// Unused since FeaturedPlacement; kept until a later migration drops it (safe deploys)
-  featured        Boolean            @default(false)
+  featured        Boolean             @default(false)
   locationId      String?
   dealerLocation  DealerLocation?     @relation(fields: [locationId], references: [id], onDelete: SetNull)
   listedAt        DateTime            @default(now())

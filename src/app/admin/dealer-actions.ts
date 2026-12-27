@@ -97,7 +97,7 @@ export async function createDealer(_prev: DealerFormState, fd: FormData): Promis
         ...data,
         slug: await uniqueSlug(data.name, data.city),
         // Invited dealers can't log in until they set their own password from the link.
-        ...(invite ? { status: "invited", active: false, invitedAt: new Date() } : { status: "beta", passwordHash: await hashPassword(password) }),
+        ...(invite ? { status: "invited", active: false, invitedAt: new Date() } : { status: "beta", passwordHash: await hashPassword(password), registeredAt: new Date() }),
       },
     });
     const appId = String(fd.get("applicationId") ?? "");

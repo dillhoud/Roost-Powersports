@@ -89,7 +89,7 @@ export async function acceptInvite(_prev: AccountState, fd: FormData): Promise<A
   if (!t) return { error: "This invitation has expired or was already used. Ask Roost for a new one." };
   const updated = await prisma.dealer.update({
     where: { id: dealer.id },
-    data: { passwordHash: await hashPassword(pw), status: dealer.status === "invited" ? "beta" : dealer.status, active: true, lastLoginAt: new Date(), lastSeenAt: new Date() },
+    data: { passwordHash: await hashPassword(pw), status: dealer.status === "invited" ? "beta" : dealer.status, active: true, lastLoginAt: new Date(), lastSeenAt: new Date(), registeredAt: dealer.registeredAt ?? new Date() },
   });
   await audit(dealer.email, "dealer.invite_accepted", { type: "dealer", id: dealer.id, dealerId: dealer.id, details: { agreed: "dealer agreement, acceptable use, listing rules" } });
   await startDealerSession(updated);
