@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InterestForm } from "./InterestForm";
 
 export const metadata: Metadata = {
   title: "Dealer plans",
@@ -55,7 +56,7 @@ export default function DealerPlans() {
               ))}
             </ul>
             {p.name === "Enterprise" ? (
-              <Link href="/contact?topic=sales" className="btn-ghost mt-6 text-center">Contact sales</Link>
+              <a href="#ask" className="btn-ghost mt-6 text-center">Contact sales</a>
             ) : (
               <Link href="/dealers/join#get-started" className={`${p.highlight ? "btn-primary" : "btn-ghost"} mt-6 text-center`}>Join the dealer beta</Link>
             )}
@@ -64,9 +65,25 @@ export default function DealerPlans() {
       </div>
 
       <p className="mt-8 max-w-2xl text-sm text-zinc-500">
-        Roost doesn&apos;t take payments, run subscriptions or send invoices yet. Joining the beta only creates your dealer account. Questions?{" "}
-        <Link href="/contact?topic=sales" className="text-brand-400 hover:underline">Talk to us</Link>.
+        Roost doesn&apos;t take payments, run subscriptions or send invoices yet. Joining the beta only creates your dealer account. See the{" "}
+        <Link href="/legal/dealer-agreement" className="text-brand-400 hover:underline">dealer agreement</Link>.
       </p>
+
+      <section id="ask" className="mt-14 grid scroll-mt-24 gap-8 lg:grid-cols-[1fr_1.4fr]">
+        <div>
+          <h2 className="display text-3xl text-white">Pricing, demos and feeds</h2>
+          <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+            Want to know what Roost will cost after the beta, see it with your own inventory, or connect your dealer system&apos;s inventory feed? Ask here and a person replies.
+          </p>
+          <ul className="mt-4 space-y-1.5 text-sm text-zinc-400">
+            <li>· <b className="text-zinc-200">Request pricing</b>: we&apos;ll share planned pricing as it&apos;s set.</li>
+            <li>· <b className="text-zinc-200">Request a demo</b>: a 20-minute screen share.</li>
+            <li>· <b className="text-zinc-200">Inventory feed info</b>: what we can import from your system today.</li>
+            <li>· <b className="text-zinc-200">Contact sales</b>: groups and multi-location dealers.</li>
+          </ul>
+        </div>
+        <InterestForm />
+      </section>
     </div>
   );
 }

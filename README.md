@@ -149,15 +149,17 @@ Still to build: VIN prefill, other machine types, and showing these listings on 
 
 ## Data — important
 
-This is a **working prototype on sample data**:
+- **Listings** come only from dealers (the database). Sample listings exist for local demos and show only with `SAMPLE_LISTINGS=on`; they are never mixed with real ones.
+- **Deal ratings** compare a unit's asking price with similar live listings on Roost. They are estimates, not appraisals, and paid placement never changes them.
+- `src/data/catalog.ts`: models with approximate Canadian MSRPs and specs. Check MSRPs against each brand's Canadian price list.
+- `src/data/issues.ts`: the buyer's checklist entries. Only entries reviewed in Admin → Buyer's checklist should be shown as reviewed.
+- `src/data/promos.ts`: offers, each linked to the brand's page. Confirm with the manufacturer before relying on them.
 
-- `src/data/catalog.ts` — 30 real models with approximate Canadian MSRPs (CAD) and specs. The MSRPs are estimates, so check them against each brand's Canadian price list.
-- `src/data/issues.ts` — common problems written as recurring owner-discussion themes. Mention counts are illustrative, and there are no thread links.
-- `src/data/promos.ts` — offers are **illustrative**. "Verify" links go to each brand's site.
-- Listings (`src/lib/listings.ts`) are dealer-only. Each has trim, VIN/serial, price type (negotiable or no-haggle), condition grade, number of owners, service records, modifications, financing and delivery flags, dealer postal code, listed/updated dates and a status (active, pending, sold, expired). Sold and expired listings are hidden from search.
-- Listings come from dealers (database). Until the first dealer has a live unit, generated sample listings show instead, with a notice. Reviews (`src/lib/reviews.ts`) are still **generated** sample data.
+## Running the beta
 
-The market-value model (`estimateMarketValue`) uses MSRP, a depreciation rate for each model, age, and hours/km compared with typical use. Deal ratings compare the asking price to that estimate.
+- **Operations** (backups, restore, monitoring, error and email logs, rollback): [docs/OPERATIONS.md](docs/OPERATIONS.md)
+- **Test accounts and the beta test plan**: [docs/BETA_TESTING.md](docs/BETA_TESTING.md)
+- **Legal pages** (`/terms`, `/privacy`, `/legal/*`) and the site disclaimers (Admin → Disclaimers) are plain-language drafts. They have not been reviewed by a lawyer; have them reviewed before full launch.
 
 ## Going to production — next steps
 

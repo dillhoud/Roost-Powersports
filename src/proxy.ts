@@ -15,6 +15,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // The portal pages. The login page and the public CSV template stay open.
-  matcher: ["/dealer", "/dealer/((?!login|template\\.csv).*)"],
+  // The portal pages. Login, password reset, invitations and the public CSV template stay open.
+  matcher: ["/dealer", "/dealer/((?!login|forgot|reset|invite|template\\.csv).*)"],
 };

@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_LOGO_BYTES, imageFileProblem, uploadErrorMessage } from "@/lib/upload-check";
 import { useRef, useState } from "react";
 
 /** Logo: upload a file (when photo storage is set up) or paste a link. Submits as `logoUrl`. */
@@ -11,16 +12,18 @@ export function LogoField({ initial, dealerId, uploadsEnabled }: { initial: stri
 
   async function onFile(file: File | undefined) {
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) return setError("That file is over 5 MB. Try a smaller logo.");
+    const problem = imageFileProblem(file, MAX_LOGO_BYTES);
+    if (problem) return setError(problem);
     setError(null);
     setBusy(true);
     try {
       const { upload } = await import("@vercel/blob/client");
-      const safe = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+      let safe = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+      if (!/\.(jpe?g|png|webp|avif|heic|heif)$/i.test(safe)) safe = `${safe || "photo"}.jpg`;
       const blob = await upload(`logos/${dealerId}/${safe}`, file, { access: "public", handleUploadUrl: "/api/dealer/photos", contentType: file.type });
       setUrl(blob.url);
     } catch (e) {
-      setError(`Couldn't upload the logo: ${(e as Error).message}`);
+      setError(`Couldn't upload the logo. ${uploadErrorMessage(e)}`);
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -43,7 +46,7 @@ export function LogoField({ initial, dealerId, uploadsEnabled }: { initial: stri
         <div className="min-w-0 flex-1 space-y-2">
           {uploadsEnabled && (
             <div className="flex flex-wrap gap-2">
-              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
               <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="btn-ghost disabled:opacity-60">
                 {busy ? "Uploading…" : url ? "Replace logo" : "Upload logo"}
               </button>

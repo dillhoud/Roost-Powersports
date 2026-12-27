@@ -51,7 +51,7 @@ export async function runSearchAlerts(now = new Date()) {
       continue;
     }
     const mail = alertEmail(s.name, s.query, fresh, s.id);
-    if (await sendEmail({ to: s.buyer.email, ...mail })) {
+    if (await sendEmail({ kind: "alert", to: s.buyer.email, ...mail })) {
       emailed++;
       await prisma.savedSearch.update({ where: { id: s.id }, data: { lastCheckedAt: now, lastNotifiedAt: now } });
     } else failed++;

@@ -28,12 +28,12 @@ export default async function AdminApplications() {
             </div>
             {a.message && <p className="mt-3 whitespace-pre-line text-sm text-zinc-300">{a.message}</p>}
             <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-carbon-800 pt-3 text-xs">
-              {a.status !== "approved" && <Link href={`/admin/dealers/new?from=${a.id}`} className="btn-primary">Create their account</Link>}
+              {a.status !== "approved" && <Link href={`/admin/dealers/new?from=${a.id}`} className="btn-primary">Approve and invite</Link>}
               {(["contacted", "declined", "new"] as const).filter((s) => s !== a.status).map((s) => (
                 <form key={s} action={setApplicationStatus}>
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="status" value={s} />
-                  <button className="rounded-sm border border-carbon-700 px-2 py-1 font-semibold capitalize text-zinc-300 hover:border-zinc-400 hover:text-white">Mark {s}</button>
+                  <button className="rounded-sm border border-carbon-700 px-2 py-1 font-semibold capitalize text-zinc-300 hover:border-zinc-400 hover:text-white">{s === "declined" ? "Reject" : `Mark ${s}`}</button>
                 </form>
               ))}
             </div>

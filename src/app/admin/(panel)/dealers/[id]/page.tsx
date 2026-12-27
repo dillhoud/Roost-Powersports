@@ -3,11 +3,13 @@ import { roleLabel } from "@/lib/dealer-roles";
 import { notFound, redirect } from "next/navigation";
 import { hasDb, prisma } from "@/lib/db";
 import { ConfirmButton } from "@/components/ConfirmButton";
-import { deleteDealer, setDealerVerification } from "../../../dealer-actions";
+import { deleteDealer, saveInternalNotes, setDealerStatus, setDealerVerification } from "../../../dealer-actions";
+import { DEALER_STATUSES, dealerStatusLabel, statusHasAccess } from "@/lib/dealer-status";
+import { loadOnboarding } from "@/lib/onboarding-server";
 import { VerificationTag } from "../../VerificationTag";
-import { DealerForm, ResetPassword } from "../DealerForm";
+import { DealerForm, LinkAction, ResetPassword } from "../DealerForm";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string; verified?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string; verified?: string; status?: string; notes?: string }> };
 
 export default async function AdminDealer({ params, searchParams }: Props) {
   if (!hasDb) redirect("/admin");
@@ -15,12 +17,13 @@ export default async function AdminDealer({ params, searchParams }: Props) {
 
   if (id === "new") {
     // Optionally prefill from a dealer application.
-    const app = sp.from ? await prisma.dealerApplication.findUnique({ where: { id: sp.from } }) : null;
+    const from = typeof sp.from === "string" ? sp.from : "";
+    const app = from ? await prisma.dealerApplication.findUnique({ where: { id: from } }) : null;
     return (
       <div className="max-w-3xl">
         <Link href="/admin/dealers" className="text-xs font-bold uppercase tracking-wider text-zinc-500 hover:text-white">← Dealers</Link>
         <h1 className="font-display mt-2 text-4xl font-bold uppercase italic tracking-tight text-white">Add dealer</h1>
-        <p className="mt-1 mb-6 text-sm text-zinc-500">Creates their login. You&apos;ll get a password to send them.</p>
+        <p className="mt-1 mb-6 text-sm text-zinc-500">Creates their account and, by default, emails them an invitation to set their password.</p>
         <DealerForm
           v={app ? { name: app.business, email: app.email, phone: app.phone, city: app.city, province: app.province, website: app.website, applicationId: app.id } : {}}
         />
@@ -30,12 +33,14 @@ export default async function AdminDealer({ params, searchParams }: Props) {
 
   const d = await prisma.dealer.findUnique({ where: { id } });
   if (!d) notFound();
-  const [live, total, leads, staff, imports] = await Promise.all([
+  const [live, total, leads, staff, imports, history, onboarding] = await Promise.all([
     prisma.listing.count({ where: { dealerId: id, status: { in: ["published", "pending_sale"] } } }),
     prisma.listing.count({ where: { dealerId: id } }),
     prisma.lead.count({ where: { dealerId: id } }),
     prisma.dealerUser.findMany({ where: { dealerId: id }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, role: true, active: true } }),
     prisma.importLog.findMany({ where: { dealerId: id }, orderBy: { createdAt: "desc" }, take: 8 }),
+    prisma.auditLog.findMany({ where: { dealerId: id }, orderBy: { createdAt: "desc" }, take: 25 }),
+    loadOnboarding(d),
   ]);
 
   return (
@@ -50,6 +55,53 @@ export default async function AdminDealer({ params, searchParams }: Props) {
           <Link href={`/admin/analytics/dealers/${d.id}`} className="text-brand-400 hover:underline">analytics</Link>
         </p>
       </div>
+      <section className="card space-y-3 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-semibold text-white">Account status</h2>
+          <span className={`text-sm font-semibold ${statusHasAccess(d.status) ? "text-emerald-300" : "text-amber-300"}`}>{dealerStatusLabel(d.status)}{statusHasAccess(d.status) ? " · can log in" : " · no access, listings hidden"}</span>
+        </div>
+        {sp.status && <p className="rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300">Status changed to {dealerStatusLabel(sp.status)}.</p>}
+        <form action={setDealerStatus} className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
+          <input type="hidden" name="id" value={d.id} />
+          <label className="block">
+            <span className="label">Status</span>
+            <select name="status" defaultValue={d.status} className="field">
+              {DEALER_STATUSES.map((x) => <option key={x.id} value={x.id}>{x.label}: {x.explain}</option>)}
+            </select>
+          </label>
+          <label className="block"><span className="label">Reason (kept in history)</span><input name="reason" maxLength={500} className="field" /></label>
+          <button className="btn-primary">Change</button>
+        </form>
+        <p className="text-xs text-zinc-500">Inactive and suspended dealers are logged out straight away, their listings are hidden and featured placements end. Invited dealers can only get in with their invitation link.</p>
+        <div className="flex flex-wrap gap-3 border-t border-carbon-800 pt-3">
+          {["invited", "approved", "beta", "active"].includes(d.status) && <LinkAction id={d.id} kind="invite" />}
+          {statusHasAccess(d.status) && <LinkAction id={d.id} kind="reset" />}
+        </div>
+        {d.invitedAt && <p className="text-xs text-zinc-500">Last invited {d.invitedAt.toISOString().slice(0, 10)}{d.passwordHash ? " · password set" : " · hasn't set a password yet"}.</p>}
+      </section>
+
+      <section className="card p-6 text-sm">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-semibold text-white">Setup checklist</h2>
+          <span className="tabular-nums text-zinc-300">{onboarding.percent}%{onboarding.dismissed ? " · hidden by dealer" : ""}</span>
+        </div>
+        <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+          {onboarding.steps.map((s) => <li key={s.id} className={s.done ? "text-emerald-300" : "text-zinc-500"}>{s.done ? "✓" : "○"} {s.label}{s.skipped ? " (skipped)" : ""}</li>)}
+        </ul>
+        {onboarding.next && <p className="mt-2 text-xs text-zinc-500">Next step for them: <b className="text-zinc-300">{onboarding.next.label}</b>. Last seen {(d.lastSeenAt ?? d.lastLoginAt)?.toISOString().slice(0, 10) ?? "never"}.</p>}
+      </section>
+
+      <section className="card p-6 text-sm">
+        <h2 className="font-semibold text-white">Internal notes</h2>
+        <p className="text-xs text-zinc-500">Only Roost admins see these. Onboarding calls, what they need, who to talk to.</p>
+        {sp.notes && <p className="mt-2 text-emerald-300">Notes saved.</p>}
+        <form action={saveInternalNotes} className="mt-2 space-y-2">
+          <input type="hidden" name="id" value={d.id} />
+          <textarea name="notes" rows={4} maxLength={10000} defaultValue={d.internalNotes} className="field" />
+          <button className="btn-ghost">Save notes</button>
+        </form>
+      </section>
+
       <section className="card space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -132,6 +184,21 @@ export default async function AdminDealer({ params, searchParams }: Props) {
           </ul>
         ) : (
           <p className="mt-1 text-zinc-500">No spreadsheet imports yet.</p>
+        )}
+      </section>
+      <section className="card p-6 text-sm">
+        <h2 className="font-semibold text-white">History</h2>
+        {history.length ? (
+          <ul className="mt-2 divide-y divide-carbon-800">
+            {history.map((h) => (
+              <li key={h.id} className="flex flex-wrap justify-between gap-2 py-1.5">
+                <span className="text-zinc-300">{h.action.replace(/[._]/g, " ")} <span className="text-zinc-500">· {h.actor}</span>{(h.details as { reason?: string; to?: string })?.to ? <span className="text-zinc-500"> → {String((h.details as { to?: string }).to)}</span> : null}{(h.details as { reason?: string })?.reason ? <span className="text-zinc-500"> ({String((h.details as { reason?: string }).reason)})</span> : null}</span>
+                <time className="text-xs text-zinc-500">{h.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC</time>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-zinc-500">Nothing recorded yet.</p>
         )}
       </section>
       <form action={deleteDealer}>

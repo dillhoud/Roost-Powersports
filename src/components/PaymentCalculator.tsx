@@ -12,9 +12,11 @@ interface Props {
   /** Two-letter province or territory code, for the default sales tax. */
   province: string;
   promo?: PromoRate;
+  /** Admin-editable financing notice. */
+  note?: string;
 }
 
-export function PaymentCalculator({ price, condition, financing, province, promo }: Props) {
+export function PaymentCalculator({ price, condition, financing, province, promo, note }: Props) {
   const id = useId();
   const promoEligible = !!promo && condition === "new" && financing;
   const defaultFees = condition === "new" ? 1500 : 400;
@@ -128,7 +130,7 @@ export function PaymentCalculator({ price, condition, financing, province, promo
       <p className="mt-3 text-xs leading-relaxed text-zinc-600">
         {condition === "new" && "New units usually carry freight and PDI charges, so ask for an all-in price. "}
         {!financing && "This dealer doesn't list in-house financing, so this is what a bank or credit union loan might cost. "}
-        Rates are typical ranges for powersports loans, not an offer of credit.
+        Rates are typical ranges for powersports loans. {note ?? "Not an offer of credit."}
       </p>
     </div>
   );

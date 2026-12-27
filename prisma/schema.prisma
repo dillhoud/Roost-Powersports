@@ -228,8 +228,18 @@ model Dealer {
   /// Set by Roost admins only
   verification     DealerVerification  @default(unverified)
   verifiedAt       DateTime?
-  /// Inactive dealers can't log in and their listings are hidden
+  /// Inactive dealers can't log in and their listings are hidden. Kept in step with `status`
+  /// (true only for approved / beta / active), so public queries only need this flag.
   active           Boolean             @default(true)
+  /// Account lifecycle, set by Roost admins. See src/lib/dealer-status.ts
+  status           DealerStatus        @default(active)
+  /// Private Roost notes about onboarding (never shown to the dealer)
+  internalNotes    String              @default("")
+  /// Onboarding checklist state: { dismissedAt?, skipped?: string[], showroomReviewedAt?, leadsConfirmedAt? }
+  onboarding       Json                @default("{}")
+  invitedAt        DateTime?
+  /// Last time anyone from the dealership used the portal (updated at most hourly)
+  lastSeenAt       DateTime?
   plan             String              @default("trial")
   lastLoginAt      DateTime?
   createdAt        DateTime            @default(now())
@@ -241,6 +251,133 @@ model Dealer {
   featured         FeaturedPlacement[]
   imports          ImportLog[]
   importTemplates  ImportTemplate[]
+  supportRequests  SupportRequest[]
+}
+
+enum DealerStatus {
+  invited
+  pending
+  approved
+  beta
+  active
+  inactive
+  suspended
+}
+
+/// Single-use links: dealer invitations and password resets. Only a hash of the token is stored.
+model AuthToken {
+  id        String    @id @default(cuid())
+  /// "invite" | "reset"
+  kind      String
+  tokenHash String    @unique
+  /// The dealership login, or a staff account (exactly one is set)
+  dealerId  String?
+  userId    String?
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([dealerId])
+  @@index([userId])
+}
+
+/// Important admin and dealer-account actions, for accountability. Never holds passwords or tokens.
+model AuditLog {
+  id         String   @id @default(cuid())
+  /// "admin", or the dealer portal user's email
+  actor      String
+  /// e.g. "dealer.status", "dealer.invite", "staff.add", "listing.hide"
+  action     String
+  targetType String   @default("")
+  targetId   String   @default("")
+  /// The dealer the action concerns, for per-dealer history
+  dealerId   String?
+  details    Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([dealerId, createdAt])
+}
+
+/// Fixed-window counters for rate limiting, shared by every server instance.
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+}
+
+/// Every email Roost tries to send, so failures can be seen and followed up.
+model EmailLog {
+  id        String   @id @default(cuid())
+  /// "lead" | "invite" | "reset" | "alert" | "ops" | "other"
+  kind      String   @default("other")
+  to        String
+  subject   String
+  ok        Boolean
+  error     String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([ok, createdAt])
+  @@index([createdAt])
+}
+
+/// Server errors caught by instrumentation (message only; no request bodies).
+model ErrorLog {
+  id        String   @id @default(cuid())
+  message   String
+  digest    String   @default("")
+  path      String   @default("")
+  /// "render" | "route" | "action" | "proxy"
+  kind      String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// Help, bug reports, feature requests, feedback and call requests from the dealer portal.
+model SupportRequest {
+  id            String   @id @default(cuid())
+  dealerId      String
+  dealer        Dealer   @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  /// Who sent it (login email)
+  actor         String
+  /// "help" | "bug" | "feature" | "feedback" | "call"
+  kind          String
+  message       String
+  /// The portal page they were on
+  page          String   @default("")
+  phone         String   @default("")
+  preferredTime String   @default("")
+  status        String   @default("new")
+  adminNote     String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+
+  @@index([status, createdAt])
+}
+
+/// Pricing, demo, inventory-feed and sales requests from the public plans page.
+/// Kept apart from buyer leads; no payment information is ever collected.
+model InterestRequest {
+  id        String   @id @default(cuid())
+  /// "pricing" | "demo" | "feed" | "sales"
+  kind      String
+  business  String
+  name      String
+  email     String
+  phone     String   @default("")
+  province  String   @default("")
+  /// Rough number of units in stock
+  units     String   @default("")
+  /// Their dealer management system, if any
+  dms       String   @default("")
+  message   String   @default("")
+  status    String   @default("new")
+  adminNote String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([status, createdAt])
 }
 
 enum DealerRole {

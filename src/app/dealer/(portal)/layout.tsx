@@ -24,6 +24,7 @@ export default async function PortalLayout({ children }: { children: React.React
     ...(seesLeads ? [{ href: "/dealer/leads", label: newLeads ? `Leads (${newLeads} new)` : "Leads" }] : []),
     ...(can(m.role, "manage_staff") ? [{ href: "/dealer/team", label: "Team" }] : []),
     { href: "/dealer/settings", label: "Settings" },
+    { href: "/dealer/help", label: "Help" },
   ];
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">

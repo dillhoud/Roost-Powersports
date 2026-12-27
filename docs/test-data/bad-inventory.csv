@@ -1,0 +1,6 @@
+Stock,Year,Make,Model,Price,Condition,VIN,Type
+B-1,1850,Ski-Doo,Summit X,abc,used,IOQ123,snowmobile
+B-2,,Polaris,,17499,used,,snowmobile
+B-3,2025,Arctic Cat,Riot 600,-5,brand new,,boat
+B-3,2025,Arctic Cat,Riot 600,13999,used,,snowmobile
+B-4,2024,"Can-Am,Outlander 700,10999,used,,atv

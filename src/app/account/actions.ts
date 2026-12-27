@@ -29,7 +29,7 @@ export async function requestLogin(_prev: LoginState, fd: FormData): Promise<Log
   if (recent >= 3) return { sent: email }; // already sent several; don't flood their inbox
   const token = await createLoginToken(email, String(fd.get("next") ?? ""));
   const link = `${siteUrl()}/account/verify?token=${token}`;
-  const ok = await sendEmail({
+  const ok = await sendEmail({ kind: "login",
     to: email,
     subject: "Your Roost sign-in link",
     text: [
