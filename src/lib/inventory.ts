@@ -5,6 +5,8 @@ import { getModel, type Category, type VehicleModel } from "@/data/catalog";
 import { hasDb, prisma } from "./db";
 import { asListingFitment } from "./fitment/listing-fitment";
 import { PUBLIC_PAGE, isSearchable } from "./listing-status";
+import { dealerCity } from "./listings";
+export { dealerCity };
 import { asSpecs } from "./vehicle-specs";
 import {
   CITIES,
@@ -39,11 +41,6 @@ function placeholderModel(category: Category, make: string, model: string): Vehi
     pros: [],
     cons: [],
   };
-}
-
-export function dealerCity(d: Pick<Dealer, "city" | "province" | "postalCode" | "nearestCity">): City {
-  const near = CITIES.find((c) => c.name === d.nearestCity) ?? CITIES[0];
-  return { name: d.city, province: d.province, fsa: d.postalCode.slice(0, 3).toUpperCase(), lat: near.lat, lon: near.lon };
 }
 
 export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): Listing {

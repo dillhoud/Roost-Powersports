@@ -8,6 +8,11 @@ import { CollapsibleFilters } from "@/components/CollapsibleFilters";
 import { AutoSubmitForm } from "@/components/AutoSubmitForm";
 import { ListingCard } from "@/components/ListingCard";
 import { DealBadge } from "@/components/DealBadge";
+import { RegionFilter } from "@/components/RegionFilter";
+import { SearchTracker } from "@/components/SearchTracker";
+import { PROVINCES } from "@/lib/provinces";
+import { SORTS, activeFilters, parseSearch } from "@/lib/search";
+import { SPEC_FIELDS } from "@/lib/vehicle-specs";
 
 export const metadata: Metadata = { title: "Powersports for sale" };
 
@@ -16,38 +21,20 @@ const PAGE_SIZE = 20;
 
 export default async function ListingsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const n = (k: string) => (first(sp[k]) ? Number(first(sp[k])) : undefined);
-  const category = first(sp.category) as Category | undefined;
-  const makes = all(sp.make).filter(Boolean);
-  const deals = all(sp.deal).filter(Boolean);
-  const near = first(sp.near);
-  const page = Math.max(1, n("page") ?? 1);
+  const f = parseSearch(sp);
+  const category = f.category as Category | undefined;
+  const makes = f.make ?? [];
+  const deals = f.deal ?? [];
+  const page = f.page;
   const listed = first(sp.listed);
-  const drop = first(sp.drop) === "1";
+  const drop = f.drop;
+  const hasOrigin = Boolean(f.near || f.origin);
 
   const inventory = await getInventory();
-  const rows = filterListings(inventory, {
-    q: first(sp.q),
-    category,
-    make: makes,
-    model: first(sp.model),
-    condition: first(sp.condition),
-    deal: deals,
-    minPrice: n("minPrice"),
-    maxPrice: n("maxPrice"),
-    minYear: n("minYear"),
-    maxYear: n("maxYear"),
-    maxUsage: n("maxUsage"),
-    near,
-    radius: n("radius"),
-    financing: first(sp.financing) === "1",
-    delivery: first(sp.delivery) === "1",
-    records: first(sp.records) === "1",
-    drop,
-    maxDays: listed === "new" ? 7 : undefined,
-    minDays: listed === "30" || listed === "60" ? Number(listed) : undefined,
-    sort: first(sp.sort),
-  });
+  const rows = filterListings(inventory, f);
+  const dealers = [...new Map(inventory.filter((l) => l.real && l.dealerSlug).map((l) => [l.dealerSlug!, l.seller])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  const specFields = category ? SPEC_FIELDS[category] : [];
+  const filtersUsed = activeFilters(sp);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const shown = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const models = CATALOG.filter((m) => (!category || m.category === category) && (!makes.length || makes.includes(m.make)));
@@ -86,6 +73,39 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
               {CATEGORIES.map((c) => <Radio key={c.id} name="category" value={c.id} label={c.plural} checked={category === c.id} />)}
             </div>
           </div>
+          <RegionFilter
+            provinces={PROVINCES}
+            cities={CITIES}
+            initial={{ province: f.province, near: f.near, radius: f.radius, lat: f.origin?.lat, lon: f.origin?.lon }}
+          />
+          {specFields.length > 0 && (
+            <div className="space-y-3 border-t border-carbon-800 pt-4">
+              <span className="label">{categoryLabel(category!)} specs</span>
+              {specFields.map((sf) =>
+                sf.type === "number" ? (
+                  <div key={sf.key}>
+                    <span className="label">{sf.label}{sf.unit ? ` (${sf.unit})` : ""}</span>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input name={`sp_${sf.key}_min`} type="number" min={0} defaultValue={first(sp[`sp_${sf.key}_min`])} placeholder="Min" aria-label={`Minimum ${sf.label}`} className="field" />
+                      <input name={`sp_${sf.key}_max`} type="number" min={0} defaultValue={first(sp[`sp_${sf.key}_max`])} placeholder="Max" aria-label={`Maximum ${sf.label}`} className="field" />
+                    </div>
+                  </div>
+                ) : sf.type === "yesno" ? (
+                  <label key={sf.key} className="flex cursor-pointer items-center gap-2 text-sm">
+                    <input type="checkbox" name={`sp_${sf.key}`} value="1" defaultChecked={first(sp[`sp_${sf.key}`]) === "1"} className="accent-brand-500" /> {sf.label}
+                  </label>
+                ) : (
+                  <div key={sf.key}>
+                    <label className="label" htmlFor={`sp_${sf.key}`}>{sf.label}</label>
+                    <select id={`sp_${sf.key}`} name={`sp_${sf.key}`} defaultValue={first(sp[`sp_${sf.key}`]) ?? ""} className="field">
+                      <option value="">Any</option>
+                      {sf.options?.map((o) => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  </div>
+                ),
+              )}
+            </div>
+          )}
           <div>
             <span className="label">Deal rating</span>
             <div className="space-y-1.5">
@@ -119,10 +139,11 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
           </div>
           <div>
             <span className="label">Condition</span>
-            <div className="grid grid-cols-3 gap-1.5">
-              <Radio name="condition" value="" label="Any" checked={!first(sp.condition)} />
-              <Radio name="condition" value="used" label="Used" checked={first(sp.condition) === "used"} />
-              <Radio name="condition" value="new" label="New" checked={first(sp.condition) === "new"} />
+            <div className="grid grid-cols-4 gap-1.5">
+              <Radio name="condition" value="" label="Any" checked={!f.condition} />
+              <Radio name="condition" value="used" label="Used" checked={f.condition === "used"} />
+              <Radio name="condition" value="demo" label="Demo" checked={f.condition === "demo"} />
+              <Radio name="condition" value="new" label="New" checked={f.condition === "new"} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -147,21 +168,15 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
             <label className="label" htmlFor="maxUsage">{usageLabel}</label>
             <input id="maxUsage" name="maxUsage" type="number" defaultValue={first(sp.maxUsage)} placeholder="Any" className="field" />
           </div>
-          <div className="grid grid-cols-[1fr_96px] gap-2">
+          {dealers.length > 1 && (
             <div>
-              <label className="label" htmlFor="near">Near</label>
-              <select id="near" name="near" defaultValue={near ?? ""} className="field">
-                <option value="">Anywhere</option>
-                {CITIES.map((c) => <option key={c.name} value={c.name}>{c.name}, {c.province}</option>)}
+              <label className="label" htmlFor="dealer">Dealer</label>
+              <select id="dealer" name="dealer" defaultValue={f.dealer ?? ""} className="field">
+                <option value="">Any dealer</option>
+                {dealers.map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}
               </select>
             </div>
-            <div>
-              <label className="label" htmlFor="radius">Radius</label>
-              <select id="radius" name="radius" defaultValue={first(sp.radius) ?? "500"} className="field">
-                {[100, 250, 500, 1000, 2000].map((r) => <option key={r} value={r}>{r} km</option>)}
-              </select>
-            </div>
-          </div>
+          )}
           <div>
             <span className="label">Dealer offers</span>
             <div className="space-y-1.5 text-sm">
@@ -173,14 +188,15 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
             </div>
           </div>
           <div>
-            <span className="label">Time on market</span>
-            <div className="grid grid-cols-4 gap-1.5">
+            <span className="label">Listed</span>
+            <div className="grid grid-cols-5 gap-1.5">
               <Radio name="listed" value="" label="Any" checked={!listed} />
-              <Radio name="listed" value="new" label="≤ 7d" checked={listed === "new"} />
+              <Radio name="listed" value="1" label="24h" checked={listed === "1"} />
+              <Radio name="listed" value="new" label="7d" checked={listed === "new"} />
               <Radio name="listed" value="30" label="30d+" checked={listed === "30"} />
               <Radio name="listed" value="60" label="60d+" checked={listed === "60"} />
             </div>
-            <p className="mt-1.5 text-xs text-zinc-600">Machines listed longer often have more room to negotiate.</p>
+            <p className="mt-1.5 text-xs text-zinc-600">24h and 7d: recently added. 30d+ and 60d+: listed a while, often more room to negotiate.</p>
           </div>
           <label className="flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" name="drop" value="1" defaultChecked={drop} className="accent-brand-500" />
@@ -200,22 +216,13 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
             <label className="flex items-center gap-2 text-sm">
               <span className="text-zinc-500">Sort</span>
               <select name="sort" defaultValue={first(sp.sort) ?? "best"} className="field w-auto">
-                <option value="best">Best deals first</option>
-                <option value="price-asc">Lowest price</option>
-                <option value="price-desc">Highest price</option>
-                <option value="year-desc">Newest year</option>
-                <option value="usage-asc">Lowest hours / km</option>
-                <option value="newest">Newest listings</option>
-                <option value="drop-desc">Biggest price drop</option>
-                <option value="dom-desc">Longest on market</option>
-                {near && <option value="closest">Closest</option>}
+                {SORTS.filter(([k]) => k !== "closest" || hasOrigin).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
               </select>
             </label>
           </div>
+          <SearchTracker key={JSON.stringify(sp)} filters={filtersUsed} results={rows.length} category={category} q={first(sp.q)} />
           {shown.length === 0 ? (
-            <div className="card p-10 text-center text-zinc-500">
-              No matches. Try widening the radius or removing a filter.
-            </div>
+            <NoResults sp={sp} filters={filtersUsed} hasOrigin={hasOrigin} />
           ) : (
             <div className="space-y-3">
               {shown.map((l) => <ListingCard key={l.id} l={l} distance={l.distance} />)}
@@ -242,5 +249,32 @@ function Radio({ name, value, label, checked }: { name: string; value: string; l
         {label}
       </span>
     </label>
+  );
+}
+
+/** No matches: offer one-tap ways to widen the search, most useful first. */
+function NoResults({ sp, filters, hasOrigin }: { sp: SP; filters: string[]; hasOrigin: boolean }) {
+  const drop = (...keys: string[]) => {
+    const next: SP = {};
+    for (const [k, v] of Object.entries(sp)) if (!keys.some((d) => k === d || k.startsWith(`${d}_`)) && k !== "page") next[k] = v;
+    return `/listings${withParams(next, {})}`;
+  };
+  const specKeys = filters.filter((k) => k.startsWith("sp_"));
+  const ideas: [string, string][] = [
+    ...(hasOrigin && first(sp.radius) ? ([[drop("radius"), "Search any distance"]] as [string, string][]) : []),
+    ...(specKeys.length ? ([[drop(...specKeys), "Remove spec filters"]] as [string, string][]) : []),
+    ...(first(sp.minPrice) || first(sp.maxPrice) ? ([[drop("minPrice", "maxPrice"), "Any price"]] as [string, string][]) : []),
+    ...(first(sp.province) ? ([[drop("province"), "All of Canada"]] as [string, string][]) : []),
+    ...(first(sp.model) ? ([[drop("model"), "Any model"]] as [string, string][]) : []),
+  ];
+  return (
+    <div className="card p-10 text-center">
+      <p className="font-semibold text-white">No machines match all of these filters.</p>
+      <p className="mt-1 text-sm text-zinc-500">New units are added every day. Try widening your search:</p>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        {ideas.slice(0, 4).map(([href, label]) => <Link key={label} href={href} className="btn-ghost">{label}</Link>)}
+        <Link href="/listings" className="btn-primary">Clear all filters</Link>
+      </div>
+    </div>
   );
 }

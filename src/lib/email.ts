@@ -10,7 +10,8 @@ export async function sendEmail(opts: { to: string; subject: string; text: strin
   const from = process.env.EMAIL_FROM;
   if (!key || !from) return false;
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    // RESEND_API_URL is only for local testing against a stand-in server; production uses Resend.
+    const res = await fetch(`${process.env.RESEND_API_URL || "https://api.resend.com"}/emails`, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to: [opts.to], subject: opts.subject, text: opts.text, ...(opts.replyTo ? { reply_to: opts.replyTo } : {}) }),

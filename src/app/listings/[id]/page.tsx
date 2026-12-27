@@ -10,6 +10,13 @@ import { currentDealer } from "@/lib/dealer-auth";
 import { isAdmin } from "@/lib/auth";
 import { STATUS_LABEL, isSearchable } from "@/lib/listing-status";
 import { specRows } from "@/lib/vehicle-specs";
+import { TrackView } from "@/components/Track";
+import { StickyContact } from "@/components/StickyContact";
+
+/** Buyers see only the end of the VIN; the dealer shares the full number on request. */
+function maskVin(vin: string) {
+  return vin.length <= 6 ? vin : `${"•".repeat(Math.min(11, vin.length - 6))}${vin.slice(-6)}`;
+}
 import { hasDb, prisma } from "@/lib/db";
 import { ListingGallery } from "@/components/ListingGallery";
 import { LeadForm } from "@/components/LeadForm";
@@ -88,6 +95,11 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
+      {l.real && !previewOf && <TrackView name="listing_view" id={l.id} listingId={l.id} dealerId={l.dealerId} />}
+      {l.real && !gone && !previewOf && (
+        // Phones: the contact form is far down the page, so keep a way to it on screen.
+        <StickyContact />
+      )}
       {previewOf && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-sky-400/40 bg-sky-400/10 px-4 py-3 text-sm text-sky-200">
           <span><b>Preview.</b> Buyers can&apos;t see this unit. Status: {previewOf}.</span>
@@ -135,7 +147,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
                 ["Title", l.titleStatus],
                 ["Owners", l.owners === 0 ? "None (new)" : l.owners === 1 ? "1 owner" : `${l.owners} owners`],
                 ["Service records", l.condition === "new" ? "—" : { full: "Full history", partial: "Some records", none: "None provided" }[l.serviceRecords]],
-                ["VIN / serial", l.vin ? <span className="break-all font-mono text-xs">{l.vin}</span> : "Ask the dealer"],
+                ["VIN / serial", l.vin ? <span className="font-mono text-xs" title="Ask the dealer for the full VIN">{maskVin(l.vin)}</span> : "Ask the dealer"],
                 ...(l.stockNumber ? [["Stock #", l.stockNumber]] : []),
                 ...(l.location ? [["Location", l.location]] : []),
                 ...specRows(m.category, l.specs ?? {}).map((r) => [r.label, r.value]),
@@ -149,7 +161,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
             </dl>
             {(
               [
-                ["Features", l.features],
+                [l.fitment ? "Other features" : "Factory features & options", l.features],
                 ["Accessories", l.accessories ?? []],
                 ["Modifications", l.modifications ?? []],
               ] as [string, string[]][]
@@ -235,7 +247,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
               ) : (
                 <>
                   <a href="#contact" className="btn-primary">Contact dealer</a>
-                  {l.dealerPhone && <a href={`tel:${l.dealerPhone.replace(/[^\d+]/g, "")}`} className="btn-ghost">Call {l.dealerPhone}</a>}
+                  {l.dealerPhone && <a href={`tel:${l.dealerPhone.replace(/[^\d+]/g, "")}`} data-listing={l.id} data-dealer={l.dealerId} className="btn-ghost">Call {l.dealerPhone}</a>}
                 </>
               )}
             </div>
@@ -261,7 +273,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
             <div id="contact" className="card scroll-mt-24 p-5">
               <h2 className="font-bold">Contact {l.seller}</h2>
               {l.real ? (
-                <LeadForm listingId={l.id} dealerName={l.seller} listingTitle={`${l.year} ${m.make} ${m.model} ${l.trim}`.trim()} />
+                <LeadForm listingId={l.id} dealerId={l.dealerId} dealerName={l.seller} tradeIns={l.tradeIns ?? false} listingTitle={`${l.year} ${m.make} ${m.model} ${l.trim}`.trim()} />
               ) : (
                 <p className="mt-2 text-sm text-zinc-500">This is a sample listing, shown while dealers join Roost, so there&apos;s no dealer to contact yet.</p>
               )}

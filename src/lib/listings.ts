@@ -50,6 +50,17 @@ export const CITIES: City[] = [
   { name: "Whitehorse", fsa: "Y1A", province: "YT", lat: 60.72, lon: -135.06 },
 ];
 
+/** Where a dealer is, for distances: see the comments inside. */
+export function dealerCity(d: { city: string; province: string; postalCode: string; nearestCity: string }): City {
+  // Distances are measured from the dealer's own town when it's one of ours, else their chosen nearest
+  // city, but never a "nearest city" in another province (a common settings slip).
+  const own = CITIES.find((c) => c.name.toLowerCase() === d.city.trim().toLowerCase() && c.province === d.province);
+  const chosen = CITIES.find((c) => c.name === d.nearestCity);
+  const near = own ?? (chosen && chosen.province === d.province ? chosen : CITIES.find((c) => c.province === d.province) ?? chosen ?? CITIES[0]);
+  return { name: d.city, province: d.province, fsa: d.postalCode.slice(0, 3).toUpperCase(), lat: near.lat, lon: near.lon };
+}
+
+
 /** Places with too little reliable snow to stock many sleds. */
 const LOW_SNOW_CITIES = new Set(["Vancouver"]);
 
@@ -293,7 +304,15 @@ export interface ListingFilters {
   maxYear?: number;
   maxUsage?: number;
   near?: string;
+  /** Search origin from the buyer's device ("Use my location"); wins over `near`. */
+  origin?: { lat: number; lon: number };
   radius?: number;
+  /** Province/territory code, e.g. "AB". */
+  province?: string;
+  /** Dealer slug. */
+  dealer?: string;
+  /** Type-specific spec filters (see src/lib/vehicle-specs.ts). */
+  specs?: SpecFilter[];
   /** Only dealers that offer financing. */
   financing?: boolean;
   /** Only dealers that deliver. */
@@ -309,12 +328,38 @@ export interface ListingFilters {
   sort?: string;
 }
 
+export type SpecFilter =
+  | { key: string; kind: "is"; value: string }
+  | { key: string; kind: "yes" }
+  | { key: string; kind: "range"; min?: number; max?: number };
+
+/** A listing's spec value, falling back to the research catalog (engine size, seats) when the dealer left it out. */
+export function specValue(l: Listing, key: string): string | number | boolean | undefined {
+  const v = l.specs?.[key];
+  if (v !== undefined && v !== "") return v;
+  if (key === "engineCc") {
+    const cc = l.model.engine.match(/(\d{2,4})\s?cc/i);
+    return cc ? Number(cc[1]) : undefined;
+  }
+  if (key === "seating" && l.model.seats) return String(l.model.seats);
+  return undefined;
+}
+
+function matchesSpec(l: Listing, f: SpecFilter) {
+  const v = specValue(l, f.key);
+  if (f.kind === "yes") return v === true;
+  if (f.kind === "is") return typeof v === "string" && v.toLowerCase() === f.value.toLowerCase();
+  const n = typeof v === "number" ? v : Number(v);
+  if (!Number.isFinite(n)) return false;
+  return (f.min === undefined || n >= f.min) && (f.max === undefined || n <= f.max);
+}
+
 const DEAL_ORDER: Record<DealRating, number> = { great: 0, good: 1, fair: 2, high: 3, overpriced: 4 };
 /** Unrated listings sort after fair deals, ahead of high prices. */
 const dealOrder = (d: DealRating | null) => (d ? DEAL_ORDER[d] : 2.5);
 
 export function filterListings(all: Listing[], f: ListingFilters) {
-  const origin = f.near ? CITIES.find((c) => c.name === f.near) : undefined;
+  const origin = f.origin ?? (f.near ? CITIES.find((c) => c.name === f.near) : undefined);
   const q = f.q?.trim().toLowerCase();
   let rows = liveListings(all)
     .map((l) => ({ ...l, distance: origin ? distanceKm(origin, l.city) : undefined }))
@@ -323,7 +368,10 @@ export function filterListings(all: Listing[], f: ListingFilters) {
       if (f.category && l.model.category !== f.category) return false;
       if (f.make?.length && !f.make.includes(l.model.make)) return false;
       if (f.model && l.modelSlug !== f.model) return false;
-      if (f.condition && l.condition !== f.condition) return false;
+      if (f.condition === "demo" ? !l.demo : f.condition === "used" ? l.condition !== "used" || l.demo : f.condition && l.condition !== f.condition) return false;
+      if (f.province && l.city.province !== f.province) return false;
+      if (f.dealer && l.dealerSlug !== f.dealer && l.seller !== f.dealer) return false;
+      if (f.specs?.length && !f.specs.every((s) => matchesSpec(l, s))) return false;
       if (f.deal?.length && (!l.deal || !f.deal.includes(l.deal))) return false;
       if (f.minPrice && l.price < f.minPrice) return false;
       if (f.maxPrice && l.price > f.maxPrice) return false;
@@ -340,7 +388,12 @@ export function filterListings(all: Listing[], f: ListingFilters) {
       return true;
     });
   const sorters: Record<string, (a: (typeof rows)[0], b: (typeof rows)[0]) => number> = {
-    best: (a, b) => Number(!!b.featured) - Number(!!a.featured) || dealOrder(a.deal) - dealOrder(b.deal) || b.savings - a.savings,
+    // Recommended: featured units, then the best deals; units with photos ahead of those without.
+    best: (a, b) =>
+      Number(!!b.featured) - Number(!!a.featured) ||
+      Number(b.real && b.photos.length > 0) - Number(a.real && a.photos.length > 0) ||
+      dealOrder(a.deal) - dealOrder(b.deal) ||
+      b.savings - a.savings,
     "price-asc": (a, b) => a.price - b.price,
     "price-desc": (a, b) => b.price - a.price,
     "year-desc": (a, b) => b.year - a.year,

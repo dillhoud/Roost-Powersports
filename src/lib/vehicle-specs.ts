@@ -32,6 +32,7 @@ export const SPEC_FIELDS: Record<Category, SpecField[]> = {
     winch,
   ],
   sxs: [
+    { key: "useCategory", label: "Use", type: "select", options: ["Utility", "Recreation", "Sport", "Crossover", "Youth"], csv: ["usecategory", "use", "sxstype", "utvtype"] },
     { key: "seating", label: "Seats", type: "select", options: ["1", "2", "3", "4", "5", "6"], csv: ["seats", "seating", "seatingcapacity", "passengers"] },
     engine,
     drivetrain,

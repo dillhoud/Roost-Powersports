@@ -463,12 +463,18 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
 
 // ── leads ────────────────────────────────────────────────
 
-const LEAD_STATUSES = ["new", "contacted", "won", "lost"] as const;
+const LEAD_STATUSES = ["new", "contacted", "in_progress", "sold", "closed", "spam"] as const;
 
+/** Lead status and private notes. Only ever touches the signed-in dealer's own leads. */
 export async function setLeadStatus(fd: FormData) {
   const dealer = await requireDealer();
+  const id = String(fd.get("id") ?? "");
   const status = LEAD_STATUSES.find((s) => s === String(fd.get("status")));
-  if (status) await prisma.lead.updateMany({ where: { id: String(fd.get("id") ?? ""), dealerId: dealer.id }, data: { status } });
+  const notes = fd.get("notes");
+  await prisma.lead.updateMany({
+    where: { id, dealerId: dealer.id },
+    data: { ...(status ? { status } : {}), ...(notes !== null ? { notes: String(notes).slice(0, 5000) } : {}) },
+  });
   const back = String(fd.get("back") ?? "");
   redirect(back.startsWith("/dealer/") ? back : "/dealer/leads");
 }

@@ -5,6 +5,7 @@ import { estPayment } from "@/lib/finance";
 import { cad, num } from "@/lib/format";
 import { DealBadge } from "./DealBadge";
 import { VehicleArt } from "./VehicleArt";
+import { categoryLabel } from "@/data/catalog";
 
 export function ListingCard({ l, distance }: { l: Listing; distance?: number }) {
   return (
@@ -23,13 +24,16 @@ export function ListingCard({ l, distance }: { l: Listing; distance?: number }) 
               {l.year} {l.model.make} {l.model.model} <span className="font-medium text-zinc-400">{l.trim}</span>
             </h3>
             <p className="text-sm text-zinc-500">
-              {l.condition === "new" ? "New" : `${num(l.usage)} ${l.usageUnit}`} · {l.color} · {l.city.name}, {l.city.province}
+              {categoryLabel(l.model.category)} · {l.condition === "new" ? "New" : `${l.demo ? "Demo · " : ""}${num(l.usage)} ${l.usageUnit}`}
+              {l.color ? ` · ${l.color}` : ""} · {l.city.name}, {l.city.province}
               {distance !== undefined && ` (${distance} km)`}
             </p>
           </div>
           <div className="text-right">
             <div className="text-xl font-extrabold">{cad(l.price)}</div>
-            {l.priceDrop > 0 ? (
+            {l.wasPrice ? (
+              <div className="text-xs"><span className="text-zinc-500 line-through">{cad(l.wasPrice)}</span> <span className="font-bold uppercase text-brand-400">Sale</span></div>
+            ) : l.priceDrop > 0 ? (
               <div className="text-xs font-semibold text-emerald-400">↓ {cad(l.priceDrop)} · {ago(lastDropDaysAgo(l) ?? 0)}</div>
             ) : (
               <div className="text-xs text-zinc-500">≈ {cad(estPayment(l.price))}/mo est.</div>
@@ -49,7 +53,8 @@ export function ListingCard({ l, distance }: { l: Listing; distance?: number }) 
           {l.status === "pending_sale" && <span className="chip border-amber-500/40 bg-amber-500/10 text-amber-300">Sale pending</span>}
           {l.owners === 1 && <span className="chip">1 owner</span>}
           {l.condition === "used" && l.serviceRecords === "full" && <span className="chip">Service records</span>}
-          {l.financing && <span className="chip">Financing</span>}
+          {l.financing && <span className="chip border-emerald-500/30 text-emerald-300">Financing</span>}
+          {l.tradeIns && <span className="chip border-emerald-500/30 text-emerald-300">Trade-ins</span>}
           {l.delivery && <span className="chip">Delivers</span>}
           {l.titleStatus === "Rebuilt" && <span className="chip border-red-500/30 bg-red-500/10 text-red-400">Rebuilt title</span>}
           {l.features.slice(0, 2).map((f) => (
