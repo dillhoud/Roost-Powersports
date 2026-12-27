@@ -48,3 +48,14 @@ export function csvFileProblem(name: string, head: Uint8Array): string | null {
   if (name && !/\.(csv|txt|tsv)$/i.test(name)) return "Upload a .csv file (a spreadsheet saved as CSV).";
   return null;
 }
+
+export const MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024;
+
+/** A screenshot's real type from its first bytes (the browser's claim isn't trusted), or null. */
+export function screenshotType(head: Uint8Array): "image/png" | "image/jpeg" | "image/webp" | null {
+  if (head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47) return "image/png";
+  if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return "image/jpeg";
+  const ascii = (a: number, b: number) => String.fromCharCode(...head.slice(a, b));
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  return null;
+}

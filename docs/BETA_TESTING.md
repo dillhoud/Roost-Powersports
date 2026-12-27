@@ -40,3 +40,12 @@ Run these on a preview deployment before inviting each new group of dealers.
 12. **Error states:** visit a removed listing, an expired reset link, and a page while logged out.
 13. **Pricing interest:** submit each option on `/dealers/plans`. It appears under Admin → Requests → Pricing, separate from buyer leads. No payment details are asked for.
 14. **Backup/restore:** follow the restore steps in [OPERATIONS.md](OPERATIONS.md) into a scratch database once.
+
+## Batch 8 checks (closed beta operations)
+
+1. Invite a new dealer. Open the link, then resend: the old link stops working. Accept the new link and check that Admin → Beta moves them through the stages.
+2. In the checklist, press "Send test lead". The email arrives and the step ticks off.
+3. As a salesperson, report a problem with a screenshot. The read-only colleague and other dealerships can't see it; the owner and managers can.
+4. In Admin → Requests, set the priority and status. The dealer sees the new status but not the internal note.
+5. Share a feature idea and merge a duplicate into it. On Feature ideas, vote and take the vote back (one vote per dealership).
+6. Send an announcement to chosen dealers. Only they get the email and banner, and closing the banner hides it only for that person.

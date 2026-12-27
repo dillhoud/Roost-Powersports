@@ -6,6 +6,7 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { deleteDealer, saveInternalNotes, setDealerStatus, setDealerVerification } from "../../../dealer-actions";
 import { DEALER_STATUSES, dealerStatusLabel, statusHasAccess } from "@/lib/dealer-status";
 import { loadOnboarding } from "@/lib/onboarding-server";
+import { inviteState } from "@/lib/beta-stage";
 import { VerificationTag } from "../../VerificationTag";
 import { DealerForm, LinkAction, ResetPassword } from "../DealerForm";
 
@@ -42,6 +43,15 @@ export default async function AdminDealer({ params, searchParams }: Props) {
     prisma.auditLog.findMany({ where: { dealerId: id }, orderBy: { createdAt: "desc" }, take: 25 }),
     loadOnboarding(d),
   ]);
+  const invite = await prisma.authToken.findFirst({ where: { dealerId: id, kind: "invite" }, orderBy: { createdAt: "desc" } });
+  const inv = inviteState(invite, new Date());
+  const INVITE_TEXT: Record<string, string> = {
+    pending: "sent, not opened yet",
+    opened: "link opened, password not set yet",
+    accepted: "accepted",
+    expired: "expired; send a new one",
+    replaced: "replaced by a newer link",
+  };
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -77,7 +87,16 @@ export default async function AdminDealer({ params, searchParams }: Props) {
           {["invited", "approved", "beta", "active"].includes(d.status) && <LinkAction id={d.id} kind="invite" />}
           {statusHasAccess(d.status) && <LinkAction id={d.id} kind="reset" />}
         </div>
-        {d.invitedAt && <p className="text-xs text-zinc-500">Last invited {d.invitedAt.toISOString().slice(0, 10)}{d.passwordHash ? " · password set" : " · hasn't set a password yet"}.</p>}
+        {invite && (
+          <p className="text-xs text-zinc-500">
+            Invitation <b className={inv === "accepted" ? "text-emerald-300" : inv === "expired" ? "text-amber-300" : "text-zinc-300"}>{INVITE_TEXT[inv]}</b>
+            {" · "}sent {invite.createdAt.toISOString().slice(0, 10)}
+            {invite.openedAt && ` · first opened ${invite.openedAt.toISOString().slice(0, 16).replace("T", " ")} UTC`}
+            {!invite.usedAt && ` · ${invite.expiresAt > new Date() ? "expires" : "expired"} ${invite.expiresAt.toISOString().slice(0, 10)}`}
+            {d.registeredAt && ` · registered ${d.registeredAt.toISOString().slice(0, 10)}`}.
+            {invite.openedAt && !invite.usedAt && " Some email virus scanners open links automatically, so “opened” isn't proof a person saw it."}
+          </p>
+        )}
       </section>
 
       <section className="card p-6 text-sm">

@@ -35,3 +35,12 @@ test("CSV uploads: Excel, PDF and binary files are refused with a fix", () => {
   assert.match(csvFileProblem("photo.csv", new Uint8Array([0xff, 0xd8, 0, 0x10]))!, /isn't text/);
   assert.match(csvFileProblem("inv.docx", t("abc"))!, /\.csv/);
 });
+
+import { screenshotType } from "./upload-check";
+test("screenshots are identified by their bytes, not their name", () => {
+  assert.equal(screenshotType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 13, 10])), "image/png");
+  assert.equal(screenshotType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0])), "image/jpeg");
+  assert.equal(screenshotType(new TextEncoder().encode("RIFF\0\0\0\0WEBPVP8 ")), "image/webp");
+  assert.equal(screenshotType(new TextEncoder().encode("<svg onload=alert(1)>")), null);
+  assert.equal(screenshotType(new TextEncoder().encode("%PDF-1.7")), null);
+});

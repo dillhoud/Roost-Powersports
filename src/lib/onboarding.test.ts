@@ -24,15 +24,15 @@ test("steps complete from real data, and skipping staff counts", () => {
     leadEmail: "sales@example.ca",
     listings: 3,
     published: 1,
-    state: { showroomReviewedAt: "2027-01-01", skipped: ["staff"] },
+    state: { showroomReviewedAt: "2027-01-01", skipped: ["staff"], leadTestedAt: "2027-01-01" },
   };
   const p = onboardingProgress(full);
   assert.equal(p.percent, 100);
   assert.ok(p.complete);
   assert.equal(onboardingProgress({ ...full, published: 0 }).next?.id, "publish");
-  assert.equal(onboardingProgress({ ...full, state: { showroomReviewedAt: "x" } }).next?.id, "staff");
-  // Lead emails go to the login email once the dealer confirms that's fine.
-  assert.equal(onboardingProgress({ ...full, leadEmail: "", state: { ...full.state, leadsConfirmedAt: "x" } }).complete, true);
+  assert.equal(onboardingProgress({ ...full, state: { showroomReviewedAt: "x", leadTestedAt: "x" } }).next?.id, "staff");
+  // Choosing recipients isn't enough: a test lead has to go out.
+  assert.equal(onboardingProgress({ ...full, state: { ...full.state, leadTestedAt: undefined } }).next?.id, "notifications");
 });
 
 test("completion times are recorded once per step", () => {
@@ -80,4 +80,29 @@ test("disclaimers fall back to defaults for blank or missing entries", () => {
   assert.equal(m.price, "Call for price.");
   assert.equal(m.financing, DEFAULT_DISCLAIMERS.financing);
   assert.ok(!("bogus" in m));
+});
+
+import { canSeeRequest, defaultCategory, priorityRank, readSupport } from "./support";
+test("feedback: privacy, categories and validation", () => {
+  const r = { dealerId: "d1", actor: "sam@a.ca" };
+  assert.ok(canSeeRequest(r, { dealerId: "d1", email: "SAM@a.ca", seesAll: false }));
+  assert.ok(canSeeRequest(r, { dealerId: "d1", email: "owner@a.ca", seesAll: true }));
+  assert.ok(!canSeeRequest(r, { dealerId: "d1", email: "kim@a.ca", seesAll: false }));
+  assert.ok(!canSeeRequest(r, { dealerId: "d2", email: "sam@a.ca", seesAll: true }));
+  assert.equal(defaultCategory("bug"), "bug");
+  assert.equal(defaultCategory("call"), "question");
+  assert.ok(priorityRank("urgent") < priorityRank("low"));
+  const get = (o: Record<string, string>) => (k: string) => o[k] ?? "";
+  assert.ok("error" in readSupport(get({ kind: "nope", message: "hello there" })));
+  assert.ok("error" in readSupport(get({ kind: "call", message: "" })));
+  const ok = readSupport(get({ kind: "bug", message: "Import hangs", page: "https://evil.test", feature: "  CSV   upload " }));
+  assert.ok(!("error" in ok) && ok.page === "" && ok.feature === "CSV upload" && ok.category === "bug");
+});
+
+test("a delivered real lead email also proves lead emails work", () => {
+  const f = { about: "", hours: null, website: "", publicEmail: "", logoUrl: "", phone: "", street: "", postalCode: "", leadEmail: "", leadCc: [], staff: 0, listings: 0, published: 0, state: {} };
+  const step = (x: typeof f & { leadEmailed?: boolean }) => onboardingProgress(x).steps.find((s) => s.id === "notifications")!.done;
+  assert.equal(step(f), false);
+  assert.equal(step({ ...f, leadEmailed: true }), true);
+  assert.equal(step({ ...f, state: { leadTestedAt: "2027-01-01" } }), true);
 });

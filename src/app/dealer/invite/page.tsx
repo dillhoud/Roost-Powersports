@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { peekToken } from "@/lib/auth-tokens";
+import { markOpened, peekToken } from "@/lib/auth-tokens";
 import { hasDb, prisma } from "@/lib/db";
 import { InviteForm } from "../AccountForms";
 
@@ -11,6 +11,7 @@ export default async function InvitePage({ searchParams }: { searchParams: Promi
   const t = hasDb ? await peekToken("invite", token) : null;
   const dealer = t?.dealerId ? await prisma.dealer.findUnique({ where: { id: t.dealerId }, select: { name: true, email: true, status: true } }) : null;
   const ok = dealer && ["invited", "approved", "beta", "active"].includes(dealer.status);
+  if (ok && t) await markOpened(t.id);
   return (
     <div className="mx-auto max-w-md px-4 py-20">
       <div className="eyebrow text-brand-400">Dealer beta</div>

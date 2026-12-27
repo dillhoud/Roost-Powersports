@@ -76,3 +76,12 @@ Practise a restore into a scratch database once before launch, and note how long
 
 - Search loads all live listings to rank and rate them, then sends 20 per page. That's fine to a few thousand listings; past roughly 10,000, move filtering into the database.
 - Email delivery depends on Resend and the sending domain's DNS (SPF/DKIM). Check Resend's dashboard if failed emails appear.
+
+## Running the closed beta
+
+- **Invite a dealer:** Admin → Dealers → Add dealer (the invite box is ticked by default). The link lasts 7 days and works once. The dealer's page shows whether it's been sent, opened, accepted, expired or replaced. "Resend" makes a new link and cancels the old one. Some email virus scanners open links automatically, so "opened" means the link was visited, not that a person read it.
+- **Beta stages** (Admin → Beta) are worked out from real data: invited → opened → registered / profile incomplete → inventory uploaded → first listing published → active. A dealer shows as "inactive" if Roost switched them off or they haven't used the portal in 30 days. "Rejected" is a status you set on the dealer's page; it removes their access.
+- **Dashboard filters:** invited, onboarding incomplete, no published inventory, inventory but no leads, recent leads, import failures, inactive. There are also panels for open bugs, common feedback topics and failed imports.
+- **Triage** (Admin → Requests): dealer feedback and help sorted by priority, then newest. Set the status, category, priority and an internal note; dealers see only the status. To put a feature idea on the dealer voting board, give it a title of your own and tick "Show on voting board". The dealer's own message and name are never shown there. Use "Duplicate of" to merge repeats: votes move across, and the duplicate's dealership counts as a vote.
+- **Screenshots** on feedback are kept in the database, not at a public link. Only admins, the sender, and the dealership's owner and managers can open them. The limit is 2 MB, and only PNG, JPG or WebP are accepted (the file's contents are checked, not just its name).
+- **Announcements** (Admin → Announcements): choose who gets it (all, new, has inventory, hasn't published, or chosen dealers) and how (email to each dealership's login email, an in-app banner, or both). The form shows how many dealers it will reach before you send, and a double-click sends it only once. Email failures are counted and also appear under System. "Stop showing" ends a banner early; emails already sent can't be recalled.

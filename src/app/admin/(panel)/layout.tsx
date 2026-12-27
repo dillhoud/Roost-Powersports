@@ -14,6 +14,7 @@ const NAV = [
   { href: "/admin/applications", label: "Applications" },
   { href: "/admin/beta", label: "Beta" },
   { href: "/admin/support", label: "Requests" },
+  { href: "/admin/announcements", label: "Announcements" },
   { href: "/admin/research", label: "Research" },
   { href: "/admin/issues", label: "Buyer's checklist" },
   { href: "/admin/deals", label: "Deals" },

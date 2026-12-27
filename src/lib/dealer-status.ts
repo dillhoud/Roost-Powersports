@@ -7,6 +7,7 @@ export const DEALER_STATUSES = [
   { id: "active", label: "Active", explain: "Full access." },
   { id: "inactive", label: "Inactive", explain: "Switched off. Can't log in; listings hidden." },
   { id: "suspended", label: "Suspended", explain: "Blocked by Roost. Can't log in; listings hidden." },
+  { id: "rejected", label: "Rejected", explain: "Not accepted into the beta. Can't log in." },
 ] as const;
 export type DealerStatusId = (typeof DEALER_STATUSES)[number]["id"];
 
@@ -23,5 +24,6 @@ export function loginBlockedMessage(s: string): string | null {
   if (s === "invited") return "Finish setting up your account with the invitation link we emailed you, or ask Roost to send a new one.";
   if (s === "pending") return "Your dealership is waiting for approval. We'll email you when it's ready.";
   if (s === "suspended") return "This dealership's account is suspended. Contact Roost.";
+  if (s === "rejected") return "This dealership wasn't accepted into the Roost beta. Contact Roost if you think that's a mistake.";
   return "This dealership's account is switched off. Contact Roost.";
 }
