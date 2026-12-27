@@ -6,6 +6,7 @@ import { toListing } from "@/lib/inventory";
 import { ListingCard } from "@/components/ListingCard";
 import { CATEGORIES } from "@/data/catalog";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { TrackView } from "@/components/Track";
 import { hoursSummary, parseHours } from "@/lib/dealer-hours";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -35,6 +36,7 @@ export default async function DealerPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
+      <TrackView name="showroom_view" id={d.id} dealerId={d.id} />
       <nav className="mb-4 text-sm text-zinc-500">
         <Link href="/dealers" className="hover:underline">Dealers</Link> / {d.province}
       </nav>
@@ -63,8 +65,8 @@ export default async function DealerPage({ params }: Props) {
         </div>
         <dl className="space-y-3 text-sm">
           <div><dt className="text-zinc-500">Address</dt><dd className="text-zinc-200">{address}</dd></div>
-          {d.phone && <div><dt className="text-zinc-500">Phone</dt><dd><a href={`tel:${d.phone.replace(/[^\d+]/g, "")}`} className="font-semibold text-brand-400 hover:underline">{d.phone}</a></dd></div>}
-          {d.publicEmail && <div><dt className="text-zinc-500">Email</dt><dd><a href={`mailto:${d.publicEmail}`} className="break-all text-brand-400 hover:underline">{d.publicEmail}</a></dd></div>}
+          {d.phone && <div><dt className="text-zinc-500">Phone</dt><dd><a href={`tel:${d.phone.replace(/[^\d+]/g, "")}`} data-dealer={d.id} className="font-semibold text-brand-400 hover:underline">{d.phone}</a></dd></div>}
+          {d.publicEmail && <div><dt className="text-zinc-500">Email</dt><dd><a href={`mailto:${d.publicEmail}`} data-dealer={d.id} className="break-all text-brand-400 hover:underline">{d.publicEmail}</a></dd></div>}
           {d.website && <div><dt className="text-zinc-500">Website</dt><dd><a href={d.website} target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:underline">{d.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")} ↗</a></dd></div>}
           {hours.length > 0 && (
             <div>

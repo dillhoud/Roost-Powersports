@@ -51,7 +51,9 @@ export default function PrivacyPage() {
         <h2>Cookies and browser storage</h2>
         <p>
           We use a cookie only to keep dealers and Roost staff logged in. The &ldquo;compare&rdquo; list is saved in your own browser and isn&apos;t sent to us.
-          We don&apos;t use advertising or tracking cookies.
+          We don&apos;t use advertising or tracking cookies. To see how the site is used (for example, how many people searched or viewed a listing),
+          we count page events with a random number kept in your browser tab only for that visit. These counts don&apos;t include your IP address or
+          anything that identifies you.
         </p>
       </section>
       <section>

@@ -32,7 +32,7 @@ export function AutoSubmitForm({ children, className }: { children: React.ReactN
       data-pending={pending || undefined}
       onChange={(e) => {
         const type = (e.target as unknown as HTMLInputElement).type;
-        submit(type === "text" || type === "number" ? 450 : 0);
+        submit(type === "text" || type === "number" || type === "range" || type === "search" ? 450 : 0);
       }}
       onSubmit={(e) => {
         e.preventDefault();

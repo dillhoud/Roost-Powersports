@@ -37,7 +37,7 @@ export default async function AdminLeads({ searchParams }: { searchParams: Promi
                 <td className="p-3"><div className="text-zinc-200">{l.name}</div><div className="text-xs text-zinc-500">{l.email}</div></td>
                 <td className="p-3 text-zinc-300">{l.listing ? <Link href={`/listings/${l.listing.id}`} className="hover:text-brand-400">{l.listing.year} {l.listing.make} {l.listing.model}</Link> : "—"}</td>
                 <td className="p-3"><Link href={`/admin/dealers/${l.dealerId}`} className="text-zinc-300 hover:text-brand-400">{l.dealer.name}</Link></td>
-                <td className="p-3 text-xs font-bold uppercase text-zinc-400">{l.status}</td>
+                <td className="p-3 text-xs font-bold uppercase text-zinc-400">{l.status.replace("_", " ")}</td>
                 <td className="p-3 text-xs">{l.emailed ? <span className="text-emerald-400">Yes</span> : <span className="text-zinc-500">No</span>}</td>
               </tr>
             ))}

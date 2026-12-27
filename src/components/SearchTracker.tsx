@@ -1,0 +1,26 @@
+"use client";
+
+import { useEffect } from "react";
+import { track } from "./Track";
+
+/**
+ * Counts a search each time the results change, which filters were newly added since the
+ * buyer's last search in this tab, and searches that found nothing.
+ */
+export function SearchTracker({ filters, results, category, q }: { filters: string[]; results: number; category?: string; q?: string }) {
+  useEffect(() => {
+    const props = { filters, results, ...(category ? { category } : {}), ...(q ? { q: q.slice(0, 60) } : {}) };
+    track("search", { props });
+    let before: string[] = [];
+    try {
+      before = JSON.parse(sessionStorage.getItem("roost_f") ?? "[]");
+      sessionStorage.setItem("roost_f", JSON.stringify(filters));
+    } catch {}
+    const added = filters.filter((k) => !before.includes(k));
+    if (added.length) track("filter_use", { props: { added, filters } });
+    if (results === 0) track("no_results", { props });
+    // One run per search: the parent remounts this with a new key when the URL changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}

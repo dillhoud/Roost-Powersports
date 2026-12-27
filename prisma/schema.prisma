@@ -312,31 +312,74 @@ model Listing {
 enum LeadStatus {
   new
   contacted
-  won
-  lost
+  in_progress
+  sold
+  closed
+  spam
 }
 
 /// A buyer enquiry sent from a listing or a dealer page.
 model Lead {
-  id             String     @id @default(cuid())
-  dealerId       String
-  dealer         Dealer     @relation(fields: [dealerId], references: [id], onDelete: Cascade)
-  listingId      String?
-  listing        Listing?   @relation(fields: [listingId], references: [id], onDelete: SetNull)
-  name           String
-  email          String
-  phone          String     @default("")
-  message        String     @default("")
-  wantsFinancing Boolean    @default(false)
+  id               String     @id @default(cuid())
+  dealerId         String
+  dealer           Dealer     @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  listingId        String?
+  listing          Listing?   @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  name             String
+  email            String
+  phone            String     @default("")
+  message          String     @default("")
+  wantsFinancing   Boolean    @default(false)
   /// Free text, e.g. "2018 Ski-Doo Summit, 6,000 km"
-  tradeIn        String     @default("")
-  status         LeadStatus @default(new)
+  tradeIn          String     @default("")
+  /// "email" | "phone" | "text"
+  preferredContact String     @default("email")
+  /// e.g. "Evenings", "Weekdays 9-5"
+  bestTime         String     @default("")
+  wantsTradeIn     Boolean    @default(false)
+  /// When the buyer agreed to share their details with this dealer
+  consentAt        DateTime?
+  /// Dealer's private notes; never shown to the buyer
+  notes            String     @default("")
+  /// One-time code from the form, so a double click or resubmit saves one lead
+  submissionKey    String?    @unique
+  buyerId          String?
+  buyer            Buyer?     @relation(fields: [buyerId], references: [id], onDelete: SetNull)
+  status           LeadStatus @default(new)
   /// Whether the email notification to the dealer went out
-  emailed        Boolean    @default(false)
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  emailed          Boolean    @default(false)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
   @@index([dealerId, createdAt])
+  @@index([listingId, email])
+}
+
+/// A buyer who has sent an enquiry. No account or login: one row per email address.
+model Buyer {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String   @default("")
+  phone     String   @default("")
+  leads     Lead[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// First-party usage counts (searches, views, contact clicks). No IP addresses or cookies;
+/// session is a random id kept for one browser tab.
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  name      String
+  path      String   @default("")
+  listingId String?
+  dealerId  String?
+  session   String   @default("")
+  props     Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([name, createdAt])
+  @@index([dealerId, name, createdAt])
 }
 
 enum ApplicationStatus {
