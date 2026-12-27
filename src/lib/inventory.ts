@@ -11,6 +11,7 @@ import { asSpecs } from "./vehicle-specs";
 import { completeness } from "./listing-completeness";
 import { latestPerListing, marketPosition, type Observation } from "./price-intel";
 import { recentObservations } from "./price-observe";
+import { liveWhere, type PlacementId } from "./featured-rules";
 import {
   CITIES,
   CURRENT_YEAR,
@@ -44,7 +45,12 @@ function placeholderModel(category: Category, make: string, model: string): Vehi
   };
 }
 
-export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): Listing {
+type Row = DbListing & { dealer: Dealer; placements?: { placement: string }[] };
+
+/** Include this to know which placements a listing is featured in right now. */
+export const livePlacements = (now = new Date()) => ({ where: liveWhere(now), select: { placement: true } });
+
+export function toListing(r: Row, now = Date.now()): Listing {
   const catalog = r.modelSlug ? getModel(r.modelSlug) : undefined;
   const category = (catalog?.category ?? r.category) as Category;
   const model = catalog ?? placeholderModel(category, r.make, r.model);
@@ -102,7 +108,9 @@ export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): 
     stockNumber: r.stockNumber ?? undefined,
     views: r.views,
     fitment: asListingFitment(r.fitment) ?? undefined,
-    featured: r.featured || undefined,
+    // Placements only count while the unit is actually for sale.
+    featuredIn: isSearchable(r.status) && !r.hidden && r.placements?.length ? [...new Set(r.placements.map((p) => p.placement as PlacementId))] : undefined,
+    featured: (isSearchable(r.status) && !r.hidden && r.placements?.some((p) => p.placement === "category")) || undefined,
     dealerVerified: r.dealer.verification === "verified" || undefined,
     tradeIns: (r.tradeIns ?? r.dealer.tradeIns) || undefined,
     demo: r.condition === "demo" || undefined,
@@ -141,7 +149,7 @@ export const getInventory = cache(async (): Promise<Listing[]> => {
   const rows = await prisma.listing.findMany({
     // Public pages: published, sale pending, and sold (whose page stays up, marked sold).
     where: { dealer: { active: true }, hidden: false, status: { in: PUBLIC_PAGE } },
-    include: { dealer: true },
+    include: { dealer: true, placements: livePlacements() },
     orderBy: { listedAt: "desc" },
   });
   const live = rows.some((r) => isSearchable(r.status));
@@ -162,7 +170,7 @@ export async function findListing(id: string) {
 }
 
 /** toListing plus the comparable-listing market position, for pages that load their own rows. */
-export async function toListings(rows: (DbListing & { dealer: Dealer })[]) {
+export async function toListings(rows: Row[]) {
   const now = Date.now();
   const latest = latestPerListing(await recentObservations(), new Date(now));
   return rows.map((r) => withMarket(toListing(r, now), r, latest));

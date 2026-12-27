@@ -6,6 +6,8 @@ import { getInventory } from "@/lib/inventory";
 import { all, first, withParams } from "@/lib/format";
 import { CollapsibleFilters } from "@/components/CollapsibleFilters";
 import { AutoSubmitForm } from "@/components/AutoSubmitForm";
+import { liveListings } from "@/lib/listings";
+import { FeaturedStrip } from "@/components/FeaturedStrip";
 import { ListingCard } from "@/components/ListingCard";
 import { DealBadge } from "@/components/DealBadge";
 import { RegionFilter } from "@/components/RegionFilter";
@@ -38,6 +40,8 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
   const query = cleanQuery(new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (Array.isArray(v) ? v : v ? [v] : []).map((x) => [k, x]))).toString());
   const dealers = [...new Map(inventory.filter((l) => l.real && l.dealerSlug).map((l) => [l.dealerSlug!, l.seller])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
   const specFields = category ? SPEC_FIELDS[category] : [];
+  // Category placement: up to 4 featured units of the type being browsed, in a labelled row on page 1.
+  const featuredRow = page > 1 ? [] : liveListings(inventory).filter((l) => l.featuredIn?.includes("category") && (!category || l.model.category === category)).slice(0, 4);
   const filtersUsed = activeFilters(sp);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const shown = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -229,7 +233,8 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
               </select>
             </label>
           </div>
-          <SearchTracker key={JSON.stringify(sp)} filters={filtersUsed} results={rows.length} category={category} q={first(sp.q)} />
+          {featuredRow.length > 0 && <div className="mb-4"><FeaturedStrip listings={featuredRow} placement="category" /></div>}
+          <SearchTracker key={JSON.stringify(sp)} filters={filtersUsed} results={rows.length} category={category} q={first(sp.q)} makes={makes} models={f.model ? [f.model] : []} />
           {shown.length === 0 ? (
             <NoResults sp={sp} filters={filtersUsed} hasOrigin={hasOrigin} />
           ) : (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { liveWhere } from "@/lib/featured-rules";
 import { notFound, redirect } from "next/navigation";
 import { hasDb, prisma } from "@/lib/db";
 import { cad, num } from "@/lib/format";
@@ -19,7 +20,7 @@ export default async function AdminListing({ params, searchParams }: { params: P
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const l = await prisma.listing.findUnique({
     where: { id },
-    include: { dealer: true, events: { orderBy: { createdAt: "desc" }, take: 100 }, reports: { where: { status: { in: ["new", "under_review"] } } } },
+    include: { dealer: true, events: { orderBy: { createdAt: "desc" }, take: 100 }, reports: { where: { status: { in: ["new", "under_review"] } } }, placements: { where: liveWhere(new Date()) } },
   });
   if (!l) notFound();
   const select = { id: true, dealerId: true, year: true, make: true, model: true, trim: true, price: true, usage: true, vin: true, stockNumber: true, status: true } as const;
@@ -41,7 +42,7 @@ export default async function AdminListing({ params, searchParams }: { params: P
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-zinc-400">
         <span className={`rounded-sm border px-1.5 py-0.5 text-[11px] font-bold uppercase ${STATUS_TONE[l.status]}`}>{STATUS_LABEL[l.status]}</span>
         {l.hidden && <span className="chip border-red-500/30 bg-red-500/10 text-red-400">Hidden</span>}
-        {l.featured && <span className="chip border-brand-500 bg-brand-500 text-white">Featured</span>}
+        {l.placements.length > 0 && <Link href="/admin/featured" className="chip border-brand-500 bg-brand-500 text-white">Featured</Link>}
         <span>
           by <Link href={`/admin/dealers/${l.dealerId}`} className="font-semibold text-zinc-200 hover:text-brand-400">{l.dealer.name}</Link> ({l.dealer.city}, {l.dealer.province})
         </span>
@@ -136,15 +137,14 @@ export default async function AdminListing({ params, searchParams }: { params: P
           </section>
 
           <section className="card flex flex-wrap gap-2 p-5">
-            {(["hidden", "featured"] as const).map((flag) => (
-              <form key={flag} action={setListingFlag}>
-                <input type="hidden" name="id" value={l.id} />
-                <input type="hidden" name="flag" value={flag} />
-                <input type="hidden" name="on" value={l[flag] ? "0" : "1"} />
-                <input type="hidden" name="back" value={back} />
-                <button className="btn-ghost !px-3 !py-1.5">{flag === "hidden" ? (l.hidden ? "Unhide" : "Hide") : l.featured ? "Unfeature" : "Feature"}</button>
-              </form>
-            ))}
+            <form action={setListingFlag}>
+              <input type="hidden" name="id" value={l.id} />
+              <input type="hidden" name="flag" value="hidden" />
+              <input type="hidden" name="on" value={l.hidden ? "0" : "1"} />
+              <input type="hidden" name="back" value={back} />
+              <button className="btn-ghost !px-3 !py-1.5">{l.hidden ? "Unhide" : "Hide"}</button>
+            </form>
+            <Link href={`/admin/featured?listing=${l.id}`} className="btn-ghost !px-3 !py-1.5">Feature…</Link>
           </section>
         </aside>
       </div>

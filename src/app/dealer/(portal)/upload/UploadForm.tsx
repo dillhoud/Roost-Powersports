@@ -18,7 +18,7 @@ const ACTION_TONE: Record<ImportRow["action"], string> = {
  * Two steps with the same file: Check (nothing saved, shows every row's errors and warnings),
  * then Import. keepForm stops React clearing the form, so the chosen file stays for step two.
  */
-export function UploadForm() {
+export function UploadForm({ templates }: { templates: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState<ImportState, FormData>(importInventory, {});
   // Picking another file (or changing the option) means the preview no longer matches.
   const [stale, setStale] = useState(false);
@@ -34,10 +34,20 @@ export function UploadForm() {
           <span className="label">CSV file</span>
           <input name="file" type="file" accept=".csv,text/csv" required onChange={() => setStale(true)} className="field file:mr-3 file:rounded-sm file:border-0 file:bg-carbon-700 file:px-3 file:py-1 file:text-zinc-200" />
         </label>
+        {templates.length > 0 && (
+          <label className="block">
+            <span className="label">Column template</span>
+            <select name="templateId" defaultValue="" onChange={() => setStale(true)} className="field sm:max-w-sm">
+              <option value="">No template (standard column names)</option>
+              {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+          </label>
+        )}
         <label className="flex items-start gap-2 text-sm text-zinc-300">
           <input type="checkbox" name="markMissingSold" onChange={() => setStale(true)} className="mt-1 accent-brand-500" />
           <span>
             This file is my <b>complete</b> current inventory: mark any live unit that&apos;s on Roost but not in the file as sold.
+            <span className="block text-xs text-zinc-500">Skipped if any row has errors or if it would affect more than half your live units. Units are never deleted or archived.</span>
           </span>
         </label>
         <p className="text-xs text-zinc-500">New units are added as <b className="text-zinc-300">drafts</b>; nothing goes live until you publish it. Units already on Roost are updated and keep their status.</p>
@@ -65,6 +75,8 @@ export function UploadForm() {
             {state.missing !== undefined && <li><b className="text-amber-400">{state.missing}</b> {state.stage === "preview" ? "would be" : ""} marked sold</li>}
             <li><b className={state.skipped?.length ? "text-red-400" : "text-zinc-400"}>{state.skipped?.length ?? 0}</b> skipped</li>
           </ul>
+          {state.missingRefused && <p role="alert" className="mt-3 rounded-sm border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-amber-200">{state.missingRefused}</p>}
+          {!!state.templateMissing?.length && <p className="mt-3 text-amber-300">The template expects column{state.templateMissing.length === 1 ? "" : "s"} this file doesn&apos;t have: {state.templateMissing.join(", ")}.</p>}
           {!!(state.sledsMatched || state.sledsToCheck) && (
             <p className="mt-3 text-zinc-300">
               <b className="text-emerald-400">{state.sledsMatched}</b> snowmobile{state.sledsMatched === 1 ? "" : "s"} matched to the manufacturer&apos;s catalog, with factory equipment filled in.

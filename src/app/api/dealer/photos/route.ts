@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
-import { currentDealer } from "@/lib/dealer-auth";
+import { currentMember } from "@/lib/dealer-auth";
+import { can } from "@/lib/dealer-roles";
 
 /**
  * Issues short-lived upload tokens so the dealer's browser can send photos straight to
@@ -17,10 +18,13 @@ export async function POST(request: Request) {
       body,
       request,
       onBeforeGenerateToken: async (pathname) => {
-        const dealer = await currentDealer();
-        if (!dealer) throw new Error("Not logged in");
-        // Listing photos, or the dealer's logo.
-        if (!pathname.startsWith(`listings/${dealer.id}/`) && !pathname.startsWith(`logos/${dealer.id}/`)) throw new Error("Bad path");
+        const m = await currentMember();
+        if (!m) throw new Error("Not logged in");
+        const dealer = m.dealer;
+        // Listing photos (listing editors), or the dealer's logo (owner).
+        const listingPhoto = pathname.startsWith(`listings/${dealer.id}/`) && can(m.role, "edit_listings");
+        const logo = pathname.startsWith(`logos/${dealer.id}/`) && can(m.role, "business");
+        if (!listingPhoto && !logo) throw new Error("Not allowed");
         return {
           allowedContentTypes: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/heic"],
           maximumSizeInBytes: 15 * 1024 * 1024,

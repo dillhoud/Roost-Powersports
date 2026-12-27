@@ -15,10 +15,13 @@ import {
   endDealerSession,
   hashPassword,
   requireDealer,
+  requireMember,
   startDealerSession,
+  startStaffSession,
+  tempPassword,
   verifyPassword,
 } from "@/lib/dealer-auth";
-import { parseListingInput, type ListingInput } from "@/lib/listing-input";
+import { ALIASES, parseListingInput, type ListingInput } from "@/lib/listing-input";
 import { completeness } from "@/lib/listing-completeness";
 import { duplicateWarnings, type DupCandidate } from "@/lib/listing-duplicates";
 import { logEvent, logEvents } from "@/lib/listing-events";
@@ -27,6 +30,8 @@ import { autoFitment, rowFitsSaved } from "@/lib/fitment/auto-match";
 import { asListingFitment, checkListingFitment, type ListingFitment } from "@/lib/fitment/listing-fitment";
 import { getLiveCatalog } from "@/lib/fitment/store";
 import { copyPendingPhotos, resolvePhotoMap, resolvePhotos } from "@/lib/photo-copy";
+import { assignableRoles, canManage, type Role } from "@/lib/dealer-roles";
+import { applyMapping, cleanMapping, missingSoldGuard, FEED_FIELDS } from "@/lib/inventory-feed";
 
 const today = () => new Date().toISOString().slice(0, 10);
 type PricePoint = { date: string; price: number };
@@ -57,15 +62,23 @@ export async function dealerLogin(_prev: { error?: string }, fd: FormData): Prom
   if (recent.length >= 8) return { error: "Too many attempts. Wait 15 minutes, or ask Roost to reset your password." };
 
   const dealer = await prisma.dealer.findUnique({ where: { email } });
-  const ok = dealer?.active && (await verifyPassword(password, dealer.passwordHash));
-  if (!dealer || !ok) {
+  // Not the dealership's own login? Try staff accounts.
+  const staff = dealer ? null : await prisma.dealerUser.findUnique({ where: { email }, include: { dealer: true } });
+  const active = dealer ? dealer.active : Boolean(staff?.active && staff.dealer.active);
+  const ok = active && (await verifyPassword(password, dealer ? dealer.passwordHash : (staff?.passwordHash ?? null)));
+  if ((!dealer && !staff) || !ok) {
     failures.set(email, [...recent, now]);
     await new Promise((r) => setTimeout(r, 600));
-    return { error: dealer && !dealer.active ? "This account is paused. Contact Roost." : "Email or password is wrong." };
+    return { error: (dealer || staff) && !active ? "This account is paused. Contact your dealership or Roost." : "Email or password is wrong." };
   }
   failures.delete(email);
-  await prisma.dealer.update({ where: { id: dealer.id }, data: { lastLoginAt: new Date() } });
-  await startDealerSession(dealer);
+  if (dealer) {
+    await prisma.dealer.update({ where: { id: dealer.id }, data: { lastLoginAt: new Date() } });
+    await startDealerSession(dealer);
+  } else {
+    await prisma.dealerUser.update({ where: { id: staff!.id }, data: { lastLoginAt: new Date() } });
+    await startStaffSession(staff!);
+  }
   // Back to the portal page they were trying to open (only ever a portal path).
   const next = String(fd.get("next") ?? "");
   redirect(/^\/dealer(\/[\w\-/]*)?$/.test(next) && !next.startsWith("/dealer/login") ? next : "/dealer");
@@ -151,7 +164,7 @@ function statusData(from: ListingStatus, to: ListingStatus) {
  * Publishing, or saving a unit that's already public, needs every required field (see completeness).
  */
 export async function saveListing(_prev: ListingFormState, fd: FormData): Promise<ListingFormState> {
-  const dealer = await requireDealer();
+  const { dealer } = await requireMember("edit_listings");
   const id = String(fd.get("id") ?? "");
   const intent = String(fd.get("intent") ?? "save");
   const existing = id ? await prisma.listing.findFirst({ where: { id, dealerId: dealer.id } }) : null;
@@ -176,6 +189,13 @@ export async function saveListing(_prev: ListingFormState, fd: FormData): Promis
 
   const resolved = await resolvePhotos(dealer.id, data.photos);
   data.photos = resolved.photos;
+  // Which of the dealer's locations it's at (only when the form offers the choice).
+  let locationData: { locationId?: string | null } = {};
+  if (fd.has("locationId")) {
+    const loc = String(fd.get("locationId") ?? "") ? await prisma.dealerLocation.findFirst({ where: { id: String(fd.get("locationId")), dealerId: dealer.id } }) : null;
+    locationData = { locationId: loc?.id ?? null };
+    if (loc && !data.location) data.location = `${loc.name}, ${loc.city}, ${loc.province}`;
+  }
 
   let savedId: string;
   try {
@@ -184,6 +204,7 @@ export async function saveListing(_prev: ListingFormState, fd: FormData): Promis
         where: { id: existing.id },
         data: {
           ...toData(data),
+          ...locationData,
           fitment: fit.fitment ? (fit.fitment as object) : Prisma.DbNull,
           priceHistory: nextHistory(existing.priceHistory, existing.salePrice ?? existing.price, data.salePrice ?? data.price),
           ...(to !== from ? statusData(from, to) : {}),
@@ -194,6 +215,7 @@ export async function saveListing(_prev: ListingFormState, fd: FormData): Promis
       const created = await prisma.listing.create({
         data: {
           ...toData(data),
+          ...locationData,
           ...(fit.fitment ? { fitment: fit.fitment as object } : {}),
           dealerId: dealer.id,
           status: to,
@@ -214,7 +236,7 @@ export async function saveListing(_prev: ListingFormState, fd: FormData): Promis
 
 /** One-click status changes from the inventory list or the edit page, plus delete and "publish all ready drafts". */
 export async function quickListing(fd: FormData) {
-  const dealer = await requireDealer();
+  const { dealer } = await requireMember("edit_listings");
   const id = String(fd.get("id") ?? "");
   const op = String(fd.get("op") ?? "");
   const back = String(fd.get("back") ?? "");
@@ -284,6 +306,10 @@ export interface ImportState {
   sledsToCheck?: number;
   /** Units the "complete inventory" option would mark sold (preview) or did (done). */
   missing?: number;
+  /** Why "mark missing sold" was refused (the file looked incomplete); nothing was marked sold. */
+  missingRefused?: string;
+  /** Columns a chosen template expects that the file doesn't have. */
+  templateMissing?: string[];
   error?: string;
 }
 
@@ -301,13 +327,61 @@ const stableJson = (v: unknown): string =>
  * so a nightly price update doesn't take live units down.
  */
 export async function importInventory(_prev: ImportState, fd: FormData): Promise<ImportState> {
-  const dealer = await requireDealer();
+  const m = await requireMember("edit_listings");
   const commit = fd.get("intent") === "import";
   const file = fd.get("file");
+  const fileName = file instanceof File ? file.name.slice(0, 200) : "";
+  const templateId = String(fd.get("templateId") ?? "") || null;
+  let out: ImportState;
+  try {
+    out = await runImport(m.dealer, fd, commit, file, templateId);
+  } catch (e) {
+    console.error("[import] failed", e);
+    out = { error: "Something went wrong part-way through the import. Units already saved stay saved; nothing was marked sold or removed. Check Inventory, then try again." };
+  }
+  // Every import (not checks) is logged, including ones that failed.
+  if (commit) {
+    const rowErrors = (out.skipped ?? []).map((x) => ({ row: x.row, messages: x.reasons }));
+    const rowWarnings = (out.rows ?? []).filter((x) => x.warnings.length).map((x) => ({ row: x.row, messages: x.warnings }));
+    const saved = (out.created ?? 0) + (out.updated ?? 0) + (out.markedSold ?? 0);
+    await prisma.importLog
+      .create({
+        data: {
+          dealerId: m.dealer.id,
+          actor: m.email,
+          fileName,
+          templateId: templateId && out.stage ? templateId : null,
+          status: out.error ? (saved ? "partial" : "failed") : rowErrors.length ? "partial" : "success",
+          received: out.rows?.length ?? 0,
+          created: out.created ?? 0,
+          updated: out.updated ?? 0,
+          unchanged: out.unchanged ?? 0,
+          markedSold: out.markedSold ?? 0,
+          skipped: rowErrors.length,
+          errors: rowErrors.slice(0, 500),
+          warnings: rowWarnings.slice(0, 500),
+          note: [out.error, out.missingRefused].filter(Boolean).join(" ").slice(0, 1000),
+        },
+      })
+      .catch((e) => console.error("[import] log failed", e));
+    revalidatePath("/dealer/upload");
+  }
+  return out;
+}
+
+async function runImport(dealer: { id: string; verifiedAt: Date | null }, fd: FormData, commit: boolean, file: FormDataEntryValue | null, templateId: string | null): Promise<ImportState> {
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a CSV file to upload." };
   if (file.size > 4_000_000) return { error: "That file is over 4 MB. Split it into smaller files." };
   const text = await file.text();
-  const { headers, records } = csvRecords(text);
+  let { headers, records } = csvRecords(text);
+  let templateMissing: string[] | undefined;
+  if (templateId) {
+    const t = await prisma.importTemplate.findFirst({ where: { id: templateId, dealerId: dealer.id } });
+    if (!t) return { error: "That column template wasn't found. Pick another or choose \"No template\"." };
+    const mapped = applyMapping(headers, records, cleanMapping((t.mapping ?? {}) as Record<string, unknown>));
+    ({ headers, records } = mapped);
+    if (mapped.missing.length) templateMissing = mapped.missing;
+  }
   if (!records.length) return { error: "No rows found. The first row should be column names (download the template to see them)." };
   if (records.length > MAX_ROWS) return { error: `That's ${records.length} rows; the limit is ${MAX_ROWS} per upload.` };
   if (!headers.some((h) => ["stocknumber", "stock", "stockno", "stocknum", "unitnumber", "vin", "serial", "serialnumber"].includes(h))) {
@@ -326,7 +400,7 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
     : [];
   const others: DupCandidate[] = [...existing, ...otherVins];
 
-  const out: ImportState = { stage: commit ? "done" : "preview", rows: [], created: 0, updated: 0, unchanged: 0, markedSold: 0, skipped: [], sledsMatched: 0, sledsToCheck: 0 };
+  const out: ImportState = { stage: commit ? "done" : "preview", rows: [], created: 0, updated: 0, unchanged: 0, markedSold: 0, skipped: [], sledsMatched: 0, sledsToCheck: 0, templateMissing };
   let catalog: Awaited<ReturnType<typeof getLiveCatalog>> | undefined;
   const seen = new Set<string>();
   const fileStocks = new Map<string, number>();
@@ -382,20 +456,18 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
 
     if (match) {
       seen.add(match.id);
-            // Blank cells never wipe what the dealer already has (many exports leave descriptions or specs empty).
-      const keep = <T,>(v: T, old: T) => (v === "" || v === null || (Array.isArray(v) && v.length === 0) ? old : v);
+      // Blank or missing columns never wipe what the dealer already has (many exports leave out
+      // hours, trim or descriptions): a field only changes when the file gives it a value.
+      const given = (field: string) => (ALIASES[field] ?? []).some((k) => (rec[k] ?? "").trim() !== "");
+      const fresh = toData(data);
+      const merged = Object.fromEntries(
+        Object.entries(fresh).map(([k, v]) => [k, k in ALIASES && !given(k) ? match[k as keyof typeof match] : v]),
+      ) as typeof fresh;
+      // The catalog model follows make/model; keep the old one only when those didn't change.
+      merged.modelSlug = fresh.modelSlug || (fresh.make === match.make && fresh.model === match.model ? match.modelSlug : fresh.modelSlug);
       const next = {
-        ...toData(data),
-        photos: keep(data.photos, match.photos),
+        ...merged,
         price: data.price || match.price,
-        description: keep(data.description, match.description),
-        serviceNotes: keep(data.serviceNotes, match.serviceNotes),
-        location: keep(data.location, match.location),
-        colour: keep(data.colour, match.colour),
-        vin: keep(data.vin, match.vin),
-        features: keep(data.features, match.features),
-        accessories: keep(data.accessories, match.accessories),
-        modifications: keep(data.modifications, match.modifications),
         specs: { ...(match.specs && typeof match.specs === "object" && !Array.isArray(match.specs) ? (match.specs as object) : {}), ...data.specs },
         fitment: fitment as Prisma.JsonValue,
       };
@@ -448,7 +520,12 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
   if (fd.get("markMissingSold") === "on") {
     const missing = existing.filter((l) => !seen.has(l.id) && isSearchable(l.status));
     out.missing = missing.length;
-    if (commit && missing.length) {
+    // Never take inventory down on the strength of a bad or partial file.
+    const guard = missingSoldGuard({ received: records.length, rowErrors: out.skipped!.length, live: existing.filter((l) => isSearchable(l.status)).length, missing: missing.length });
+    if (!guard.ok) {
+      out.missingRefused = guard.reason;
+      out.missing = 0;
+    } else if (commit && missing.length) {
       await prisma.listing.updateMany({ where: { id: { in: missing.map((m) => m.id) } }, data: { status: "sold", soldAt: new Date() } });
       history.push(...missing.map((m) => ({ listingId: m.id, actor: "import" as const, action: "status", fromStatus: m.status, toStatus: "sold", note: "Not in the uploaded file" })));
       out.markedSold = missing.length;
@@ -461,13 +538,34 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
   return out;
 }
 
+/** Saves a named column template: which of the dealer's column names means which Roost field. */
+export async function saveImportTemplate(_prev: SettingsState, fd: FormData): Promise<SettingsState> {
+  const { dealer } = await requireMember("edit_listings");
+  const name = String(fd.get("name") ?? "").trim().slice(0, 60);
+  if (!name) return { error: "Give the template a name, e.g. the system you export from." };
+  const mapping = cleanMapping(Object.fromEntries(FEED_FIELDS.map((f) => [f.key, String(fd.get(`map_${f.key}`) ?? "")])));
+  if (!Object.keys(mapping).length) return { error: "Fill in at least one of your column names." };
+  const count = await prisma.importTemplate.count({ where: { dealerId: dealer.id } });
+  const exists = await prisma.importTemplate.findUnique({ where: { dealerId_name: { dealerId: dealer.id, name } } });
+  if (!exists && count >= 10) return { error: "You can keep up to 10 templates. Delete one first." };
+  await prisma.importTemplate.upsert({ where: { dealerId_name: { dealerId: dealer.id, name } }, create: { dealerId: dealer.id, name, mapping }, update: { mapping } });
+  revalidatePath("/dealer/upload");
+  return { ok: exists ? `Updated "${name}".` : `Saved "${name}". Pick it when you upload.` };
+}
+
+export async function deleteImportTemplate(fd: FormData) {
+  const { dealer } = await requireMember("edit_listings");
+  await prisma.importTemplate.deleteMany({ where: { id: String(fd.get("id") ?? ""), dealerId: dealer.id } });
+  revalidatePath("/dealer/upload");
+}
+
 // ── leads ────────────────────────────────────────────────
 
 const LEAD_STATUSES = ["new", "contacted", "in_progress", "sold", "closed", "spam"] as const;
 
 /** Lead status and private notes. Only ever touches the signed-in dealer's own leads. */
 export async function setLeadStatus(fd: FormData) {
-  const dealer = await requireDealer();
+  const { dealer } = await requireMember("manage_leads");
   const id = String(fd.get("id") ?? "");
   const status = LEAD_STATUSES.find((s) => s === String(fd.get("status")));
   const notes = fd.get("notes");
@@ -475,6 +573,10 @@ export async function setLeadStatus(fd: FormData) {
     where: { id, dealerId: dealer.id },
     data: { ...(status ? { status } : {}), ...(notes !== null ? { notes: String(notes).slice(0, 5000) } : {}) },
   });
+  // First time it leaves "new" (spam doesn't count) is when the dealer responded.
+  if (status && status !== "new" && status !== "spam") {
+    await prisma.lead.updateMany({ where: { id, dealerId: dealer.id, respondedAt: null }, data: { respondedAt: new Date() } });
+  }
   const back = String(fd.get("back") ?? "");
   redirect(back.startsWith("/dealer/") ? back : "/dealer/leads");
 }
@@ -490,14 +592,13 @@ const POSTAL = /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z] ?\d[ABCEGHJ-NPRSTV-Z]\d$
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function saveDealerProfile(_prev: SettingsState, fd: FormData): Promise<SettingsState> {
-  const dealer = await requireDealer();
+  const { dealer } = await requireMember("business");
   const s = (k: string) => String(fd.get(k) ?? "").trim();
   const postal = s("postalCode").toUpperCase().replace(/\s+/g, "");
   if (!s("name")) return { error: "Dealership name is required." };
   if (!s("city")) return { error: "City is required." };
   if (!POSTAL.test(postal)) return { error: "Enter a Canadian postal code, e.g. T2P 1J9." };
   if (!CITIES.some((c) => c.name === s("nearestCity"))) return { error: "Choose the nearest city." };
-  if (s("leadEmail") && !EMAIL.test(s("leadEmail"))) return { error: "Lead email doesn't look right." };
   if (s("website") && !/^https?:\/\/\S+$/i.test(s("website"))) return { error: "Website must start with https://" };
   if (s("publicEmail") && !EMAIL.test(s("publicEmail"))) return { error: "Public email doesn't look right." };
   if (s("logoUrl") && !/^https:\/\/\S+$/i.test(s("logoUrl"))) return { error: "Logo link must start with https://" };
@@ -509,7 +610,6 @@ export async function saveDealerProfile(_prev: SettingsState, fd: FormData): Pro
       publicEmail: s("publicEmail").toLowerCase().slice(0, 200),
       logoUrl: s("logoUrl").slice(0, 500),
       hours: hours.hours,
-      tradeIns: fd.get("tradeIns") === "on",
       name: s("name").slice(0, 120),
       phone: s("phone").slice(0, 40),
       website: s("website").slice(0, 200),
@@ -518,27 +618,132 @@ export async function saveDealerProfile(_prev: SettingsState, fd: FormData): Pro
       province: s("province").slice(0, 2).toUpperCase(),
       postalCode: `${postal.slice(0, 3)} ${postal.slice(3)}`,
       nearestCity: s("nearestCity"),
-      leadEmail: s("leadEmail").toLowerCase(),
       about: s("about").slice(0, 3000),
-      financing: fd.get("financing") === "on",
-      delivery: fd.get("delivery") === "on",
     },
   });
   refreshPublic();
   return { ok: "Saved." };
 }
 
+/** Changes the signed-in person's own password (the owner login, or a staff account). */
 export async function changeDealerPassword(_prev: SettingsState, fd: FormData): Promise<SettingsState> {
-  const dealer = await requireDealer();
+  const m = await requireMember();
   const current = String(fd.get("current") ?? "");
   const next = String(fd.get("next") ?? "");
-  if (!(await verifyPassword(current, dealer.passwordHash))) return { error: "Your current password is wrong." };
+  if (!(await verifyPassword(current, m.user ? m.user.passwordHash : m.dealer.passwordHash))) return { error: "Your current password is wrong." };
   if (next.length < MIN_PASSWORD) return { error: `Use at least ${MIN_PASSWORD} characters.` };
   if (next !== String(fd.get("confirm") ?? "")) return { error: "The new passwords don't match." };
-  const updated = await prisma.dealer.update({ where: { id: dealer.id }, data: { passwordHash: await hashPassword(next) } });
   // The old session is now invalid (it was signed with the old hash); start a fresh one.
-  await startDealerSession(updated);
+  if (m.user) await startStaffSession(await prisma.dealerUser.update({ where: { id: m.user.id }, data: { passwordHash: await hashPassword(next) } }));
+  else await startDealerSession(await prisma.dealer.update({ where: { id: m.dealer.id }, data: { passwordHash: await hashPassword(next) } }));
   return { ok: "Password changed." };
+}
+
+/** Lead email recipients and defaults for new listings (owners and managers). */
+export async function saveDealerPreferences(_prev: SettingsState, fd: FormData): Promise<SettingsState> {
+  const { dealer } = await requireMember("preferences");
+  const leadEmail = String(fd.get("leadEmail") ?? "").trim().toLowerCase();
+  const cc = [...new Set(String(fd.get("leadCc") ?? "").split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))];
+  if (leadEmail && !EMAIL.test(leadEmail)) return { error: "Lead email doesn't look right." };
+  const bad = cc.find((e) => !EMAIL.test(e));
+  if (bad) return { error: `"${bad}" doesn't look like an email address.` };
+  if (cc.length > 5) return { error: "Add up to 5 extra recipients." };
+  const priceType = fd.get("defaultPriceType") === "fixed" ? "fixed" : "negotiable";
+  await prisma.dealer.update({
+    where: { id: dealer.id },
+    data: {
+      leadEmail,
+      leadCc: cc.filter((e) => e !== (leadEmail || dealer.email)),
+      defaultPriceType: priceType,
+      financing: fd.get("financing") === "on",
+      delivery: fd.get("delivery") === "on",
+      tradeIns: fd.get("tradeIns") === "on",
+    },
+  });
+  refreshPublic();
+  return { ok: "Saved." };
+}
+
+// ── locations (owner) ────────────────────────────────────
+
+export async function addLocation(_prev: SettingsState, fd: FormData): Promise<SettingsState> {
+  const { dealer } = await requireMember("business");
+  const s = (k: string) => String(fd.get(k) ?? "").trim();
+  if (!s("name") || !s("city")) return { error: "Give the location a name and city." };
+  const province = s("province").toUpperCase();
+  if (!/^[A-Z]{2}$/.test(province)) return { error: "Pick a province." };
+  const postal = s("postalCode").toUpperCase().replace(/\s+/g, "");
+  if (postal && !POSTAL.test(postal)) return { error: "Enter a Canadian postal code, e.g. T2P 1J9." };
+  if ((await prisma.dealerLocation.count({ where: { dealerId: dealer.id } })) >= 20) return { error: "You can add up to 20 locations." };
+  await prisma.dealerLocation.create({
+    data: { dealerId: dealer.id, name: s("name").slice(0, 80), street: s("street").slice(0, 200), city: s("city").slice(0, 80), province, postalCode: postal ? `${postal.slice(0, 3)} ${postal.slice(3)}` : "", phone: s("phone").slice(0, 40) },
+  });
+  revalidatePath("/dealer/settings");
+  return { ok: "Location added." };
+}
+
+export async function removeLocation(fd: FormData) {
+  const { dealer } = await requireMember("business");
+  // Listings at this location fall back to the main address (onDelete: SetNull).
+  await prisma.dealerLocation.deleteMany({ where: { id: String(fd.get("id") ?? ""), dealerId: dealer.id } });
+  refreshPublic();
+  redirect("/dealer/settings?removed=1#locations");
+}
+
+// ── team (owners and managers) ───────────────────────────
+
+export interface TeamState {
+  ok?: string;
+  error?: string;
+  /** Shown once, so the owner/manager can pass it on. Never stored in plain text. */
+  tempPassword?: string;
+  forEmail?: string;
+}
+
+const isRole = (r: string): r is Role => ["manager", "salesperson", "inventory", "read_only"].includes(r);
+
+export async function addStaff(_prev: TeamState, fd: FormData): Promise<TeamState> {
+  const m = await requireMember("manage_staff");
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const name = String(fd.get("name") ?? "").trim().slice(0, 80);
+  const role = String(fd.get("role") ?? "");
+  if (!EMAIL.test(email)) return { error: "Enter their work email." };
+  if (!isRole(role) || !assignableRoles(m.role).includes(role)) return { error: "You can't give that role." };
+  if ((await prisma.dealer.findUnique({ where: { email } })) || (await prisma.dealerUser.findUnique({ where: { email } }))) {
+    return { error: "That email already has a Roost dealer login." };
+  }
+  if ((await prisma.dealerUser.count({ where: { dealerId: m.dealer.id } })) >= 50) return { error: "Up to 50 staff accounts per dealership." };
+  const pw = tempPassword();
+  await prisma.dealerUser.create({ data: { dealerId: m.dealer.id, email, name, role, passwordHash: await hashPassword(pw) } });
+  revalidatePath("/dealer/team");
+  return { ok: `Added ${email}.`, tempPassword: pw, forEmail: email };
+}
+
+/** Change role, pause/unpause, reset password, or remove a staff account. */
+export async function updateStaff(_prev: TeamState, fd: FormData): Promise<TeamState> {
+  const m = await requireMember("manage_staff");
+  const id = String(fd.get("id") ?? "");
+  const op = String(fd.get("op") ?? "");
+  const target = await prisma.dealerUser.findFirst({ where: { id, dealerId: m.dealer.id } });
+  if (!target) return { error: "That person isn't on your team." };
+  if (m.user?.id === target.id) return { error: "You can't change your own access. Ask the owner." };
+  if (!canManage(m.role, target.role)) return { error: "Only the owner can change a manager." };
+  if (op === "role") {
+    const role = String(fd.get("role") ?? "");
+    if (!isRole(role) || !assignableRoles(m.role).includes(role)) return { error: "You can't give that role." };
+    await prisma.dealerUser.update({ where: { id }, data: { role } });
+  } else if (op === "pause" || op === "unpause") {
+    await prisma.dealerUser.update({ where: { id }, data: { active: op === "unpause" } });
+  } else if (op === "reset") {
+    const pw = tempPassword();
+    await prisma.dealerUser.update({ where: { id }, data: { passwordHash: await hashPassword(pw) } });
+    revalidatePath("/dealer/team");
+    return { ok: "Password reset. Their old password and sessions stop working.", tempPassword: pw, forEmail: target.email };
+  } else if (op === "remove") {
+    await prisma.dealerUser.delete({ where: { id } });
+  } else return { error: "Unknown change." };
+  revalidatePath("/dealer/team");
+  return { ok: "Saved." };
 }
 
 /** Used by the login page to skip the form when already signed in. */

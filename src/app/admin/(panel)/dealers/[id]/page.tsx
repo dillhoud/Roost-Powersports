@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { roleLabel } from "@/lib/dealer-roles";
 import { notFound, redirect } from "next/navigation";
 import { hasDb, prisma } from "@/lib/db";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -29,10 +30,12 @@ export default async function AdminDealer({ params, searchParams }: Props) {
 
   const d = await prisma.dealer.findUnique({ where: { id } });
   if (!d) notFound();
-  const [live, total, leads] = await Promise.all([
+  const [live, total, leads, staff, imports] = await Promise.all([
     prisma.listing.count({ where: { dealerId: id, status: { in: ["published", "pending_sale"] } } }),
     prisma.listing.count({ where: { dealerId: id } }),
     prisma.lead.count({ where: { dealerId: id } }),
+    prisma.dealerUser.findMany({ where: { dealerId: id }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, role: true, active: true } }),
+    prisma.importLog.findMany({ where: { dealerId: id }, orderBy: { createdAt: "desc" }, take: 8 }),
   ]);
 
   return (
@@ -43,7 +46,8 @@ export default async function AdminDealer({ params, searchParams }: Props) {
         <p className="mt-1 text-sm text-zinc-500">
           {live} live of {total} units · {leads} leads · last login {d.lastLoginAt ? d.lastLoginAt.toISOString().slice(0, 10) : "never"} ·{" "}
           <Link href={`/dealers/${d.slug}`} className="text-brand-400 hover:underline">public page ↗</Link> ·{" "}
-          <Link href={`/admin/leads?dealer=${d.id}`} className="text-brand-400 hover:underline">their leads</Link>
+          <Link href={`/admin/leads?dealer=${d.id}`} className="text-brand-400 hover:underline">their leads</Link> ·{" "}
+          <Link href={`/admin/analytics/dealers/${d.id}`} className="text-brand-400 hover:underline">analytics</Link>
         </p>
       </div>
       <section className="card space-y-4 p-6">
@@ -102,6 +106,33 @@ export default async function AdminDealer({ params, searchParams }: Props) {
           <p className="text-sm text-zinc-500">Dealer forgot it? Make a new one to send them.</p>
         </div>
         <ResetPassword id={d.id} />
+      </section>
+      <section className="card p-6 text-sm">
+        <h2 className="font-semibold text-white">Staff logins</h2>
+        {staff.length ? (
+          <ul className="mt-2 space-y-1 text-zinc-300">
+            {staff.map((u) => <li key={u.id}>{u.name || u.email} <span className="text-zinc-500">· {u.email} · {roleLabel(u.role)}{u.active ? "" : " · paused"}</span></li>)}
+          </ul>
+        ) : (
+          <p className="mt-1 text-zinc-500">Only the dealership login. The owner adds staff under Team.</p>
+        )}
+      </section>
+      <section className="card p-6 text-sm">
+        <h2 className="font-semibold text-white">Recent imports</h2>
+        {imports.length ? (
+          <ul className="mt-2 divide-y divide-carbon-800">
+            {imports.map((l) => (
+              <li key={l.id} className="py-2">
+                <span className={l.status === "failed" ? "text-red-300" : l.status === "partial" ? "text-amber-300" : "text-emerald-300"}>{l.status}</span>{" "}
+                <span className="text-zinc-400">{l.fileName} · {l.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC · {l.actor}</span>
+                <div className="text-xs text-zinc-500">{l.received} rows · {l.created} new · {l.updated} updated · {l.markedSold} marked sold · {l.skipped} with errors</div>
+                {l.note && <div className="text-xs text-amber-300">{l.note}</div>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-zinc-500">No spreadsheet imports yet.</p>
+        )}
       </section>
       <form action={deleteDealer}>
         <input type="hidden" name="id" value={d.id} />

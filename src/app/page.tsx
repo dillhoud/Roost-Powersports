@@ -6,6 +6,7 @@ import { getIssues, getPromos } from "@/lib/content";
 import { liveListings, CITIES, DEAL_RATINGS, type Listing } from "@/lib/listings";
 import { getInventory } from "@/lib/inventory";
 import { allResearch } from "@/lib/research";
+import { FeaturedStrip } from "@/components/FeaturedStrip";
 import { daysUntil, num, shortDate, cad } from "@/lib/format";
 
 const SHORT: Record<Category, string> = { atv: "ATV", sxs: "SXS", snowmobile: "Snow", motorcycle: "Moto" };
@@ -18,8 +19,9 @@ export default async function Home() {
   const listings = liveListings(await getInventory());
   const cleanUsed = listings.filter((l) => l.condition === "used" && l.titleStatus === "Clean" && l.deal !== null && l.savings > 0);
   const bySavingsPct = [...cleanUsed].sort((a, b) => b.savings / b.marketValue - a.savings / a.marketValue);
-  // An admin-featured unit takes the spotlight; otherwise the biggest saving.
-  const featured = listings.find((l) => l.featured) ?? bySavingsPct[0];
+  // Units in the homepage placement get their own labelled row; the hero spotlight stays organic.
+  const homeFeatured = listings.filter((l) => l.featuredIn?.includes("home")).slice(0, 4);
+  const featured = bySavingsPct[0];
   // One deal per category so the row isn't all side-by-sides.
   const deals = CATEGORIES.map((c) => bySavingsPct.find((l) => l.model.category === c.id && l.id !== featured?.id)).filter(Boolean) as Listing[];
   // Recalls and bulletins first, then the most serious owner-reported problems.
@@ -129,6 +131,12 @@ export default async function Home() {
           })}
         </div>
       </section>
+
+      {homeFeatured.length > 0 && (
+        <div className="mx-auto max-w-7xl px-4 pt-14">
+          <FeaturedStrip listings={homeFeatured} placement="home" />
+        </div>
+      )}
 
       {/* ── Deals ────────────────────────────────────────── */}
       {deals.length > 0 && (
@@ -328,7 +336,7 @@ function FeaturedDeal({ l }: { l: Listing }) {
     <Link href={`/listings/${l.id}`} className="group relative grid grid-cols-[1fr_auto] items-center gap-4 rounded-sm border border-carbon-700 bg-carbon-900/90 p-5 backdrop-blur transition hover:border-carbon-600">
       <div className="min-w-0">
         <div className="flex items-center gap-3 whitespace-nowrap">
-          <span className="eyebrow text-zinc-500">{l.featured ? "Featured" : "Lowest vs similar listings"}</span>
+          <span className="eyebrow text-zinc-500">Lowest vs similar listings</span>
           <span className="hidden text-[11px] font-bold uppercase tracking-wider text-emerald-400 sm:inline">{dealLabel(l)}</span>
         </div>
         <div className="font-display mt-2 text-xl font-bold sm:truncate sm:text-2xl uppercase italic leading-none text-white">

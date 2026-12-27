@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { submitContact, type FormState } from "@/app/feedback/actions";
 import { CONTACT_TOPICS } from "@/lib/report-reasons";
 
-export function ContactForm() {
+export function ContactForm({ topic = "buyer" }: { topic?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitContact, {});
   if (state.ok) {
     return (
@@ -22,7 +22,7 @@ export function ContactForm() {
       </div>
       <label className="block">
         <span className="label">About</span>
-        <select name="topic" className="field" defaultValue="buyer">
+        <select name="topic" className="field" defaultValue={topic}>
           {CONTACT_TOPICS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
         </select>
       </label>

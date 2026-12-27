@@ -20,6 +20,7 @@ const PAGES: [string, MetadataRoute.Sitemap[number]["changeFrequency"], number][
   ["/value", "monthly", 0.6],
   ["/dealers", "weekly", 0.6],
   ["/dealers/join", "monthly", 0.5],
+  ["/dealers/plans", "monthly", 0.4],
   ["/about", "yearly", 0.3],
   ["/contact", "yearly", 0.3],
   ["/terms", "yearly", 0.2],

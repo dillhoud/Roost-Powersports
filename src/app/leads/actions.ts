@@ -7,6 +7,7 @@ import { cad } from "@/lib/format";
 import { parseLead, CONTACT_METHODS } from "@/lib/lead-input";
 import { throttled } from "@/lib/throttle";
 import { recordEvent } from "@/lib/analytics";
+import { leadSource } from "@/lib/lead-source";
 
 export interface LeadState {
   ok?: boolean;
@@ -69,6 +70,7 @@ export async function submitLead(_prev: LeadState, fd: FormData): Promise<LeadSt
         tradeIn: d.tradeIn,
         consentAt: new Date(),
         submissionKey: key,
+        source: leadSource(fd.get("src")),
       },
     });
   } catch (e) {
@@ -76,12 +78,13 @@ export async function submitLead(_prev: LeadState, fd: FormData): Promise<LeadSt
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return { ok: true, duplicate: true, via };
     throw e;
   }
-  await recordEvent("lead_submit", { listingId: listing.id, dealerId: listing.dealerId, path: `/listings/${listing.id}` });
+  await recordEvent("lead_submit", { listingId: listing.id, dealerId: listing.dealerId, path: `/listings/${listing.id}`, props: { source: leadSource(fd.get("src")) } });
 
   const title = `${listing.year} ${listing.make} ${listing.model} ${listing.trim}`.trim();
   const price = listing.salePrice ?? listing.price;
   const emailed = await sendEmail({
-    to: listing.dealer.leadEmail || listing.dealer.email,
+    // The lead email (or login email) plus any extra recipients the dealer set in Settings.
+    to: [...new Set([listing.dealer.leadEmail || listing.dealer.email, ...listing.dealer.leadCc])],
     replyTo: d.email,
     subject: `New lead: ${title} — ${d.name}`,
     text: [

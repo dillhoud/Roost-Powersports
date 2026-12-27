@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { LeadStatus, Prisma } from "@prisma/client";
-import { requireDealer } from "@/lib/dealer-auth";
+import { requireMember } from "@/lib/dealer-auth";
+import { can } from "@/lib/dealer-roles";
 import { prisma } from "@/lib/db";
 import { cad } from "@/lib/format";
 import { setLeadStatus } from "../../actions";
@@ -18,7 +19,9 @@ const STYLE = Object.fromEntries(STATUSES.map(([k, , c]) => [k, c])) as Record<L
 const VIA: Record<string, string> = { email: "Email", phone: "Phone call", text: "Text message" };
 
 export default async function DealerLeads({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
-  const dealer = await requireDealer();
+  const m = await requireMember("view_leads");
+  const dealer = m.dealer;
+  const canWork = can(m.role, "manage_leads");
   const sp = await searchParams;
   const status = STATUSES.find(([k]) => k === sp.status)?.[0];
   const q = (sp.q ?? "").trim();
@@ -42,12 +45,15 @@ export default async function DealerLeads({ searchParams }: { searchParams: Prom
   const count = (s?: LeadStatus) => counts.filter((c) => (s ? c.status === s : c.status !== "spam")).reduce((n, c) => n + c._count, 0);
   const back = `/dealer/leads${status || q ? `?${new URLSearchParams({ ...(status ? { status } : {}), ...(q ? { q } : {}) })}` : ""}`;
   const emailNote = process.env.RESEND_API_KEY
-    ? `New leads are also emailed to ${dealer.leadEmail || dealer.email}.`
+    ? `New leads are also emailed to ${[dealer.leadEmail || dealer.email, ...dealer.leadCc].join(", ")}.`
     : "Check here for new leads. Email alerts are being set up.";
 
   return (
     <div>
-      <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">Leads</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">Leads</h1>
+        <a href={`/dealer/leads/export${status ? `?status=${status}` : ""}`} className="btn-ghost !px-3 !py-2 text-xs">Download CSV</a>
+      </div>
       <p className="mt-1 text-sm text-zinc-500">{emailNote} Reply quickly: most buyers contact two or three dealers.</p>
 
       <nav className="-mx-4 mt-6 flex gap-1 overflow-x-auto border-b border-carbon-800 px-4 sm:mx-0 sm:px-0" aria-label="Lead status">
@@ -105,6 +111,7 @@ export default async function DealerLeads({ searchParams }: { searchParams: Prom
                 {l.wantsFinancing && <span className="chip border-emerald-500/30 text-emerald-300">Wants financing</span>}
                 {(l.wantsTradeIn || l.tradeIn) && <span className="chip">Trade-in{l.tradeIn ? `: ${l.tradeIn}` : ""}</span>}
               </div>
+              {canWork && (
               <div className="mt-4 grid gap-3 border-t border-carbon-800 pt-3 md:grid-cols-[minmax(0,1fr)_auto]">
                 <form action={setLeadStatus} className="flex flex-col gap-2 sm:flex-row sm:items-start">
                   <input type="hidden" name="id" value={l.id} />
@@ -124,6 +131,7 @@ export default async function DealerLeads({ searchParams }: { searchParams: Prom
                   ))}
                 </div>
               </div>
+              )}
             </article>
           );
         })}

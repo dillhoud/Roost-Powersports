@@ -178,7 +178,7 @@ export async function ListingCompare({ ids }: { ids: string[] }) {
                       <div className="relative h-24 overflow-hidden rounded-sm bg-carbon-950">
                         {l.photos[0] ? <Photo src={l.photos[0]} alt="" sizes="200px" className="object-cover" /> : <VehicleArt category={l.model.category} className="h-24" />}
                       </div>
-                      <Link href={`/listings/${l.id}`} className="mt-2 block font-semibold leading-tight text-white hover:text-brand-400">{l.year} {l.model.make} {l.model.model} {l.trim}</Link>
+                      <Link href={`/listings/${l.id}?src=compare`} className="mt-2 block font-semibold leading-tight text-white hover:text-brand-400">{l.year} {l.model.make} {l.model.model} {l.trim}</Link>
                       <Link href={href(ls.filter((x) => x.id !== l.id).map((x) => x.id))} className="mt-1 inline-block text-xs text-zinc-500 hover:text-white">✕ Remove</Link>
                     </th>
                   ))}

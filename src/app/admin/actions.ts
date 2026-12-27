@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import type { ListingStatus } from "@prisma/client";
 import { completeness } from "@/lib/listing-completeness";
 import { logEvent } from "@/lib/listing-events";
+import { endPlacements } from "@/lib/featured";
+import { isPlacement, scheduleError } from "@/lib/featured-rules";
 import { STATUSES, isSearchable } from "@/lib/listing-status";
 import { redirect } from "next/navigation";
 import { CATALOG, CATEGORIES } from "@/data/catalog";
@@ -240,15 +242,16 @@ export async function addBrandSources() {
 
 // ── moderation ───────────────────────────────────────────
 
-/** Hide/unhide or feature/unfeature one listing. */
+/** Hide/unhide one listing. Hiding ends any featured placement. */
 export async function setListingFlag(fd: FormData) {
   await guard();
   const id = str(fd, "id");
   const flag = str(fd, "flag");
   const on = str(fd, "on") === "1";
-  if (flag !== "hidden" && flag !== "featured") return;
+  if (flag !== "hidden") return;
   await prisma.listing.update({ where: { id }, data: { [flag]: on } });
   if (flag === "hidden") await logEvent(id, "admin", on ? "hidden" : "unhidden");
+  if (flag === "hidden" && on) await endPlacements([id], "Hidden by Roost");
   // Hiding a listing settles its open reports.
   if (flag === "hidden" && on) await prisma.report.updateMany({ where: { listingId: id, status: { in: ["new", "under_review"] } }, data: { status: "resolved" } });
   refreshPublicPages();
@@ -355,4 +358,46 @@ export async function saveResearch(fd: FormData) {
   await prisma.researchPage.upsert({ where: { slug }, create: { slug, ...data }, update: data });
   refreshPublicPages();
   redirect(`${back}?saved=1`);
+}
+
+// ── featured placements ──────────────────────────────────
+
+/** Schedule a listing into one or more placements. Start can be now or later; end is optional. */
+export async function scheduleFeature(fd: FormData) {
+  await guard();
+  const listingId = str(fd, "listingId");
+  const back = `/admin/featured?listing=${encodeURIComponent(listingId)}`;
+  const placements = fd.getAll("placement").map(String).filter(isPlacement);
+  if (!placements.length) fail(back, "Pick at least one placement");
+  const listing = await prisma.listing.findUnique({ where: { id: listingId }, include: { dealer: true } });
+  if (!listing) fail("/admin/featured", "That listing doesn't exist");
+  // Dates from <input type="date"> are taken as midnight UTC. Blank start = now.
+  const startsAt = str(fd, "startsAt") ? new Date(`${str(fd, "startsAt")}T00:00:00Z`) : new Date();
+  const endsAt = str(fd, "endsAt") ? new Date(`${str(fd, "endsAt")}T00:00:00Z`) : null;
+  const err = scheduleError({ startsAt, endsAt, status: listing.status, hidden: listing.hidden || !listing.dealer.active });
+  if (err) fail(back, err);
+  await prisma.featuredPlacement.createMany({ data: placements.map((placement) => ({ listingId, dealerId: listing.dealerId, placement, startsAt, endsAt })) });
+  refreshPublicPages();
+  redirect(`/admin/featured?msg=${encodeURIComponent("Scheduled.")}`);
+}
+
+/** Change a placement's end date (or clear it). */
+export async function setFeatureEnd(fd: FormData) {
+  await guard();
+  const id = str(fd, "id");
+  const p = await prisma.featuredPlacement.findUnique({ where: { id } });
+  if (!p || p.endedAt) fail("/admin/featured", "That placement has already ended");
+  const endsAt = str(fd, "endsAt") ? new Date(`${str(fd, "endsAt")}T00:00:00Z`) : null;
+  if (endsAt && (Number.isNaN(endsAt.getTime()) || endsAt <= p.startsAt)) fail("/admin/featured", "The end date must be after the start date");
+  await prisma.featuredPlacement.update({ where: { id }, data: { endsAt } });
+  refreshPublicPages();
+  redirect(`/admin/featured?msg=${encodeURIComponent("End date saved.")}`);
+}
+
+/** End a placement now (or cancel a scheduled one). */
+export async function removeFeature(fd: FormData) {
+  await guard();
+  await prisma.featuredPlacement.updateMany({ where: { id: str(fd, "id"), endedAt: null }, data: { endedAt: new Date(), endedReason: "Removed by Roost" } });
+  refreshPublicPages();
+  redirect(`/admin/featured?msg=${encodeURIComponent("Removed.")}`);
 }

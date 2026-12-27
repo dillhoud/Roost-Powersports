@@ -1,9 +1,25 @@
-import { requireDealer } from "@/lib/dealer-auth";
+import { requireMember } from "@/lib/dealer-auth";
+import { prisma } from "@/lib/db";
+import { FEED_FIELDS } from "@/lib/inventory-feed";
 import { TEMPLATE_COLUMNS } from "@/lib/listing-input";
+import { deleteImportTemplate } from "../../actions";
+import { TemplateForm } from "./TemplateForm";
 import { UploadForm } from "./UploadForm";
 
+const STATUS: Record<string, [string, string]> = {
+  success: ["Imported", "text-emerald-300"],
+  partial: ["Some rows skipped", "text-amber-300"],
+  failed: ["Failed", "text-red-300"],
+};
+type RowMsg = { row: number; messages: string[] };
+
 export default async function UploadPage() {
-  await requireDealer();
+  const { dealer } = await requireMember("edit_listings");
+  const [templates, logs] = await Promise.all([
+    prisma.importTemplate.findMany({ where: { dealerId: dealer.id }, orderBy: { name: "asc" } }),
+    prisma.importLog.findMany({ where: { dealerId: dealer.id }, orderBy: { createdAt: "desc" }, take: 20 }),
+  ]);
+  const label = (k: string) => FEED_FIELDS.find((f) => f.key === k)?.label ?? k;
   return (
     <div className="max-w-4xl space-y-6">
       <div>
@@ -15,7 +31,71 @@ export default async function UploadPage() {
         </p>
       </div>
 
-      <UploadForm />
+      <UploadForm templates={templates.map((t) => ({ id: t.id, name: t.name }))} />
+
+      <section className="card p-6 text-sm">
+        <h2 className="font-semibold text-white">Import history</h2>
+        {logs.length ? (
+          <ul className="mt-3 divide-y divide-carbon-800">
+            {logs.map((l) => {
+              const [word, tone] = STATUS[l.status] ?? [l.status, "text-zinc-300"];
+              const errs = (Array.isArray(l.errors) ? l.errors : []) as RowMsg[];
+              const warns = (Array.isArray(l.warnings) ? l.warnings : []) as RowMsg[];
+              return (
+                <li key={l.id} className="py-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <span><b className={tone}>{word}</b> <span className="text-zinc-400">{l.fileName || "file"}</span></span>
+                    <time className="text-xs text-zinc-500" dateTime={l.createdAt.toISOString()}>{l.createdAt.toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Edmonton" })}{l.actor ? ` · ${l.actor}` : ""}</time>
+                  </div>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    {l.received} rows · {l.created} new · {l.updated} updated · {l.unchanged} unchanged · {l.markedSold} marked sold · {l.skipped} with errors · {warns.length} with warnings
+                  </p>
+                  {l.note && <p className="mt-1 text-xs text-amber-300">{l.note}</p>}
+                  {(errs.length > 0 || warns.length > 0) && (
+                    <details className="mt-1 text-xs">
+                      <summary className="cursor-pointer text-zinc-500 hover:text-zinc-300">Row details</summary>
+                      <ul className="mt-1 space-y-0.5">
+                        {errs.slice(0, 50).map((e) => <li key={`e${e.row}`} className="text-red-300">Row {e.row}: {e.messages.join(" ")}</li>)}
+                        {warns.slice(0, 50).map((w) => <li key={`w${w.row}`} className="text-amber-200/80">Row {w.row}: {w.messages.join(" ")}</li>)}
+                      </ul>
+                    </details>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-2 text-zinc-500">No imports yet. Checking a file doesn&apos;t count; importing does.</p>
+        )}
+      </section>
+
+      <section className="card p-6 text-sm">
+        <h2 className="font-semibold text-white">Column templates</h2>
+        <p className="mt-1 text-zinc-400">If your dealer system names columns differently (e.g. <i>Unit No</i> for Stock #), save a template once and pick it when you upload.</p>
+        {templates.length > 0 && (
+          <ul className="mt-3 divide-y divide-carbon-800">
+            {templates.map((t) => {
+              const mapping = (t.mapping ?? {}) as Record<string, string>;
+              return (
+                <li key={t.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
+                  <div>
+                    <b className="text-zinc-200">{t.name}</b>
+                    <p className="text-xs text-zinc-500">{Object.entries(mapping).map(([k, v]) => `${v} → ${label(k)}`).join(" · ")}</p>
+                  </div>
+                  <form action={deleteImportTemplate}>
+                    <input type="hidden" name="id" value={t.id} />
+                    <button className="text-xs text-zinc-500 underline hover:text-white">Delete</button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <details className="mt-3">
+          <summary className="cursor-pointer font-semibold text-brand-400">{templates.length ? "Add or update a template" : "Create a template"}</summary>
+          <div className="mt-3"><TemplateForm /></div>
+        </details>
+      </section>
 
       <section className="card p-6 text-sm text-zinc-400">
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -53,7 +53,7 @@ export function ListingCard({ l, distance, saved }: { l: Listing; distance?: num
           </div>
         )}
         <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
-          {l.featured && <span className="chip border-brand-500 bg-brand-500 text-white">Featured</span>}
+          {l.featured && <span className="chip border-brand-500 bg-brand-500 text-white" title="Featured Dealer Inventory: placement arranged by the dealer">Featured</span>}
           {l.status === "pending_sale" && <span className="chip border-amber-500/40 bg-amber-500/10 text-amber-300">Sale pending</span>}
           {l.owners === 1 && <span className="chip">1 owner</span>}
           {l.condition === "used" && l.serviceRecords === "full" && <span className="chip">Service records</span>}

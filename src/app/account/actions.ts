@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { recordEvent } from "@/lib/analytics";
 import { hasDb, prisma } from "@/lib/db";
 import { sendEmail, siteUrl } from "@/lib/email";
 import { isEmail } from "@/lib/lead-input";
@@ -68,11 +69,12 @@ export async function setSaved(listingId: string, save: boolean): Promise<{ save
   const l = await prisma.listing.findFirst({ where: { id: listingId, hidden: false, status: { in: PUBLIC_PAGE }, dealer: { active: true } } });
   if (!l) return { error: "This listing isn't available to save." };
   if ((await prisma.savedListing.count({ where: { buyerId: buyer.id } })) >= 200) return { error: "You've saved 200 listings. Remove some to save more." };
-  await prisma.savedListing.upsert({
-    where: { buyerId_listingId: { buyerId: buyer.id, listingId } },
-    create: { buyerId: buyer.id, listingId, title: `${l.year} ${l.make} ${l.model} ${l.trim}`.trim(), savedPrice: l.salePrice ?? l.price },
-    update: {},
-  });
+  const already = await prisma.savedListing.findUnique({ where: { buyerId_listingId: { buyerId: buyer.id, listingId } }, select: { id: true } });
+  if (!already) {
+    await prisma.savedListing.create({ data: { buyerId: buyer.id, listingId, title: `${l.year} ${l.make} ${l.model} ${l.trim}`.trim(), savedPrice: l.salePrice ?? l.price } }).catch(() => null);
+    // Counted for the dealer's analytics (one per buyer per listing; re-saving later counts again).
+    await recordEvent("listing_save", { listingId, dealerId: l.dealerId, path: `/listings/${listingId}` });
+  }
   revalidatePath("/account");
   return { saved: true };
 }

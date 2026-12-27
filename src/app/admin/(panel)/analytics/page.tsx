@@ -28,6 +28,7 @@ export default async function AdminAnalytics({ searchParams }: { searchParams: P
   for (const r of filterRows) for (const k of ((r.props as { added?: string[] })?.added ?? [])) filterCounts.set(k, (filterCounts.get(k) ?? 0) + 1);
   const topFilters = [...filterCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
 
+  const allDealers = await prisma.dealer.findMany({ select: { id: true, name: true, city: true, province: true }, orderBy: { name: "asc" } });
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -39,6 +40,13 @@ export default async function AdminAnalytics({ searchParams }: { searchParams: P
           {[7, 30].map((d) => <Link key={d} href={`/admin/analytics?days=${d}`} className={`chip ${d === days ? "border-brand-500 text-white" : ""}`}>Last {d} days</Link>)}
         </div>
       </div>
+      <details className="card p-4 text-sm">
+        <summary className="cursor-pointer font-semibold text-white">Analytics for one dealer ({allDealers.length})</summary>
+        <p className="mt-1 text-xs text-zinc-500">The same page each dealer sees in their portal.</p>
+        <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+          {allDealers.map((d) => <li key={d.id}><Link href={`/admin/analytics/dealers/${d.id}`} className="text-zinc-300 hover:text-brand-400">{d.name}</Link> <span className="text-xs text-zinc-600">{d.city}, {d.province}</span></li>)}
+        </ul>
+      </details>
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {(Object.keys(EVENT_LABEL) as EventName[]).map((n) => {
           const c = count(now, n), p = count(before, n);

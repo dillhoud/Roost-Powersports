@@ -2,7 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import type { Dealer } from "@prisma/client";
+import type { Dealer, DealerUser } from "@prisma/client";
+import { can, type Permission, type Role } from "./dealer-roles";
 import { hasDb, prisma } from "./db";
 import { sessionSignature, signaturesMatch } from "./passwords";
 
@@ -26,9 +27,20 @@ function key() {
   return process.env.SESSION_SECRET || `roost-dealer:${process.env.ADMIN_PASSWORD}`;
 }
 
+/** Staff sessions use "u-<userId>" where the owner's session uses the dealer id. */
+const STAFF = "u-";
+
 export async function startDealerSession(d: Pick<Dealer, "id" | "passwordHash">) {
+  await setSession(d.id, d.passwordHash);
+}
+
+export async function startStaffSession(u: Pick<DealerUser, "id" | "passwordHash">) {
+  await setSession(`${STAFF}${u.id}`, u.passwordHash);
+}
+
+async function setSession(id: string, hash: string | null) {
   const exp = Math.floor(Date.now() / 1000) + MAX_AGE;
-  (await cookies()).set(COOKIE, `${d.id}.${exp}.${sessionSignature(key(), d.id, exp, d.passwordHash ?? "")}`, {
+  (await cookies()).set(COOKIE, `${id}.${exp}.${sessionSignature(key(), id, exp, hash ?? "")}`, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -44,22 +56,52 @@ export async function endDealerSession() {
   jar.delete(DEALER_HINT_COOKIE);
 }
 
-/** The logged-in dealer, or null. Cached per request. */
-export const currentDealer = cache(async (): Promise<Dealer | null> => {
+/** Who is signed in to the dealer portal: the dealership, their role, and (for staff) their account. */
+export interface Member {
+  dealer: Dealer;
+  role: Role;
+  /** null for the dealership's own (owner) login */
+  user: DealerUser | null;
+  name: string;
+  email: string;
+}
+
+/** The signed-in dealer portal user, or null. Cached per request. */
+export const currentMember = cache(async (): Promise<Member | null> => {
   if (!dealerLoginEnabled()) return null;
   const raw = (await cookies()).get(COOKIE)?.value;
   if (!raw) return null;
   const [id, expStr, sig] = raw.split(".");
   const exp = Number(expStr);
   if (!id || !sig || !(exp > Date.now() / 1000)) return null;
+  if (id.startsWith(STAFF)) {
+    const user = await prisma.dealerUser.findUnique({ where: { id: id.slice(STAFF.length) }, include: { dealer: true } });
+    if (!user || !user.active || !user.passwordHash || !user.dealer.active) return null;
+    if (!signaturesMatch(sessionSignature(key(), id, exp, user.passwordHash), sig)) return null;
+    const { dealer, ...rest } = user;
+    return { dealer, role: user.role, user: rest, name: user.name || user.email, email: user.email };
+  }
   const dealer = await prisma.dealer.findUnique({ where: { id } });
   if (!dealer || !dealer.active || !dealer.passwordHash) return null;
-  return signaturesMatch(sessionSignature(key(), id, exp, dealer.passwordHash), sig) ? dealer : null;
+  if (!signaturesMatch(sessionSignature(key(), id, exp, dealer.passwordHash), sig)) return null;
+  return { dealer, role: "owner", user: null, name: dealer.name, email: dealer.email };
 });
 
-/** Call at the top of every dealer page AND every dealer server action. */
+/** The signed-in dealership (any role), or null. */
+export const currentDealer = cache(async (): Promise<Dealer | null> => (await currentMember())?.dealer ?? null);
+
+/** Call at the top of every dealer page AND every dealer server action. Any role. */
 export async function requireDealer(): Promise<Dealer> {
-  const d = await currentDealer();
-  if (!d) redirect("/dealer/login");
-  return d;
+  return (await requireMember()).dealer;
+}
+
+/**
+ * Signed-in portal user who has `perm` (if given). Pages and actions without the permission are
+ * sent to the dashboard with a notice; the server check is what protects the data.
+ */
+export async function requireMember(perm?: Permission): Promise<Member> {
+  const m = await currentMember();
+  if (!m) redirect("/dealer/login");
+  if (perm && !can(m.role, perm)) redirect(`/dealer?denied=${perm}`);
+  return m;
 }
