@@ -1,6 +1,7 @@
 import type { ListingFitment } from "./fitment/listing-fitment";
 import { CATALOG, type Category, type VehicleModel, getModel } from "@/data/catalog";
 import { between, hash, mulberry32, pick } from "./random";
+import type { MarketPosition } from "./price-intel";
 
 export const CURRENT_YEAR = 2026;
 
@@ -81,11 +82,13 @@ export interface Listing {
   year: number;
   condition: "new" | "used";
   price: number;
-  /** Estimated market value. Equals the price when the model isn't in the research catalog (deal is then null). */
+  /** Median asking price of comparable listings; equals the price when there aren't enough (deal is then null). */
   marketValue: number;
-  /** null when we can't rate it: the model isn't in the research catalog. */
+  /** null when there aren't enough comparable listings to place it. */
   deal: DealRating | null;
-  savings: number; // marketValue - price (positive = under market)
+  savings: number; // marketValue - price (positive = below the median asking price)
+  /** Comparable-listing check behind deal/marketValue (real listings). */
+  market?: MarketPosition;
   usage: number;
   usageUnit: "hrs" | "km";
   city: City;
@@ -113,6 +116,8 @@ export interface Listing {
   status: ListingStatus;
   /** ISO dates. */
   listedAt: string;
+  /** When it went live, in ms (real listings): saved-search alerts use it to find new matches. */
+  listedAtTs?: number;
   updatedAt: string;
   history: { daysAgo: number; price: number }[];
   /** Photo URLs, cover first. Empty for sample listings. */
@@ -144,6 +149,12 @@ export interface Listing {
   dealerVerified?: boolean;
   /** The dealer takes trade-ins. */
   tradeIns?: boolean;
+  /** Listing completeness score out of 100 (real listings). See listing-completeness.ts */
+  completeness?: number;
+  /** Every recommended detail is filled in. */
+  detailsComplete?: boolean;
+  /** Service history given: records flagged or service notes written. */
+  serviceInfo?: boolean;
 }
 
 export type ConditionGrade = "New" | "Excellent" | "Very good" | "Good" | "Fair";

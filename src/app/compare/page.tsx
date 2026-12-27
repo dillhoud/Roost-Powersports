@@ -5,11 +5,11 @@ import { getIssues, getPromos } from "@/lib/content";
 import { MAX_COMPARE, compareHref, parseCompare, popularMatchups, rivals } from "@/lib/compare";
 import { estPayment } from "@/lib/finance";
 import { all, cad, num } from "@/lib/format";
-import { CURRENT_YEAR, estimateMarketValue, expectedUsagePerYear, marketStats } from "@/lib/listings";
+import { liveListings } from "@/lib/listings";
 import { getInventory } from "@/lib/inventory";
-import { SUB_LABELS, SUB_RATINGS, scoreFor } from "@/lib/reviews";
+import { getResearch, typicalUsedAsking } from "@/lib/research";
 import { AutoSubmitForm } from "@/components/AutoSubmitForm";
-import { Stars } from "@/components/Stars";
+import { ListingCompare, MAX_LISTINGS } from "./ListingCompare";
 import { VehicleArt } from "@/components/VehicleArt";
 
 type SP = Record<string, string | string[] | undefined>;
@@ -36,23 +36,23 @@ async function dataFor(m: VehicleModel) {
   const [issues, promos] = await Promise.all([getIssues(m.slug), getPromos(m.make)]);
   const offers = promos.filter((p) => p.categories.includes(m.category)).sort((a, b) => b.value - a.value);
   const serious = issues.filter((i) => i.severity === "major" || i.kind === "recall");
-  const threeYear = estimateMarketValue(m, CURRENT_YEAR - 3, expectedUsagePerYear(m.category) * 3, "used");
-  const threeYearMsrp = m.msrp * Math.pow(0.975, 3);
+  const [r, used, inventory] = await Promise.all([getResearch(m.slug), typicalUsedAsking(m.slug), getInventory()]);
   return {
     m,
-    s: scoreFor(m.slug),
-    market: marketStats(await getInventory(), m.slug),
+    r: r!,
+    used,
+    forSale: liveListings(inventory).filter((l) => l.modelSlug === m.slug).length,
     issues,
     serious,
     offers,
     payment: estPayment(m.msrp),
-    retained: Math.round((threeYear / threeYearMsrp) * 100),
-    threeYear,
   };
 }
 
 export default async function ComparePage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
+  const listingIds = all(sp.l).filter(Boolean).slice(0, MAX_LISTINGS);
+  if (listingIds.length) return <ListingCompare ids={listingIds} />;
   const ms = parseCompare(all(sp.m));
   const data = await Promise.all(ms.map(dataFor));
   const mixed = new Set(ms.map((m) => m.category)).size > 1;
@@ -61,12 +61,9 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
   const rows: Row[] = data.length
     ? [
-        { label: "New price (base MSRP)", cells: data.map((d) => cad(d.m.msrp)), score: data.map((d) => d.m.msrp), better: "low" },
+        { label: "New price (approx. base MSRP)", cells: data.map((d) => (d.r.hidden.has("msrp") || !d.m.msrp ? "—" : cad(d.m.msrp))), score: data.map((d) => (d.r.hidden.has("msrp") ? undefined : d.m.msrp)), better: "low" },
         { label: "Est. monthly payment", hint: "New, 20% down, 60 months, good credit", cells: data.map((d) => `${cad(d.payment)}/mo`), score: data.map((d) => d.payment), better: "low" },
-        { label: "Used, average asking", cells: data.map((d) => (d.market.usedCount ? cad(d.market.avg) : "—")) },
-        { label: "Owner rating", cells: data.map((d) => (<span key="r" className="inline-flex items-center gap-1.5"><Stars value={d.s.avg} className="text-sm" /> <b>{d.s.avg.toFixed(1)}</b></span>)), score: data.map((d) => Math.round(d.s.avg * 10)), better: "high" },
-        { label: "Would recommend", cells: data.map((d) => `${d.s.recommendPct}%`), score: data.map((d) => d.s.recommendPct), better: "high" },
-        ...SUB_RATINGS.map((k): Row => ({ label: SUB_LABELS[k], cells: data.map((d) => d.s.sub[k].toFixed(1)), score: data.map((d) => Math.round(d.s.sub[k] * 10)), better: "high" })),
+        { label: "Used, typical asking", hint: "Median of real dealer listings, 5+ needed", cells: data.map((d) => (d.used.stats ? cad(d.used.stats.median) : <span key="u" className="text-zinc-500">Not enough listings yet</span>)) },
         {
           label: "Serious checklist items",
           hint: "Major problems and recalls",
@@ -82,18 +79,11 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
             ) : "None tracked",
           ),
         },
-        { label: "Loses per year", cells: data.map((d) => `~${Math.round(d.m.depreciation * 100)}%`), score: data.map((d) => d.m.depreciation), better: "low" },
-        {
-          label: "Value after 3 years",
-          hint: "Typical use, private sale",
-          cells: data.map((d) => (<span key="v">{cad(d.threeYear)} <span className="text-zinc-500">({d.retained}% kept)</span></span>)),
-          score: data.map((d) => d.retained),
-          better: "high",
-        },
         { label: "Engine", cells: data.map((d) => d.m.engine) },
         { label: "Horsepower", cells: data.map((d) => (d.m.hp ? `${d.m.hp} hp` : "—")), score: data.map((d) => d.m.hp), better: "high" },
         { label: "Seats", cells: data.map((d) => d.m.seats ?? (d.m.category === "motorcycle" ? 2 : 1)) },
-        { label: "Best for", cells: data.map((d) => d.m.useCases.join(", ")) },
+        { label: "Best for", cells: data.map((d) => d.r.bestUse || "—") },
+        { label: "Research reviewed", cells: data.map((d) => (d.r.reviewedAt ? d.r.reviewedAt.toISOString().slice(0, 10) : "Not yet")) },
         {
           label: "Current offers",
           cells: data.map((d) =>
@@ -106,17 +96,17 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
           label: "For sale now",
           cells: data.map((d) => (
             <Link key="l" href={`/listings?model=${d.m.slug}`} className="font-semibold text-brand-400 hover:underline">
-              {num(d.market.count)} listed{d.market.greatDeals ? ` · ${d.market.greatDeals} good deals` : ""} →
+              {num(d.forSale)} listed →
             </Link>
           )),
         },
         {
-          label: "Owners like",
-          cells: data.map((d) => <ul key="p" className="space-y-1">{d.m.pros.map((p) => <li key={p}><span className="font-bold text-emerald-400">+</span> {p}</li>)}</ul>),
+          label: "Strengths",
+          cells: data.map((d) => (d.r.hidden.has("strengths") || !d.r.strengths.length ? "—" : <ul key="p" className="space-y-1">{d.r.strengths.map((p) => <li key={p}><span className="font-bold text-emerald-400">+</span> {p}</li>)}</ul>)),
         },
         {
-          label: "Owners don't like",
-          cells: data.map((d) => <ul key="c" className="space-y-1">{d.m.cons.map((p) => <li key={p}><span className="font-bold text-red-400">−</span> {p}</li>)}</ul>),
+          label: "Common weaknesses",
+          cells: data.map((d) => (d.r.hidden.has("weaknesses") || !d.r.weaknesses.length ? "—" : <ul key="c" className="space-y-1">{d.r.weaknesses.map((p) => <li key={p}><span className="font-bold text-red-400">−</span> {p}</li>)}</ul>)),
         },
       ]
     : [];
@@ -155,7 +145,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
       {mixed && (
         <p className="mt-4 rounded-sm border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-          You&apos;re comparing different types of machine, so prices, horsepower and resale aren&apos;t like for like.
+          You&apos;re comparing different types of machine, so prices and horsepower aren&apos;t like for like.
         </p>
       )}
 
@@ -219,7 +209,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
       {data.length > 0 && (
         <p className="mt-4 text-xs leading-relaxed text-zinc-600">
-          Ratings come from owner reviews. Prices are approximate Canadian MSRPs; payments and resale are estimates. Confirm with a dealer.
+          MSRPs are approximate; payments are estimates. Used prices are real dealer asking prices on Roost. Strengths and weaknesses marked unreviewed haven&apos;t been checked against sources yet. Confirm with a dealer.
         </p>
       )}
     </div>

@@ -8,11 +8,12 @@ import { PUBLIC_PAGE, isSearchable } from "./listing-status";
 import { dealerCity } from "./listings";
 export { dealerCity };
 import { asSpecs } from "./vehicle-specs";
+import { completeness } from "./listing-completeness";
+import { latestPerListing, marketPosition, type Observation } from "./price-intel";
+import { recentObservations } from "./price-observe";
 import {
   CITIES,
   CURRENT_YEAR,
-  estimateMarketValue,
-  rateDeal,
   sampleListings,
   usageUnit,
   type City,
@@ -50,13 +51,13 @@ export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): 
   const condition = r.condition === "new" ? "new" : "used";
   // On sale: buyers pay the sale price, so that's what's rated and searched.
   const price = r.salePrice ?? r.price;
-  const market = catalog ? estimateMarketValue(catalog, r.year, r.usage, condition) : price;
   const daysOnMarket = Math.max(0, Math.floor((now - r.listedAt.getTime()) / DAY));
   const points = (Array.isArray(r.priceHistory) ? (r.priceHistory as PricePoint[]) : []).filter((p) => p && typeof p.price === "number");
   const history = points.length
     ? points.map((p) => ({ daysAgo: Math.max(0, Math.floor((now - new Date(p.date).getTime()) / DAY)), price: p.price }))
     : [{ daysAgo: daysOnMarket, price }];
   const highest = Math.max(price, ...history.map((h) => h.price));
+  const done = completeness(r);
 
   return {
     id: r.id,
@@ -65,9 +66,10 @@ export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): 
     year: r.year,
     condition,
     price,
-    marketValue: market,
-    deal: catalog ? rateDeal(price, market) : null,
-    savings: market - price,
+    // Set from comparable listings by withMarket(); until then, no market position.
+    marketValue: price,
+    deal: null,
+    savings: 0,
     usage: r.usage,
     usageUnit: usageUnit(category),
     city: dealerCity(r.dealer),
@@ -88,6 +90,7 @@ export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): 
     delivery: r.delivery ?? r.dealer.delivery,
     status: r.status,
     listedAt: r.listedAt.toISOString().slice(0, 10),
+    listedAtTs: r.listedAt.getTime(),
     updatedAt: r.updatedAt.toISOString().slice(0, 10),
     history,
     photos: r.photos,
@@ -109,16 +112,31 @@ export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): 
     serviceNotes: r.serviceNotes || undefined,
     accessories: r.accessories,
     modifications: r.modifications,
+    completeness: done.score,
+    detailsComplete: done.canPublish && done.recommended.every((c) => c.ok),
+    serviceInfo: r.serviceRecords === "full" || r.serviceRecords === "partial" || Boolean(r.serviceNotes.trim()),
   };
 }
 
+/** Market position from comparable asking prices (see price-intel.ts). Only rated with enough comparables. */
+export function withMarket(l: Listing, r: Pick<DbListing, "modelSlug" | "make" | "model" | "condition">, latest: Observation[]): Listing {
+  const market = marketPosition(
+    { listingId: l.id, modelSlug: r.modelSlug, make: r.make, model: r.model, condition: r.condition, year: l.year, usage: l.usage, category: l.model.category },
+    l.price,
+    latest,
+  );
+  return market.status === "ok"
+    ? { ...l, market, marketValue: market.median, deal: market.deal, savings: market.diff }
+    : { ...l, market };
+}
+
 /**
- * Everything the public site lists, once per request. Real dealer inventory as soon as any
- * active dealer has a live unit; the generated sample inventory until then, so the site
- * isn't empty while the first dealers sign up. Set SAMPLE_LISTINGS=off to never show samples.
+ * Everything the public site lists, once per request: real dealer inventory only.
+ * Generated sample inventory (invented dealers and prices) is for local development and only
+ * shows with SAMPLE_LISTINGS=on.
  */
 export const getInventory = cache(async (): Promise<Listing[]> => {
-  const samplesAllowed = process.env.SAMPLE_LISTINGS !== "off";
+  const samplesAllowed = process.env.SAMPLE_LISTINGS === "on";
   if (!hasDb) return samplesAllowed ? sampleListings() : [];
   const rows = await prisma.listing.findMany({
     // Public pages: published, sale pending, and sold (whose page stays up, marked sold).
@@ -129,7 +147,8 @@ export const getInventory = cache(async (): Promise<Listing[]> => {
   const live = rows.some((r) => isSearchable(r.status));
   if (!live && samplesAllowed) return sampleListings();
   const now = Date.now();
-  return rows.map((r) => toListing(r, now));
+  const latest = latestPerListing(await recentObservations(), new Date(now));
+  return rows.map((r) => withMarket(toListing(r, now), r, latest));
 });
 
 /** True when the site is showing generated sample inventory rather than real dealer listings. */
@@ -140,4 +159,11 @@ export async function showingSamples() {
 
 export async function findListing(id: string) {
   return (await getInventory()).find((l) => l.id === id);
+}
+
+/** toListing plus the comparable-listing market position, for pages that load their own rows. */
+export async function toListings(rows: (DbListing & { dealer: Dealer })[]) {
+  const now = Date.now();
+  const latest = latestPerListing(await recentObservations(), new Date(now));
+  return rows.map((r) => withMarket(toListing(r, now), r, latest));
 }

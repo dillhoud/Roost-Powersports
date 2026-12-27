@@ -250,7 +250,7 @@ export async function setListingFlag(fd: FormData) {
   await prisma.listing.update({ where: { id }, data: { [flag]: on } });
   if (flag === "hidden") await logEvent(id, "admin", on ? "hidden" : "unhidden");
   // Hiding a listing settles its open reports.
-  if (flag === "hidden" && on) await prisma.report.updateMany({ where: { listingId: id, resolved: false }, data: { resolved: true } });
+  if (flag === "hidden" && on) await prisma.report.updateMany({ where: { listingId: id, status: { in: ["new", "under_review"] } }, data: { status: "resolved" } });
   refreshPublicPages();
   redirect(safeBack(fd, "/admin/listings"));
 }
@@ -295,9 +295,17 @@ export async function reviewListing(fd: FormData) {
   redirect(`${back}${back.includes("?") ? "&" : "?"}msg=${encodeURIComponent(op === "approve" ? "Approved — it's live." : op === "reject" ? "Rejected. The dealer sees your reason." : "Status changed.")}`);
 }
 
-export async function resolveReport(fd: FormData) {
+const REPORT_STATUS_IDS = ["new", "under_review", "resolved", "dismissed"] as const;
+
+/** Change a report's status and/or its private note. */
+export async function updateReport(fd: FormData) {
   await guard();
-  await prisma.report.update({ where: { id: str(fd, "id") }, data: { resolved: true } });
+  const status = REPORT_STATUS_IDS.find((s) => s === str(fd, "status"));
+  const note = fd.get("adminNote");
+  await prisma.report.update({
+    where: { id: str(fd, "id") },
+    data: { ...(status ? { status } : {}), ...(note !== null ? { adminNote: String(note).slice(0, 2000) } : {}) },
+  });
   redirect(safeBack(fd, "/admin/reports"));
 }
 
@@ -305,4 +313,46 @@ export async function resolveMessage(fd: FormData) {
   await guard();
   await prisma.contactMessage.update({ where: { id: str(fd, "id") }, data: { resolved: true } });
   redirect(safeBack(fd, "/admin/reports"));
+}
+
+// ── model research ───────────────────────────────────────
+
+const SECTION_IDS = ["summary", "strengths", "weaknesses", "msrp"];
+const nl = (s: string) => s.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+
+/** Save a model's research page: claims, sources (each with a date), checklist lines and review status. */
+export async function saveResearch(fd: FormData) {
+  await guard();
+  const slug = str(fd, "slug");
+  const back = `/admin/research/${slug}`;
+  if (!CATALOG.some((m) => m.slug === slug)) fail("/admin/research", "Unknown model");
+
+  // One source per line: "Label | https://link | YYYY-MM-DD"
+  const sources = nl(str(fd, "sources")).map((line) => {
+    const [a, b, c] = line.split("|").map((x) => x.trim());
+    const [label, url, date] = b === undefined ? ["", a, ""] : [a, b, c ?? ""];
+    if (!/^https?:\/\/\S+$/i.test(url)) fail(back, `Not a valid link: ${url}`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) fail(back, `Add the date you checked it (YYYY-MM-DD): ${line}`);
+    return { label, url, date };
+  });
+  const updated = str(fd, "contentUpdatedAt");
+  if (updated && Number.isNaN(Date.parse(updated))) fail(back, "Update date isn't a valid date");
+  const review = str(fd, "review");
+  if (review === "reviewed" && !sources.length) fail(back, "Add at least one source before marking this reviewed");
+
+  const data = {
+    bestUse: str(fd, "bestUse").slice(0, 300),
+    strengths: nl(str(fd, "strengths")).slice(0, 12),
+    weaknesses: nl(str(fd, "weaknesses")).slice(0, 12),
+    reliability: str(fd, "reliability").slice(0, 3000),
+    sources,
+    checklist: nl(str(fd, "checklist")).slice(0, 30),
+    hiddenSections: SECTION_IDS.filter((s) => fd.get(`hide_${s}`) === "on"),
+    insufficientData: fd.get("insufficientData") === "on",
+    contentUpdatedAt: updated ? new Date(updated) : new Date(),
+    ...(review === "reviewed" ? { reviewedAt: new Date() } : review === "unreviewed" ? { reviewedAt: null } : {}),
+  };
+  await prisma.researchPage.upsert({ where: { slug }, create: { slug, ...data }, update: data });
+  refreshPublicPages();
+  redirect(`${back}?saved=1`);
 }

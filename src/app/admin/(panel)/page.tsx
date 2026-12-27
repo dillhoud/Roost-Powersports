@@ -32,7 +32,7 @@ export default async function AdminHome() {
   ]);
 
   const [openReports, openMessages, inReview] = await Promise.all([
-    prisma.report.count({ where: { resolved: false } }),
+    prisma.report.count({ where: { status: { in: ["new", "under_review"] } } }),
     prisma.contactMessage.count({ where: { resolved: false } }),
     prisma.listing.count({ where: { status: "pending_review" } }),
   ]);
@@ -110,7 +110,7 @@ export default async function AdminHome() {
         <Panel title="Most-discussed issues never checked" empty="All live issues have been checked.">
           {uncheckedIssues.map((i) => {
             const m = getModel(i.modelSlug);
-            return <Row key={i.id} href={`/admin/issues/${i.id}`} title={i.title} meta={`${m ? `${m.make} ${m.model}` : i.modelSlug} · ~${i.mentions} threads`} />;
+            return <Row key={i.id} href={`/admin/issues/${i.id}`} title={i.title} meta={`${m ? `${m.make} ${m.model}` : i.modelSlug} · not yet checked`} />;
           })}
         </Panel>
       </div>

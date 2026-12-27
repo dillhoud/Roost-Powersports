@@ -40,15 +40,15 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
       return true;
     })
     .sort((a, b) =>
-      sort === "mentions" ? b.i.mentions - a.i.mentions : sevOrder[a.i.severity] - sevOrder[b.i.severity] || b.i.mentions - a.i.mentions,
+      sort === "recent" ? (b.i.lastVerified ?? "").localeCompare(a.i.lastVerified ?? "") : sevOrder[a.i.severity] - sevOrder[b.i.severity],
     );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">Buyer&apos;s checklist</h1>
       <p className="mt-1 max-w-3xl text-zinc-500">
-        What to check on each make and model before you buy: the things riders talk about most on Reddit and model forums,
-        plus recalls and service bulletins. What to look for, the usual fix and what it costs.
+        What to check on each make and model before you buy: recalls, service bulletins and problems owners report, each with its sources.
+        This checklist is information only. It isn&apos;t an inspection and doesn&apos;t mean any listed unit has (or doesn&apos;t have) these problems.
       </p>
 
       <AutoSubmitForm className="card mt-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -107,7 +107,7 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
             <span className="text-zinc-500">Sort</span>
             <select name="sort" defaultValue={sort} className="field w-auto">
               <option value="severity">Most severe first</option>
-              <option value="mentions">Most discussed</option>
+              <option value="recent">Recently checked</option>
             </select>
           </label>
         </div>

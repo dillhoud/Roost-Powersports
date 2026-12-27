@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireDealer } from "@/lib/dealer-auth";
 import { prisma } from "@/lib/db";
-import { toListing } from "@/lib/inventory";
+import { toListings } from "@/lib/inventory";
 import { cad, daysAgo, num } from "@/lib/format";
 import { DealBadge } from "@/components/DealBadge";
 import { FINISH_LABEL, finishReason } from "@/lib/fitment/finish";
@@ -20,7 +20,7 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
     prisma.lead.groupBy({ by: ["listingId"], where: { dealerId: dealer.id }, _count: true }),
   ]);
   const leadsBy = new Map(leadCounts.map((g) => [g.listingId, g._count]));
-  const live = rows.map((r) => toListing(r));
+  const live = await toListings(rows);
   const views = rows.reduce((s, r) => s + r.views, 0);
   const highPriced = live.filter((l) => l.deal === "high" || l.deal === "overpriced").sort((a, b) => a.savings - b.savings);
   const noPhotos = live.filter((l) => l.photos.length === 0);
@@ -83,7 +83,7 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
                   Buyers can filter by deal rating, so these get seen first.
                 </>
               ) : (
-                <>None of your units match a model in our research catalog yet, so they don&apos;t have deal ratings.</>
+                <>None of your units have enough comparable listings on Roost yet (at least 5 similar units), so they don&apos;t have deal ratings.</>
               )}
             </li>
             {highPriced.slice(0, 4).map((l) => (
@@ -91,7 +91,7 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
                 <Link href={`/dealer/inventory/${l.id}`} className="min-w-0 truncate text-zinc-200 hover:text-brand-400">{l.year} {l.model.make} {l.model.model} {l.trim}</Link>
                 <span className="flex shrink-0 items-center gap-2">
                   <DealBadge deal={l.deal!} />
-                  <span className="text-xs text-zinc-500">{cad(-l.savings)} over est. {cad(l.marketValue)}</span>
+                  <span className="text-xs text-zinc-500">{cad(-l.savings)} over the median of {l.market?.status === "ok" ? l.market.count : ""} similar</span>
                 </span>
               </li>
             ))}

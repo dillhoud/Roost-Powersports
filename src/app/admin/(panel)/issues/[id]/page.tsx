@@ -74,7 +74,7 @@ export default async function EditIssue({ params, searchParams }: Props) {
           <Field label="Typical cost" hint='e.g. "$150–$250" or "Free (recall)"'>
             <input name="estCost" defaultValue={i?.estCost} className="field" />
           </Field>
-          <Field label="Owner discussions (approx.)" hint="Rough count of threads/posts you found.">
+          <Field label="Threads you found (internal)" hint="For your own notes only. Never shown on the site.">
             <input name="mentions" type="number" min={0} defaultValue={i?.mentions ?? 0} className="field" />
           </Field>
         </div>

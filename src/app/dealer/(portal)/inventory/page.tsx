@@ -2,7 +2,7 @@ import { Photo } from "@/components/Photo";
 import Link from "next/link";
 import { requireDealer } from "@/lib/dealer-auth";
 import { prisma } from "@/lib/db";
-import { toListing } from "@/lib/inventory";
+import { toListings } from "@/lib/inventory";
 import { cad, num } from "@/lib/format";
 import { AutoSubmitForm } from "@/components/AutoSubmitForm";
 import { DealBadge } from "@/components/DealBadge";
@@ -69,7 +69,7 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
   if (sp.sort === "price") shown.sort((a, b) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price));
   if (sp.sort === "days") shown.sort((a, b) => +a.listedAt - +b.listedAt);
   const rowsById = new Map(rows.map((r) => [r.id, r]));
-  const list = shown.map((r) => toListing(r));
+  const list = await toListings(shown);
   const keep = new URLSearchParams(Object.entries({ tab, q: sp.q, sort: sp.sort }).filter(([, v]) => v) as [string, string][]);
   const back = `/dealer/inventory?${keep}`;
   const readyDrafts = rows.filter((r) => r.status === "draft" && score.get(r.id)!.canPublish).length;

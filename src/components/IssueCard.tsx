@@ -49,8 +49,7 @@ export function IssueCard({ issue, highlightYear, showModel }: { issue: CommonIs
       <p className="mt-1 text-sm text-zinc-400"><b className="text-zinc-100">Common fix:</b> {issue.fix}</p>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-500">
         <span>Typical cost: <b className="text-zinc-200">{issue.estCost}</b></span>
-        <span>~{issue.mentions} owner discussions</span>
-        <span>Sources: {issue.sources.join(", ")}</span>
+        {issue.sources.length > 0 && <span>Sources: {issue.sources.join(", ")}</span>}
         {issue.lastVerified && <span>Checked {shortDate(issue.lastVerified)}</span>}
       </div>
       {issue.sourceUrls && issue.sourceUrls.length > 0 && (

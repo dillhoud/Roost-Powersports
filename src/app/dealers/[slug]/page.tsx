@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasDb, prisma } from "@/lib/db";
-import { toListing } from "@/lib/inventory";
+import { toListings } from "@/lib/inventory";
 import { ListingCard } from "@/components/ListingCard";
 import { CATEGORIES } from "@/data/catalog";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -22,14 +22,14 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load((await params).slug);
   return d
-    ? { title: `${d.name} — inventory in ${d.city}, ${d.province}`, description: `${d.listings.length} machines for sale at ${d.name}, ${d.city}. Every unit priced against the market.` }
+    ? { title: `${d.name} — inventory in ${d.city}, ${d.province}`, description: `${d.listings.length} machines for sale at ${d.name}, ${d.city}. Prices compared with similar listings where there are enough.` }
     : { title: "Dealer" };
 }
 
 export default async function DealerPage({ params }: Props) {
   const d = await load((await params).slug);
   if (!d) notFound();
-  const units = d.listings.map((l) => toListing({ ...l, dealer: d }));
+  const units = await toListings(d.listings.map((l) => ({ ...l, dealer: d })));
   const counts = CATEGORIES.map((c) => ({ ...c, n: units.filter((u) => u.model.category === c.id).length })).filter((c) => c.n);
   const address = [d.street, d.city, `${d.province} ${d.postalCode}`].filter(Boolean).join(", ");
   const hours = hoursSummary(parseHours(d.hours));

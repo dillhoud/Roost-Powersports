@@ -29,14 +29,14 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
     ...(show === "rejected" ? { status: "rejected" } : {}),
     ...(show === "featured" ? { featured: true } : {}),
     ...(show === "hidden" ? { hidden: true } : {}),
-    ...(show === "reported" ? { reports: { some: { resolved: false } } } : {}),
+    ...(show === "reported" ? { reports: { some: { status: { in: ["new", "under_review"] } } } } : {}),
     ...(q
       ? { OR: [{ make: { contains: q, mode: "insensitive" } }, { model: { contains: q, mode: "insensitive" } }, { stockNumber: { contains: q, mode: "insensitive" } }, { vin: { contains: q, mode: "insensitive" } }, { dealer: { name: { contains: q, mode: "insensitive" } } }] }
       : {}),
   };
   const rows = await prisma.listing.findMany({
     where,
-    include: { dealer: true, _count: { select: { reports: { where: { resolved: false } } } } },
+    include: { dealer: true, _count: { select: { reports: { where: { status: { in: ["new", "under_review"] } } } } } },
     orderBy: show === "review" ? [{ updatedAt: "asc" }] : [{ featured: "desc" }, { listedAt: "desc" }],
     take: 200,
   });
