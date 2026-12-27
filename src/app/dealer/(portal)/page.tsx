@@ -6,6 +6,7 @@ import { cad, daysAgo, num } from "@/lib/format";
 import { DealBadge } from "@/components/DealBadge";
 import { FINISH_LABEL, finishReason } from "@/lib/fitment/finish";
 import { getLiveCatalog } from "@/lib/fitment/store";
+import { ProfileCard } from "./ProfileCard";
 
 export default async function DealerDashboard({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const dealer = await requireDealer();
@@ -42,6 +43,8 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
         <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">Dashboard</h1>
         <p className="mt-1 text-sm text-zinc-500">How your inventory is doing on Roost.</p>
       </div>
+
+      <ProfileCard dealer={dealer} />
 
       <div className="grid gap-px overflow-hidden rounded-sm border border-carbon-800 bg-carbon-800 sm:grid-cols-2 lg:grid-cols-4">
         <Stat n={live.length} label="Units live" href="/dealer/inventory" />

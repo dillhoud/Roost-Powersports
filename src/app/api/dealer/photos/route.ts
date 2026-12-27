@@ -19,7 +19,8 @@ export async function POST(request: Request) {
       onBeforeGenerateToken: async (pathname) => {
         const dealer = await currentDealer();
         if (!dealer) throw new Error("Not logged in");
-        if (!pathname.startsWith(`listings/${dealer.id}/`)) throw new Error("Bad path");
+        // Listing photos, or the dealer's logo.
+        if (!pathname.startsWith(`listings/${dealer.id}/`) && !pathname.startsWith(`logos/${dealer.id}/`)) throw new Error("Bad path");
         return {
           allowedContentTypes: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/heic"],
           maximumSizeInBytes: 15 * 1024 * 1024,

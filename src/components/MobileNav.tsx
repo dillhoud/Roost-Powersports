@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { DealerNavLink } from "./DealerNavLink";
 
 const NAV = [
   { href: "/listings", label: "Buy" },
@@ -10,7 +11,6 @@ const NAV = [
   { href: "/issues", label: "Buyer's Checklist" },
   { href: "/deals", label: "Deals" },
   { href: "/value", label: "Value" },
-  { href: "/dealers/join", label: "For dealers" },
 ];
 
 export function MobileNav() {
@@ -29,6 +29,7 @@ export function MobileNav() {
               {n.label}
             </Link>
           ))}
+          <DealerNavLink onClick={() => setOpen(false)} className="block rounded-sm px-3 py-3 text-sm font-semibold uppercase tracking-wider text-zinc-200 hover:bg-carbon-800" />
         </nav>
       )}
     </div>

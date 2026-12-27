@@ -2,10 +2,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { hasDb, prisma } from "@/lib/db";
 import { ConfirmButton } from "@/components/ConfirmButton";
-import { deleteDealer } from "../../../dealer-actions";
+import { deleteDealer, setDealerVerification } from "../../../dealer-actions";
+import { VerificationTag } from "../../VerificationTag";
 import { DealerForm, ResetPassword } from "../DealerForm";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string; verified?: string }> };
 
 export default async function AdminDealer({ params, searchParams }: Props) {
   if (!hasDb) redirect("/admin");
@@ -45,6 +46,34 @@ export default async function AdminDealer({ params, searchParams }: Props) {
           <Link href={`/admin/leads?dealer=${d.id}`} className="text-brand-400 hover:underline">their leads</Link>
         </p>
       </div>
+      <section className="card space-y-4 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold text-white">Verification</h2>
+            <p className="text-sm text-zinc-500">
+              Verified dealers get a &ldquo;Verified dealer&rdquo; badge on their dealer page, in the dealer directory and on their listings. Only Roost admins can change this.
+            </p>
+          </div>
+          <VerificationTag status={d.verification} />
+        </div>
+        {sp.verified && <p className="rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300">Verification updated.</p>}
+        <form action={setDealerVerification} className="flex flex-wrap items-end gap-3">
+          <input type="hidden" name="id" value={d.id} />
+          <label className="block">
+            <span className="label">Status</span>
+            <select name="verification" defaultValue={d.verification} className="field">
+              <option value="unverified">Not verified</option>
+              <option value="pending">Checking (in progress)</option>
+              <option value="verified">Verified</option>
+            </select>
+          </label>
+          <button className="btn-primary">Update</button>
+        </form>
+        <p className="text-xs text-zinc-500">
+          Before verifying, check: the business is registered, it holds a dealer licence where the province requires one, and the phone and address match the dealership.
+          {d.verifiedAt && <> Verified on {d.verifiedAt.toISOString().slice(0, 10)}.</>}
+        </p>
+      </section>
       {/* Pass only form fields to the browser — never the password hash. */}
       <DealerForm
         v={{

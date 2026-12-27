@@ -1,4 +1,5 @@
 import { requireDealer } from "@/lib/dealer-auth";
+import { parseHours } from "@/lib/dealer-hours";
 import { SettingsForms } from "./SettingsForms";
 
 export default async function DealerSettings() {
@@ -23,7 +24,13 @@ export default async function DealerSettings() {
           about: d.about,
           financing: d.financing,
           delivery: d.delivery,
+          publicEmail: d.publicEmail,
+          logoUrl: d.logoUrl,
+          hours: parseHours(d.hours),
+          tradeIns: d.tradeIns,
         }}
+        dealerId={d.id}
+        uploadsEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)}
       />
     </div>
   );

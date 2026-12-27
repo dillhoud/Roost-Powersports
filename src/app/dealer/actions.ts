@@ -1,5 +1,6 @@
 "use server";
 
+import { hoursFromForm } from "@/lib/dealer-hours";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -61,7 +62,9 @@ export async function dealerLogin(_prev: { error?: string }, fd: FormData): Prom
   failures.delete(email);
   await prisma.dealer.update({ where: { id: dealer.id }, data: { lastLoginAt: new Date() } });
   await startDealerSession(dealer);
-  redirect("/dealer");
+  // Back to the portal page they were trying to open (only ever a portal path).
+  const next = String(fd.get("next") ?? "");
+  redirect(/^\/dealer(\/[\w\-/]*)?$/.test(next) && !next.startsWith("/dealer/login") ? next : "/dealer");
 }
 
 export async function dealerLogout() {
@@ -345,9 +348,17 @@ export async function saveDealerProfile(_prev: SettingsState, fd: FormData): Pro
   if (!CITIES.some((c) => c.name === s("nearestCity"))) return { error: "Choose the nearest city." };
   if (s("leadEmail") && !EMAIL.test(s("leadEmail"))) return { error: "Lead email doesn't look right." };
   if (s("website") && !/^https?:\/\/\S+$/i.test(s("website"))) return { error: "Website must start with https://" };
+  if (s("publicEmail") && !EMAIL.test(s("publicEmail"))) return { error: "Public email doesn't look right." };
+  if (s("logoUrl") && !/^https:\/\/\S+$/i.test(s("logoUrl"))) return { error: "Logo link must start with https://" };
+  const hours = hoursFromForm((k) => (fd.get(k) === null ? null : String(fd.get(k))));
+  if ("error" in hours) return { error: hours.error };
   await prisma.dealer.update({
     where: { id: dealer.id },
     data: {
+      publicEmail: s("publicEmail").toLowerCase().slice(0, 200),
+      logoUrl: s("logoUrl").slice(0, 500),
+      hours: hours.hours,
+      tradeIns: fd.get("tradeIns") === "on",
       name: s("name").slice(0, 120),
       phone: s("phone").slice(0, 40),
       website: s("website").slice(0, 200),

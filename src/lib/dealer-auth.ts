@@ -9,6 +9,12 @@ import { sessionSignature, signaturesMatch } from "./passwords";
 export { hashPassword, verifyPassword, tempPassword, MIN_PASSWORD } from "./passwords";
 
 const COOKIE = "roost_dealer";
+/**
+ * A harmless, readable "a dealer is logged in on this browser" flag, so the public header can
+ * show a dashboard link without making every page read the session. Grants nothing by itself:
+ * every dealer page and action still checks the signed session.
+ */
+export const DEALER_HINT_COOKIE = "roost_dealer_ui";
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
 /** Dealer login needs a signing key: SESSION_SECRET, or one derived from ADMIN_PASSWORD. */
@@ -29,10 +35,13 @@ export async function startDealerSession(d: Pick<Dealer, "id" | "passwordHash">)
     path: "/",
     maxAge: MAX_AGE,
   });
+  (await cookies()).set(DEALER_HINT_COOKIE, "1", { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: MAX_AGE });
 }
 
 export async function endDealerSession() {
-  (await cookies()).delete(COOKIE);
+  const jar = await cookies();
+  jar.delete(COOKIE);
+  jar.delete(DEALER_HINT_COOKIE);
 }
 
 /** The logged-in dealer, or null. Cached per request. */

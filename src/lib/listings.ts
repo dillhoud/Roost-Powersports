@@ -119,6 +119,10 @@ export interface Listing {
   views?: number;
   /** Featured by a Roost admin: sorted first and highlighted. */
   featured?: boolean;
+  /** The dealer has been verified by Roost. */
+  dealerVerified?: boolean;
+  /** The dealer takes trade-ins. */
+  tradeIns?: boolean;
 }
 
 export type ConditionGrade = "New" | "Excellent" | "Very good" | "Good" | "Fair";

@@ -4,6 +4,9 @@ import { keepForm } from "@/lib/keep-form";
 import { useActionState } from "react";
 import { CITIES } from "@/lib/listings";
 import { PROVINCES } from "@/lib/provinces";
+import type { WeekHours } from "@/lib/dealer-hours";
+import { HoursField } from "./HoursField";
+import { LogoField } from "./LogoField";
 import { changeDealerPassword, saveDealerProfile, type SettingsState } from "../../actions";
 
 interface Profile {
@@ -19,9 +22,13 @@ interface Profile {
   about: string;
   financing: boolean;
   delivery: boolean;
+  publicEmail: string;
+  logoUrl: string;
+  hours: WeekHours;
+  tradeIns: boolean;
 }
 
-export function SettingsForms({ d }: { d: Profile }) {
+export function SettingsForms({ d, dealerId, uploadsEnabled }: { d: Profile; dealerId: string; uploadsEnabled: boolean }) {
   const [p, saveProfile, savingP] = useActionState<SettingsState, FormData>(saveDealerProfile, {});
   const [w, savePassword, savingW] = useActionState<SettingsState, FormData>(changeDealerPassword, {});
   return (
@@ -32,7 +39,8 @@ export function SettingsForms({ d }: { d: Profile }) {
           <L label="Dealership name"><input name="name" required defaultValue={d.name} className="field" /></L>
           <L label="Phone"><input name="phone" type="tel" defaultValue={d.phone} className="field" /></L>
           <L label="Website"><input name="website" type="url" defaultValue={d.website} placeholder="https://" className="field" /></L>
-          <L label="Send leads to" hint="Leave blank to use your login email."><input name="leadEmail" type="email" defaultValue={d.leadEmail} className="field" /></L>
+          <L label="Public email" hint="Shown to buyers on your dealer page. Leave blank to hide."><input name="publicEmail" type="email" defaultValue={d.publicEmail} className="field" /></L>
+          <L label="Send leads to" hint="Private. Leave blank to use your login email."><input name="leadEmail" type="email" defaultValue={d.leadEmail} className="field" /></L>
           <L label="Street address"><input name="street" defaultValue={d.street} className="field" /></L>
           <L label="City / town"><input name="city" required defaultValue={d.city} className="field" /></L>
           <L label="Province / territory">
@@ -43,13 +51,16 @@ export function SettingsForms({ d }: { d: Profile }) {
             <select name="nearestCity" defaultValue={d.nearestCity} className="field">{CITIES.map((c) => <option key={c.name} value={c.name}>{c.name}, {c.province}</option>)}</select>
           </L>
         </div>
-        <L label="About your dealership"><textarea name="about" rows={4} defaultValue={d.about} className="field" /></L>
+        <LogoField initial={d.logoUrl} dealerId={dealerId} uploadsEnabled={uploadsEnabled} />
+        <L label="About your dealership" hint="What you sell, how long you've been around, what makes you different."><textarea name="about" rows={4} defaultValue={d.about} className="field" /></L>
+        <HoursField initial={d.hours} />
         <div className="flex flex-wrap gap-6 text-sm text-zinc-300">
           <label className="flex items-center gap-2"><input type="checkbox" name="financing" defaultChecked={d.financing} className="accent-brand-500" /> We offer financing</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="tradeIns" defaultChecked={d.tradeIns} className="accent-brand-500" /> We take trade-ins</label>
           <label className="flex items-center gap-2"><input type="checkbox" name="delivery" defaultChecked={d.delivery} className="accent-brand-500" /> We deliver</label>
         </div>
         <Msg s={p} />
-        <button disabled={savingP} className="btn-primary disabled:opacity-60">Save</button>
+        <button disabled={savingP} className="btn-primary disabled:opacity-60">{savingP ? "Saving…" : "Save"}</button>
       </form>
 
       <form action={savePassword} className="card space-y-4 p-6">

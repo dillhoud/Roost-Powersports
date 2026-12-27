@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { hasDb, prisma } from "@/lib/db";
 import { daysAgo } from "@/lib/format";
+import { VerificationTag } from "../VerificationTag";
 
 export default async function AdminDealers({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   if (!hasDb) redirect("/admin");
@@ -35,6 +36,7 @@ export default async function AdminDealers({ searchParams }: { searchParams: Pro
           <thead>
             <tr className="eyebrow border-b border-carbon-800 text-left text-zinc-500">
               <th className="p-3 font-semibold">Dealer</th>
+              <th className="p-3 font-semibold">Verification</th>
               <th className="p-3 font-semibold">Plan</th>
               <th className="p-3 text-right font-semibold">Units live</th>
               <th className="p-3 text-right font-semibold">Leads (30d)</th>
@@ -49,6 +51,7 @@ export default async function AdminDealers({ searchParams }: { searchParams: Pro
                   {!d.active && <span className="ml-2 text-[11px] font-bold uppercase text-zinc-500">Paused</span>}
                   <div className="text-xs text-zinc-500">{d.city}, {d.province} · {d.email}</div>
                 </td>
+                <td className="p-3"><VerificationTag status={d.verification} /></td>
                 <td className="p-3 capitalize text-zinc-400">{d.plan}</td>
                 <td className="p-3 text-right tabular-nums">{liveBy.get(d.id) ?? 0}</td>
                 <td className="p-3 text-right tabular-nums">{leadsBy.get(d.id) ?? 0}</td>
