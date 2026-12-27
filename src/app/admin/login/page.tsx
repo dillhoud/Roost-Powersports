@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <label className="label" htmlFor="password">Password</label>
             <input id="password" name="password" type="password" required autoFocus autoComplete="current-password" className="field" />
           </div>
-          {error && <p className="text-sm text-red-400">Wrong password.</p>}
+          {error && <p className="text-sm text-red-400">{error === "locked" ? "Too many tries. Wait 15 minutes." : "Wrong password."}</p>}
           <button className="btn-primary w-full">Log in</button>
         </form>
       )}

@@ -9,7 +9,7 @@ export async function sendTestEmail() {
   await requireAdmin();
   const to = process.env.ADMIN_EMAIL?.trim();
   if (!to) redirect(`/admin/setup?error=${encodeURIComponent("Set ADMIN_EMAIL first, so the test has somewhere to go.")}`);
-  const ok = await sendEmail({
+  const ok = await sendEmail({ kind: "ops",
     to,
     subject: "Roost test email",
     text: `This is a test from your Roost admin (${siteUrl()}). If you're reading it, lead emails to dealers will work too.`,

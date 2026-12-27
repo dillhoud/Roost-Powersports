@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { statusHasAccess } from "./dealer-status";
 import type { Dealer, DealerUser } from "@prisma/client";
 import { can, type Permission, type Role } from "./dealer-roles";
 import { hasDb, prisma } from "./db";
@@ -16,7 +18,8 @@ const COOKIE = "roost_dealer";
  * every dealer page and action still checks the signed session.
  */
 export const DEALER_HINT_COOKIE = "roost_dealer_ui";
-const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+/** Sessions end after 14 days; changing the password, or Roost suspending the dealer, ends them sooner. */
+const MAX_AGE = 60 * 60 * 24 * 14;
 
 /** Dealer login needs a signing key: SESSION_SECRET, or one derived from ADMIN_PASSWORD. */
 export function dealerLoginEnabled() {
@@ -68,21 +71,22 @@ export interface Member {
 
 /** The signed-in dealer portal user, or null. Cached per request. */
 export const currentMember = cache(async (): Promise<Member | null> => {
+  const jar = await cookies(); // first, so callers always render per request
   if (!dealerLoginEnabled()) return null;
-  const raw = (await cookies()).get(COOKIE)?.value;
+  const raw = jar.get(COOKIE)?.value;
   if (!raw) return null;
   const [id, expStr, sig] = raw.split(".");
   const exp = Number(expStr);
   if (!id || !sig || !(exp > Date.now() / 1000)) return null;
   if (id.startsWith(STAFF)) {
     const user = await prisma.dealerUser.findUnique({ where: { id: id.slice(STAFF.length) }, include: { dealer: true } });
-    if (!user || !user.active || !user.passwordHash || !user.dealer.active) return null;
+    if (!user || !user.active || !user.passwordHash || !user.dealer.active || !statusHasAccess(user.dealer.status)) return null;
     if (!signaturesMatch(sessionSignature(key(), id, exp, user.passwordHash), sig)) return null;
     const { dealer, ...rest } = user;
     return { dealer, role: user.role, user: rest, name: user.name || user.email, email: user.email };
   }
   const dealer = await prisma.dealer.findUnique({ where: { id } });
-  if (!dealer || !dealer.active || !dealer.passwordHash) return null;
+  if (!dealer || !dealer.active || !statusHasAccess(dealer.status) || !dealer.passwordHash) return null;
   if (!signaturesMatch(sessionSignature(key(), id, exp, dealer.passwordHash), sig)) return null;
   return { dealer, role: "owner", user: null, name: dealer.name, email: dealer.email };
 });
@@ -101,7 +105,21 @@ export async function requireDealer(): Promise<Dealer> {
  */
 export async function requireMember(perm?: Permission): Promise<Member> {
   const m = await currentMember();
-  if (!m) redirect("/dealer/login");
+  if (!m) {
+    // A cookie that no longer works means the session ended (expired, password changed, account switched off).
+    redirect((await cookies()).has(COOKIE) ? "/dealer/login?expired=1" : "/dealer/login");
+  }
   if (perm && !can(m.role, perm)) redirect(`/dealer?denied=${perm}`);
+  markSeen(m.dealer);
   return m;
+}
+
+/** Weekly-active-dealer counts: note portal use at most once an hour, after the response. */
+function markSeen(d: Dealer) {
+  if (d.lastSeenAt && Date.now() - d.lastSeenAt.getTime() < 3_600_000) return;
+  try {
+    after(() => prisma.dealer.update({ where: { id: d.id }, data: { lastSeenAt: new Date() } }).then(() => undefined, () => undefined));
+  } catch {
+    // Outside a request (tests, scripts): nothing to record.
+  }
 }

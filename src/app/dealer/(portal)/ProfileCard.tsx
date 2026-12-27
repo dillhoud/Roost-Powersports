@@ -10,9 +10,9 @@ const STATUS = {
 } as const;
 
 /** Verification status plus what's missing from the public dealer page. */
-export function ProfileCard({ dealer: d }: { dealer: Dealer }) {
+export function ProfileCard({ dealer: d, todo: showTodo = true }: { dealer: Dealer; todo?: boolean }) {
   const s = STATUS[d.verification];
-  const todo = [
+  const todo = !showTodo ? [] : [
     !d.logoUrl && "Add your logo",
     d.about.trim().length < 40 && "Write a short description",
     !d.phone && "Add a phone number",
@@ -37,7 +37,9 @@ export function ProfileCard({ dealer: d }: { dealer: Dealer }) {
           <span className="font-semibold text-white">Your dealer page</span>
           <Link href={`/dealers/${d.slug}`} className="text-xs font-bold uppercase tracking-wider text-zinc-500 hover:text-white">View ↗</Link>
         </div>
-        {todo.length === 0 ? (
+        {!showTodo ? (
+          <p className="mt-1 text-zinc-400">See the setup checklist above for what&apos;s missing.</p>
+        ) : todo.length === 0 ? (
           <p className="mt-1 text-emerald-400">Complete. Nice work.</p>
         ) : (
           <ul className="mt-2 space-y-1">

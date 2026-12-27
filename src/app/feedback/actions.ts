@@ -30,7 +30,7 @@ export async function submitReport(_prev: FormState, fd: FormData): Promise<Form
 
   if (process.env.ADMIN_EMAIL) {
     const title = `${listing.year} ${listing.make} ${listing.model} ${listing.trim}`.trim();
-    await sendEmail({
+    await sendEmail({ kind: "ops",
       to: process.env.ADMIN_EMAIL,
       replyTo: email || undefined,
       subject: `Listing reported: ${title} (${reportReasonLabel(reason)})`,
@@ -65,7 +65,7 @@ export async function submitContact(_prev: FormState, fd: FormData): Promise<For
 
   const msg = await prisma.contactMessage.create({ data: { name, email, topic, message } });
   if (process.env.ADMIN_EMAIL) {
-    const sent = await sendEmail({
+    const sent = await sendEmail({ kind: "ops",
       to: process.env.ADMIN_EMAIL,
       replyTo: email,
       subject: `Contact form: ${contactTopicLabel(topic)} from ${name}`,

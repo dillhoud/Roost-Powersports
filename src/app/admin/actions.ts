@@ -1,5 +1,7 @@
 "use server";
 
+import { audit } from "@/lib/audit";
+import { clientIp, limitReached, overLimit } from "@/lib/rate-limit";
 import { revalidatePath } from "next/cache";
 import type { ListingStatus } from "@prisma/client";
 import { completeness } from "@/lib/listing-completeness";
@@ -44,11 +46,17 @@ async function guard() {
 // ── session ──────────────────────────────────────────────
 
 export async function login(fd: FormData) {
+  // Shared across server instances: 10 tries per network per 15 minutes.
+  const key = `admin-login:ip:${await clientIp()}`;
+  if (await limitReached(key, 10, 900)) redirect("/admin/login?error=locked");
   if (!checkPassword(str(fd, "password"))) {
+    await overLimit(key, 10, 900);
     await new Promise((r) => setTimeout(r, 800)); // slow down guessing
+    await audit("unknown", "admin.login_failed", { details: { ip: (await clientIp()).replace(/\.\d+$/, ".x") } });
     redirect("/admin/login?error=1");
   }
   await startSession();
+  await audit("admin", "admin.login");
   redirect("/admin");
 }
 
@@ -251,6 +259,7 @@ export async function setListingFlag(fd: FormData) {
   if (flag !== "hidden") return;
   await prisma.listing.update({ where: { id }, data: { [flag]: on } });
   if (flag === "hidden") await logEvent(id, "admin", on ? "hidden" : "unhidden");
+  await audit("admin", on ? "listing.hide" : "listing.unhide", { type: "listing", id, dealerId: (await prisma.listing.findUnique({ where: { id }, select: { dealerId: true } }))?.dealerId });
   if (flag === "hidden" && on) await endPlacements([id], "Hidden by Roost");
   // Hiding a listing settles its open reports.
   if (flag === "hidden" && on) await prisma.report.updateMany({ where: { listingId: id, status: { in: ["new", "under_review"] } }, data: { status: "resolved" } });
@@ -294,6 +303,7 @@ export async function reviewListing(fd: FormData) {
     },
   });
   await logEvent(id, "admin", op === "approve" ? "approved" : op === "reject" ? "rejected" : "status", l.status, to, note);
+  await audit("admin", `listing.${op === "status" ? "status" : op}`, { type: "listing", id, dealerId: l.dealerId, details: { from: l.status, to, note } });
   refreshPublicPages();
   redirect(`${back}${back.includes("?") ? "&" : "?"}msg=${encodeURIComponent(op === "approve" ? "Approved — it's live." : op === "reject" ? "Rejected. The dealer sees your reason." : "Status changed.")}`);
 }
@@ -305,10 +315,11 @@ export async function updateReport(fd: FormData) {
   await guard();
   const status = REPORT_STATUS_IDS.find((s) => s === str(fd, "status"));
   const note = fd.get("adminNote");
-  await prisma.report.update({
+  const rep = await prisma.report.update({
     where: { id: str(fd, "id") },
     data: { ...(status ? { status } : {}), ...(note !== null ? { adminNote: String(note).slice(0, 2000) } : {}) },
   });
+  if (status) await audit("admin", "report.status", { type: "report", id: rep.id, dealerId: rep.dealerId, details: { status } });
   redirect(safeBack(fd, "/admin/reports"));
 }
 
@@ -377,6 +388,7 @@ export async function scheduleFeature(fd: FormData) {
   const err = scheduleError({ startsAt, endsAt, status: listing.status, hidden: listing.hidden || !listing.dealer.active });
   if (err) fail(back, err);
   await prisma.featuredPlacement.createMany({ data: placements.map((placement) => ({ listingId, dealerId: listing.dealerId, placement, startsAt, endsAt })) });
+  await audit("admin", "featured.schedule", { type: "listing", id: listingId, dealerId: listing.dealerId, details: { placements, startsAt: startsAt.toISOString(), endsAt: endsAt?.toISOString() ?? null } });
   refreshPublicPages();
   redirect(`/admin/featured?msg=${encodeURIComponent("Scheduled.")}`);
 }
@@ -390,6 +402,7 @@ export async function setFeatureEnd(fd: FormData) {
   const endsAt = str(fd, "endsAt") ? new Date(`${str(fd, "endsAt")}T00:00:00Z`) : null;
   if (endsAt && (Number.isNaN(endsAt.getTime()) || endsAt <= p.startsAt)) fail("/admin/featured", "The end date must be after the start date");
   await prisma.featuredPlacement.update({ where: { id }, data: { endsAt } });
+  await audit("admin", "featured.end_date", { type: "placement", id, dealerId: p.dealerId, details: { endsAt: endsAt?.toISOString() ?? null } });
   refreshPublicPages();
   redirect(`/admin/featured?msg=${encodeURIComponent("End date saved.")}`);
 }
@@ -398,6 +411,7 @@ export async function setFeatureEnd(fd: FormData) {
 export async function removeFeature(fd: FormData) {
   await guard();
   await prisma.featuredPlacement.updateMany({ where: { id: str(fd, "id"), endedAt: null }, data: { endedAt: new Date(), endedReason: "Removed by Roost" } });
+  await audit("admin", "featured.remove", { type: "placement", id: str(fd, "id") });
   refreshPublicPages();
   redirect(`/admin/featured?msg=${encodeURIComponent("Removed.")}`);
 }

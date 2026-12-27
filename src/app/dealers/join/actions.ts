@@ -2,6 +2,7 @@
 
 import { hasDb, prisma } from "@/lib/db";
 import { sendEmail, siteUrl } from "@/lib/email";
+import { throttled } from "@/lib/throttle";
 
 export interface JoinState {
   ok?: boolean;
@@ -18,6 +19,9 @@ export async function applyAsDealer(_prev: JoinState, fd: FormData): Promise<Joi
   if (!s("contact")) return { error: "Enter your name." };
   if (!EMAIL.test(s("email"))) return { error: "Enter a valid email." };
   if (!s("phone")) return { error: "Enter a phone number so we can call you." };
+  if (await throttled("join", 5)) return { error: "Several applications came from your network just now. Please wait a few minutes." };
+  // Same email again within a day (double-click, back button): treat as already received.
+  if (await prisma.dealerApplication.findFirst({ where: { email: s("email").toLowerCase(), createdAt: { gte: new Date(Date.now() - 86_400_000) } } })) return { ok: true };
 
   const app = await prisma.dealerApplication.create({
     data: {
@@ -36,7 +40,7 @@ export async function applyAsDealer(_prev: JoinState, fd: FormData): Promise<Joi
 
   // Let the site owner know, if email is set up.
   if (process.env.ADMIN_EMAIL) {
-    await sendEmail({
+    await sendEmail({ kind: "ops",
       to: process.env.ADMIN_EMAIL,
       replyTo: app.email,
       subject: `Dealer application: ${app.business} (${app.city || "?"}, ${app.province || "?"})`,

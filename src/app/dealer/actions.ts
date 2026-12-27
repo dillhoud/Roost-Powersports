@@ -31,6 +31,10 @@ import { asListingFitment, checkListingFitment, type ListingFitment } from "@/li
 import { getLiveCatalog } from "@/lib/fitment/store";
 import { copyPendingPhotos, resolvePhotoMap, resolvePhotos } from "@/lib/photo-copy";
 import { assignableRoles, canManage, type Role } from "@/lib/dealer-roles";
+import { loginBlockedMessage } from "@/lib/dealer-status";
+import { clientIp, limitReached, overLimit } from "@/lib/rate-limit";
+import { audit } from "@/lib/audit";
+import { csvFileProblem } from "@/lib/upload-check";
 import { applyMapping, cleanMapping, missingSoldGuard, FEED_FIELDS } from "@/lib/inventory-feed";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -51,37 +55,45 @@ function copyPhotosLater(dealerId: string) {
 
 // ── session ──────────────────────────────────────────────
 
-const failures = new Map<string, number[]>();
 
 export async function dealerLogin(_prev: { error?: string }, fd: FormData): Promise<{ error?: string }> {
   if (!dealerLoginEnabled()) return { error: "Dealer login isn't switched on yet." };
-  const email = String(fd.get("email") ?? "").trim().toLowerCase();
-  const password = String(fd.get("password") ?? "");
-  const now = Date.now();
-  const recent = (failures.get(email) ?? []).filter((t) => now - t < 15 * 60_000);
-  if (recent.length >= 8) return { error: "Too many attempts. Wait 15 minutes, or ask Roost to reset your password." };
+  const email = String(fd.get("email") ?? "").trim().toLowerCase().slice(0, 200);
+  const password = String(fd.get("password") ?? "").slice(0, 200);
+  // Failed attempts per account and per network, shared across all server instances. Successful
+  // logins don't count, so a busy dealership on one connection never locks itself out.
+  const ip = await clientIp();
+  if ((await limitReached(`login:email:${email}`, 8, 900)) || (await limitReached(`login:ip:${ip}`, 30, 900))) {
+    return { error: "Too many attempts. Wait 15 minutes, or reset your password." };
+  }
 
   const dealer = await prisma.dealer.findUnique({ where: { email } });
   // Not the dealership's own login? Try staff accounts.
   const staff = dealer ? null : await prisma.dealerUser.findUnique({ where: { email }, include: { dealer: true } });
-  const active = dealer ? dealer.active : Boolean(staff?.active && staff.dealer.active);
-  const ok = active && (await verifyPassword(password, dealer ? dealer.passwordHash : (staff?.passwordHash ?? null)));
+  const ok = await verifyPassword(password, dealer ? dealer.passwordHash : (staff?.passwordHash ?? null));
   if ((!dealer && !staff) || !ok) {
-    failures.set(email, [...recent, now]);
+    await overLimit(`login:email:${email}`, 8, 900);
+    await overLimit(`login:ip:${ip}`, 30, 900);
     await new Promise((r) => setTimeout(r, 600));
-    return { error: (dealer || staff) && !active ? "This account is paused. Contact your dealership or Roost." : "Email or password is wrong." };
+    return { error: "Email or password is wrong." };
   }
-  failures.delete(email);
+  // Right password: now say why they can't come in, if they can't.
+  const d = dealer ?? staff!.dealer;
+  const blocked = loginBlockedMessage(d.status) ?? (!d.active ? "This dealership's account is switched off. Contact Roost." : null);
+  if (blocked) return { error: blocked };
+  if (staff && !staff.active) return { error: "Your login is paused. Ask your dealership's owner or manager." };
+
   if (dealer) {
-    await prisma.dealer.update({ where: { id: dealer.id }, data: { lastLoginAt: new Date() } });
+    await prisma.dealer.update({ where: { id: dealer.id }, data: { lastLoginAt: new Date(), lastSeenAt: new Date() } });
     await startDealerSession(dealer);
   } else {
     await prisma.dealerUser.update({ where: { id: staff!.id }, data: { lastLoginAt: new Date() } });
+    await prisma.dealer.update({ where: { id: staff!.dealerId }, data: { lastSeenAt: new Date() } });
     await startStaffSession(staff!);
   }
   // Back to the portal page they were trying to open (only ever a portal path).
   const next = String(fd.get("next") ?? "");
-  redirect(/^\/dealer(\/[\w\-/]*)?$/.test(next) && !next.startsWith("/dealer/login") ? next : "/dealer");
+  redirect(/^\/dealer(\/[\w\-/]*)?$/.test(next) && !/^\/dealer\/(login|forgot|reset|invite)/.test(next) ? next : "/dealer");
 }
 
 export async function dealerLogout() {
@@ -236,7 +248,7 @@ export async function saveListing(_prev: ListingFormState, fd: FormData): Promis
 
 /** One-click status changes from the inventory list or the edit page, plus delete and "publish all ready drafts". */
 export async function quickListing(fd: FormData) {
-  const { dealer } = await requireMember("edit_listings");
+  const { dealer, email: actor } = await requireMember("edit_listings");
   const id = String(fd.get("id") ?? "");
   const op = String(fd.get("op") ?? "");
   const back = String(fd.get("back") ?? "");
@@ -261,6 +273,7 @@ export async function quickListing(fd: FormData) {
   if (!listing) redirect("/dealer/inventory");
   if (op === "delete") {
     await prisma.listing.delete({ where: { id } });
+    await audit(actor, "listing.delete", { type: "listing", id, dealerId: dealer.id, details: { title: `${listing.year} ${listing.make} ${listing.model}`, stock: listing.stockNumber } });
     refreshPublic();
     redirect("/dealer/inventory?deleted=1");
   }
@@ -372,6 +385,8 @@ export async function importInventory(_prev: ImportState, fd: FormData): Promise
 async function runImport(dealer: { id: string; verifiedAt: Date | null }, fd: FormData, commit: boolean, file: FormDataEntryValue | null, templateId: string | null): Promise<ImportState> {
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a CSV file to upload." };
   if (file.size > 4_000_000) return { error: "That file is over 4 MB. Split it into smaller files." };
+  const problem = csvFileProblem(file.name, new Uint8Array(await file.slice(0, 4096).arrayBuffer()));
+  if (problem) return { error: problem };
   const text = await file.text();
   let { headers, records } = csvRecords(text);
   let templateMissing: string[] | undefined;
@@ -714,7 +729,8 @@ export async function addStaff(_prev: TeamState, fd: FormData): Promise<TeamStat
   }
   if ((await prisma.dealerUser.count({ where: { dealerId: m.dealer.id } })) >= 50) return { error: "Up to 50 staff accounts per dealership." };
   const pw = tempPassword();
-  await prisma.dealerUser.create({ data: { dealerId: m.dealer.id, email, name, role, passwordHash: await hashPassword(pw) } });
+  const u = await prisma.dealerUser.create({ data: { dealerId: m.dealer.id, email, name, role, passwordHash: await hashPassword(pw) } });
+  await audit(m.email, "staff.add", { type: "staff", id: u.id, dealerId: m.dealer.id, details: { email, role } });
   revalidatePath("/dealer/team");
   return { ok: `Added ${email}.`, tempPassword: pw, forEmail: email };
 }
@@ -737,11 +753,13 @@ export async function updateStaff(_prev: TeamState, fd: FormData): Promise<TeamS
   } else if (op === "reset") {
     const pw = tempPassword();
     await prisma.dealerUser.update({ where: { id }, data: { passwordHash: await hashPassword(pw) } });
+    await audit(m.email, "staff.reset", { type: "staff", id, dealerId: m.dealer.id, details: { email: target.email } });
     revalidatePath("/dealer/team");
     return { ok: "Password reset. Their old password and sessions stop working.", tempPassword: pw, forEmail: target.email };
   } else if (op === "remove") {
     await prisma.dealerUser.delete({ where: { id } });
   } else return { error: "Unknown change." };
+  await audit(m.email, `staff.${op}`, { type: "staff", id, dealerId: m.dealer.id, details: { email: target.email, role: op === "role" ? String(fd.get("role")) : undefined } });
   revalidatePath("/dealer/team");
   return { ok: "Saved." };
 }
@@ -750,3 +768,4 @@ export async function updateStaff(_prev: TeamState, fd: FormData): Promise<TeamS
 export async function isDealerSignedIn() {
   return Boolean(await currentDealer());
 }
+

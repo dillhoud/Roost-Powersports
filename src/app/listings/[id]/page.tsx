@@ -28,6 +28,7 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { bestPromoRate } from "@/lib/finance";
 import { CATEGORIES } from "@/data/catalog";
 import { PaymentCalculator } from "@/components/PaymentCalculator";
+import { getDisclaimers } from "@/lib/disclaimers-server";
 import { compareHref, rivals } from "@/lib/compare";
 import { CompareToggle } from "@/components/CompareTray";
 import { num, cad, shortDate } from "@/lib/format";
@@ -88,6 +89,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
     .slice(0, 3);
   const tom = timeOnMarket(all, l);
   const gone = !isSearchable(l.status) && l.status !== "pending_sale";
+  const notices = await getDisclaimers();
   const plural = CATEGORIES.find((c) => c.id === m.category)!.plural;
   const peerPlural = plural === "ATVs" ? plural : plural.toLowerCase();
   const promoRate = bestPromoRate(promos, m.make, m.category);
@@ -308,7 +310,15 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
           {l.real && <TrustPanel l={l} />}
 
-          {!gone && <PaymentCalculator price={l.price} condition={l.condition} financing={l.financing} province={l.city.province} promo={promoRate} />}
+          {!gone && <PaymentCalculator price={l.price} condition={l.condition} financing={l.financing} province={l.city.province} promo={promoRate} note={notices.financing} />}
+
+          <section aria-labelledby="before-buy" className="card p-5 text-xs leading-relaxed text-zinc-500">
+            <h2 id="before-buy" className="mb-2 text-sm font-semibold text-zinc-300">Before you buy</h2>
+            <ul className="space-y-1.5">
+              {[notices.listings, notices.price, notices.condition, notices.verification].map((t) => <li key={t}>{t}</li>)}
+            </ul>
+            <p className="mt-2"><Link href="/legal/disclaimers" className="text-brand-400 hover:underline">All notices</Link></p>
+          </section>
 
           {inCatalog && (
           <Link

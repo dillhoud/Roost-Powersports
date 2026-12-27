@@ -70,8 +70,11 @@ export async function endBuyerSession() {
 
 /** The signed-in buyer, or null. Cached per request. */
 export const currentBuyer = cache(async (): Promise<Buyer | null> => {
+  // Read cookies first, even when sign-in is off, so pages using this are always rendered per
+  // request (otherwise a build without SESSION_SECRET pre-renders them as static).
+  const jar = await cookies();
   if (!buyerLoginEnabled()) return null;
-  const raw = (await cookies()).get(COOKIE)?.value;
+  const raw = jar.get(COOKIE)?.value;
   if (!raw) return null;
   const [id, expStr, sig] = raw.split(".");
   const exp = Number(expStr);

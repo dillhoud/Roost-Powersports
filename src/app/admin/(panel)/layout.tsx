@@ -12,11 +12,16 @@ const NAV = [
   { href: "/admin/leads", label: "Leads" },
   { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/applications", label: "Applications" },
+  { href: "/admin/beta", label: "Beta" },
+  { href: "/admin/support", label: "Requests" },
   { href: "/admin/research", label: "Research" },
   { href: "/admin/issues", label: "Buyer's checklist" },
   { href: "/admin/deals", label: "Deals" },
   { href: "/admin/sources", label: "Offer pages" },
   { href: "/admin/catalog", label: "Catalog" },
+  { href: "/admin/disclaimers", label: "Disclaimers" },
+  { href: "/admin/system", label: "System" },
+  { href: "/admin/audit", label: "Audit log" },
 ];
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {

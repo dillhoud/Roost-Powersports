@@ -24,6 +24,10 @@ const PAGES: [string, MetadataRoute.Sitemap[number]["changeFrequency"], number][
   ["/about", "yearly", 0.3],
   ["/contact", "yearly", 0.3],
   ["/terms", "yearly", 0.2],
+  ["/legal/dealer-agreement", "yearly", 0.2],
+  ["/legal/acceptable-use", "yearly", 0.2],
+  ["/legal/listing-rules", "yearly", 0.2],
+  ["/legal/disclaimers", "yearly", 0.2],
   ["/privacy", "yearly", 0.2],
 ];
 

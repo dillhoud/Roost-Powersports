@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { CITIES } from "@/lib/listings";
 import { PROVINCES } from "@/lib/provinces";
-import { createDealer, resetDealerPassword, updateDealer, type DealerFormState } from "../../dealer-actions";
+import { createDealer, resendInvite, resetDealerPassword, sendResetLink, updateDealer, type DealerFormState } from "../../dealer-actions";
 
 export interface DealerValues {
   id?: string;
@@ -32,7 +32,7 @@ export function DealerForm({ v }: { v: DealerValues }) {
   const editing = Boolean(v.id);
   const [state, action, pending] = useActionState<DealerFormState, FormData>(editing ? updateDealer : createDealer, {});
 
-  if (!editing && state.password) return <Credentials s={state} created />;
+  if (!editing && (state.password || state.link)) return <Credentials s={state} created />;
 
   return (
     <form action={action} onSubmit={keepForm(action)} className="card space-y-4 p-6">
@@ -70,16 +70,20 @@ export function DealerForm({ v }: { v: DealerValues }) {
         {editing ? (
           <L label="Public page address" hint={`/dealers/${v.slug}`}><input name="slug" defaultValue={v.slug} className="field" /></L>
         ) : (
-          <L label="Password" hint="Leave blank to generate one. You'll see it once, to pass on."><input name="password" autoComplete="new-password" className="field" /></L>
+          <div className="space-y-2 sm:col-span-2">
+            <label className="flex items-start gap-2 text-sm text-zinc-300">
+              <input type="checkbox" name="invite" defaultChecked className="mt-1 accent-brand-500" />
+              <span><b className="text-white">Email them an invitation</b> (recommended). They choose their own password and agree to the dealer agreement. Status starts as Invited.</span>
+            </label>
+            <L label="Or set a password to pass on" hint="Only used if the box above is unticked. Blank = generate one. Status starts as Beta."><input name="password" autoComplete="new-password" className="field sm:max-w-sm" /></L>
+          </div>
         )}
       </div>
       {editing && <L label="About"><textarea name="about" rows={3} defaultValue={v.about} className="field" /></L>}
       <div className="flex flex-wrap gap-6 text-sm text-zinc-300">
         <label className="flex items-center gap-2"><input type="checkbox" name="financing" defaultChecked={v.financing ?? true} className="accent-brand-500" /> Offers financing</label>
         <label className="flex items-center gap-2"><input type="checkbox" name="delivery" defaultChecked={v.delivery ?? false} className="accent-brand-500" /> Delivers</label>
-        {editing && (
-          <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={v.active} className="accent-brand-500" /> Active (can log in; listings shown)</label>
-        )}
+
       </div>
       {state.error && <p className="text-sm text-red-400">{state.error}</p>}
       {state.ok && <p className="text-sm text-emerald-400">{state.ok}</p>}
@@ -108,7 +112,41 @@ export function ResetPassword({ id }: { id: string }) {
   );
 }
 
+/** One-off link actions for a dealer: resend the invitation, or email a reset link. */
+export function LinkAction({ id, kind }: { id: string; kind: "invite" | "reset" }) {
+  const [state, action, pending] = useActionState<DealerFormState, FormData>(kind === "invite" ? resendInvite : sendResetLink, {});
+  if (state.link) return <LinkResult s={state} kind={kind} />;
+  return (
+    <form action={action}>
+      <input type="hidden" name="id" value={id} />
+      {state.error && <p className="mb-2 text-sm text-red-400">{state.error}</p>}
+      <button disabled={pending} className="btn-ghost disabled:opacity-60">{kind === "invite" ? "Resend invitation" : "Email a reset link"}</button>
+    </form>
+  );
+}
+
+function LinkResult({ s, kind }: { s: DealerFormState; kind: "invite" | "reset" }) {
+  return (
+    <div className="rounded-sm border border-emerald-500/40 bg-carbon-950 p-4 text-sm">
+      <p className={s.emailed ? "text-emerald-300" : "text-amber-300"}>
+        {s.emailed ? `${kind === "invite" ? "Invitation" : "Reset link"} emailed to ${s.email}.` : `Email isn't working right now, so send ${s.email} this link yourself:`}
+      </p>
+      <p className="mt-2 break-all font-mono text-xs text-zinc-300 select-all">{s.link}</p>
+      <p className="mt-1 text-xs text-zinc-500">Works once, for {kind === "invite" ? "7 days" : "one hour"}. Don&apos;t post it anywhere public.</p>
+    </div>
+  );
+}
+
 function Credentials({ s, created }: { s: DealerFormState; created?: boolean }) {
+  if (s.link) {
+    return (
+      <div className="card border-emerald-500/40 p-6">
+        <h2 className="font-semibold text-white">Dealer invited</h2>
+        <div className="mt-3"><LinkResult s={s} kind="invite" /></div>
+        {s.dealerId && <Link href={`/admin/dealers/${s.dealerId}`} className="mt-4 inline-block text-sm font-semibold text-brand-400 hover:underline">Go to the dealer →</Link>}
+      </div>
+    );
+  }
   return (
     <div className="card border-emerald-500/40 p-6">
       <h2 className="font-semibold text-white">{created ? "Dealer account created" : "New password set"}</h2>

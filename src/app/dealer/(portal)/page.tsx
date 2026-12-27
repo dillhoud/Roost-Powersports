@@ -8,6 +8,8 @@ import { DealBadge } from "@/components/DealBadge";
 import { FINISH_LABEL, finishReason } from "@/lib/fitment/finish";
 import { getLiveCatalog } from "@/lib/fitment/store";
 import { ProfileCard } from "./ProfileCard";
+import { OnboardingChecklist } from "./OnboardingChecklist";
+import { loadOnboarding } from "@/lib/onboarding-server";
 
 const DENIED: Record<string, string> = {
   edit_listings: "Your role can't add or change listings.",
@@ -22,6 +24,10 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
   const m = await requireMember();
   const dealer = m.dealer;
   const seesLeads = can(m.role, "view_leads");
+  // Setup checklist for owners and managers (staff with narrower roles skip it).
+  const onboarding = can(m.role, "preferences") ? await loadOnboarding(dealer) : null;
+  // Leads whose notification email didn't go out (they're still in the inbox).
+  const unsent = seesLeads && process.env.RESEND_API_KEY ? await prisma.lead.count({ where: { dealerId: dealer.id, emailed: false, createdAt: { gte: daysAgo(7) } } }) : 0;
   const sp = await searchParams;
   const since = daysAgo(30);
   const [rows, leads30, newLeads, recentLeads, leadCounts] = await Promise.all([
@@ -48,16 +54,22 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
       {sp.denied && DENIED[sp.denied] && <p role="alert" className="rounded-sm border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">{DENIED[sp.denied]} Ask your dealership&apos;s owner or manager if you need it.</p>}
       {sp.welcome && (
         <div className="card border-brand-500/40 p-5 text-sm text-zinc-300">
-          <b className="text-white">Welcome to Roost.</b> Start by <Link href="/dealer/settings" className="text-brand-400 underline">changing your password</Link> and checking your dealership details, then{" "}
-          <Link href="/dealer/inventory/new" className="text-brand-400 underline">add a unit</Link> or <Link href="/dealer/upload" className="text-brand-400 underline">upload your inventory</Link>.
+          <b className="text-white">Welcome to Roost.</b> The checklist below walks you through setup. You can come back to it any time.
         </div>
       )}
+      {unsent > 0 && (
+        <div role="alert" className="card border-amber-500/40 p-4 text-sm text-amber-200">
+          <b>{unsent} lead{unsent === 1 ? "" : "s"} from the past week couldn&apos;t be emailed to you.</b> {unsent === 1 ? "It's" : "They're"} safe under{" "}
+          <Link href="/dealer/leads" className="underline">Leads</Link>. If this keeps happening, check the lead email under <Link href="/dealer/settings" className="underline">Settings</Link>.
+        </div>
+      )}
+      {onboarding && !onboarding.complete && <OnboardingChecklist p={onboarding} role={m.role} loginEmail={dealer.email} />}
       <div>
         <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">Dashboard</h1>
         <p className="mt-1 text-sm text-zinc-500">How your inventory is doing on Roost.</p>
       </div>
 
-      {can(m.role, "business") && <ProfileCard dealer={dealer} />}
+      {can(m.role, "business") && <ProfileCard dealer={dealer} todo={!onboarding || onboarding.complete || onboarding.dismissed} />}
 
       <div className="grid gap-px overflow-hidden rounded-sm border border-carbon-800 bg-carbon-800 sm:grid-cols-2 lg:grid-cols-4">
         <Stat n={live.length} label="Units live" href="/dealer/inventory" />

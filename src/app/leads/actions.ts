@@ -82,7 +82,7 @@ export async function submitLead(_prev: LeadState, fd: FormData): Promise<LeadSt
 
   const title = `${listing.year} ${listing.make} ${listing.model} ${listing.trim}`.trim();
   const price = listing.salePrice ?? listing.price;
-  const emailed = await sendEmail({
+  const emailed = await sendEmail({ kind: "lead",
     // The lead email (or login email) plus any extra recipients the dealer set in Settings.
     to: [...new Set([listing.dealer.leadEmail || listing.dealer.email, ...listing.dealer.leadCc])],
     replyTo: d.email,

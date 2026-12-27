@@ -1,5 +1,6 @@
 "use client";
 
+import { imageFileProblem, uploadErrorMessage } from "@/lib/upload-check";
 import { Photo } from "./Photo";
 import { useEffect, useRef, useState } from "react";
 
@@ -37,9 +38,15 @@ export function PhotoManager({
     for (const [n, file] of list.entries()) {
       setBusy(`Uploading ${n + 1} of ${list.length}`);
       setPct(0);
+      const problem = imageFileProblem(file);
+      if (problem) {
+        setError(problem);
+        continue;
+      }
       try {
         const body = await shrink(file);
-        const safe = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/\.(heic|png|webp|avif)$/i, ".jpg");
+        let safe = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/\.(heic|png|webp|avif)$/i, ".jpg");
+        if (!/\.(jpe?g|png|webp|avif|heic|heif)$/i.test(safe)) safe = `${safe || "photo"}.jpg`;
         const blob = await upload(`listings/${dealerId}/${safe}`, body, {
           access: "public",
           handleUploadUrl: "/api/dealer/photos",
@@ -49,7 +56,7 @@ export function PhotoManager({
         // Show each photo as soon as it's up, so a long batch visibly makes progress.
         setPhotos((p) => [...p, blob.url]);
       } catch (e) {
-        setError(`Couldn't upload ${file.name}: ${(e as Error).message}`);
+        setError(`Couldn't upload ${file.name}. ${uploadErrorMessage(e)}`);
       }
     }
     setBusy(null);
