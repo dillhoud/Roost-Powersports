@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { CITIES } from "@/lib/listings";
 import { PROVINCES } from "@/lib/provinces";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { createDealer, resendInvite, resetDealerPassword, sendResetLink, updateDealer, type DealerFormState } from "../../dealer-actions";
 
 export interface DealerValues {
@@ -99,15 +100,9 @@ export function ResetPassword({ id }: { id: string }) {
     <form action={action}>
       <input type="hidden" name="id" value={id} />
       {state.error && <p className="mb-2 text-sm text-red-400">{state.error}</p>}
-      <button
-        disabled={pending}
-        onClick={(e) => {
-          if (!confirm("Make a new password? The dealer's current one stops working and they're logged out.")) e.preventDefault();
-        }}
-        className="btn-ghost disabled:opacity-60"
-      >
+      <ConfirmButton disabled={pending} message="Make a new password? The dealer's current one stops working and they're logged out." confirmLabel="Yes, reset" className="btn-ghost disabled:opacity-60">
         Reset password
-      </button>
+      </ConfirmButton>
     </form>
   );
 }

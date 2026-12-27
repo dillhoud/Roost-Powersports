@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { keepForm } from "@/lib/keep-form";
 import { addStaff, updateStaff, type TeamState } from "../../actions";
 
@@ -51,10 +52,14 @@ export function StaffControls({ id, role, active, roles }: { id: string; role: s
           <button disabled={pending} className="qbtn">Change</button>
         </form>
         {[[active ? "pause" : "unpause", active ? "Pause" : "Unpause"], ["reset", "Reset password"], ["remove", "Remove"]].map(([op, label]) => (
-          <form key={op} action={action} onSubmit={(e) => op === "remove" && !confirm("Remove this person's login?") && e.preventDefault()}>
+          <form key={op} action={action}>
             <input type="hidden" name="id" value={id} />
             <input type="hidden" name="op" value={op} />
-            <button disabled={pending} className={`qbtn ${op === "remove" ? "border-red-500/40 text-red-300" : ""}`}>{label}</button>
+            {op === "remove" ? (
+              <ConfirmButton disabled={pending} message="Remove this person's login?" confirmLabel="Yes, remove" className="qbtn border-red-500/40 text-red-300">{label}</ConfirmButton>
+            ) : (
+              <button disabled={pending} className="qbtn">{label}</button>
+            )}
           </form>
         ))}
       </div>
