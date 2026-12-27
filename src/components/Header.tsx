@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DealerNavLink } from "./DealerNavLink";
 import { MobileNav } from "./MobileNav";
 
 export const NAV = [
@@ -25,9 +26,7 @@ export function Header() {
           ))}
         </nav>
         <div className="hidden items-center gap-5 md:flex">
-          <Link href="/dealers/join" className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300 transition hover:text-white">
-            For dealers
-          </Link>
+          <DealerNavLink className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300 transition hover:text-white" />
           <Link
             href="/listings?condition=used&deal=great"
             className="rounded-sm bg-brand-500 px-4 py-2 text-[13px] font-bold uppercase tracking-wider text-white transition hover:bg-brand-600"

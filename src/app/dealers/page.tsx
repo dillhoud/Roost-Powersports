@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { hasDb, prisma } from "@/lib/db";
 import { PROVINCES } from "@/lib/provinces";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 // Always current: dealers are added from the admin.
 export const dynamic = "force-dynamic";
@@ -34,8 +35,19 @@ export default async function DealersIndex() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {p.list.map((d) => (
               <Link key={d.id} href={`/dealers/${d.slug}`} className="card p-5 transition hover:border-carbon-600">
-                <div className="font-semibold text-white">{d.name}</div>
-                <div className="text-sm text-zinc-500">{d.city}, {d.province}</div>
+                <div className="flex items-start gap-3">
+                  {d.logoUrl && (
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-white p-1">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={d.logoUrl} alt="" className="max-h-full max-w-full object-contain" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="font-semibold text-white">{d.name}</div>
+                    <div className="text-sm text-zinc-500">{d.city}, {d.province}</div>
+                  </div>
+                </div>
+                {d.verification === "verified" && <div className="mt-2"><VerifiedBadge /></div>}
                 <div className="mt-3 text-xs font-bold uppercase tracking-wider text-brand-400">{d._count.listings} for sale →</div>
               </Link>
             ))}

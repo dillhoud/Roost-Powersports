@@ -187,34 +187,45 @@ model CatalogVersion {
 
 /// A dealership with a login to the dealer portal. Roost lists dealer inventory only.
 model Dealer {
-  id           String    @id @default(cuid())
+  id           String             @id @default(cuid())
   /// Used in the public URL: /dealers/<slug>
-  slug         String    @unique
+  slug         String             @unique
   name         String
   /// Login email
-  email        String    @unique
+  email        String             @unique
   /// scrypt hash; null until a password is set
   passwordHash String?
-  phone        String    @default("")
-  website      String    @default("")
-  street       String    @default("")
+  phone        String             @default("")
+  website      String             @default("")
+  street       String             @default("")
   city         String
   province     String
   postalCode   String
   /// Closest city in the site's city list, used for distance search
   nearestCity  String
   /// Where new leads are emailed; falls back to the login email
-  leadEmail    String    @default("")
-  about        String    @default("")
+  leadEmail    String             @default("")
+  about        String             @default("")
   /// Default dealer offers, shown on every listing unless a listing overrides them
-  financing    Boolean   @default(true)
-  delivery     Boolean   @default(false)
+  financing    Boolean            @default(true)
+  delivery     Boolean            @default(false)
+  /// Public contact email for buyers; empty = not shown (the login email is never shown)
+  publicEmail  String             @default("")
+  /// Logo image URL (uploaded to our storage or a link to the dealer's site)
+  logoUrl      String             @default("")
+  /// Opening hours, Monday first: [{ "open": "09:00", "close": "17:30" } | null] x 7. [] = not set
+  hours        Json               @default("[]")
+  /// Takes trade-ins (off until the dealer says so)
+  tradeIns     Boolean            @default(false)
+  /// Set by Roost admins only
+  verification DealerVerification @default(unverified)
+  verifiedAt   DateTime?
   /// Inactive dealers can't log in and their listings are hidden
-  active       Boolean   @default(true)
-  plan         String    @default("trial")
+  active       Boolean            @default(true)
+  plan         String             @default("trial")
   lastLoginAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
   listings     Listing[]
   leads        Lead[]
 }
@@ -317,6 +328,12 @@ enum ApplicationStatus {
 }
 
 /// A dealership asking to join, from the public "For dealers" page.
+enum DealerVerification {
+  unverified
+  pending
+  verified
+}
+
 model DealerApplication {
   id        String            @id @default(cuid())
   business  String

@@ -99,6 +99,8 @@ export function toListing(r: DbListing & { dealer: Dealer }, now = Date.now()): 
     views: r.views,
     fitment: asListingFitment(r.fitment) ?? undefined,
     featured: r.featured || undefined,
+    dealerVerified: r.dealer.verification === "verified" || undefined,
+    tradeIns: r.dealer.tradeIns || undefined,
   };
 }
 

@@ -4,10 +4,11 @@ import { keepForm } from "@/lib/keep-form";
 import { useActionState } from "react";
 import { dealerLogin } from "../actions";
 
-export function LoginForm() {
+export function LoginForm({ next = "" }: { next?: string }) {
   const [state, action, pending] = useActionState(dealerLogin, {});
   return (
     <form action={action} onSubmit={keepForm(action)} className="card mt-6 space-y-4 p-6">
+      <input type="hidden" name="next" value={next} />
       <label className="block">
         <span className="label">Email</span>
         <input name="email" type="email" required autoFocus autoComplete="username" className="field" />

@@ -10,6 +10,7 @@ import { hasDb, prisma } from "@/lib/db";
 import { ListingGallery } from "@/components/ListingGallery";
 import { LeadForm } from "@/components/LeadForm";
 import { ReportListing } from "@/components/ReportListing";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { bestPromoRate } from "@/lib/finance";
 import { CATEGORIES } from "@/data/catalog";
 import { PaymentCalculator } from "@/components/PaymentCalculator";
@@ -191,6 +192,7 @@ export default async function ListingPage({ params }: Props) {
               <li className="chip">{l.priceType === "fixed" ? "No-haggle price" : "Price negotiable"}</li>
               <li className={l.financing ? "chip border-emerald-500/30 text-emerald-300" : "chip"}>{l.financing ? "Financing available" : "No dealer financing"}</li>
               <li className={l.delivery ? "chip border-emerald-500/30 text-emerald-300" : "chip"}>{l.delivery ? "Delivery available" : "Pickup only"}</li>
+              {l.tradeIns && <li className="chip border-emerald-500/30 text-emerald-300">Trade-ins accepted</li>}
             </ul>
             <div className="mt-4 border-t border-carbon-800 pt-4 text-sm">
               {l.dealerSlug ? (
@@ -198,6 +200,7 @@ export default async function ListingPage({ params }: Props) {
               ) : (
                 <div className="font-semibold">{l.seller}</div>
               )}
+              {l.dealerVerified && <div className="my-1.5"><VerifiedBadge /></div>}
               <div className="text-zinc-500">Dealer · {l.city.name}, {l.city.province} {l.postalCode}</div>
               <div className="mt-1 text-xs text-zinc-600">Listed {shortDate(l.listedAt)} · updated {shortDate(l.updatedAt)}</div>
             </div>

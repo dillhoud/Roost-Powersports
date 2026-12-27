@@ -137,3 +137,21 @@ export async function setApplicationStatus(fd: FormData) {
   if (status) await prisma.dealerApplication.update({ where: { id: String(fd.get("id") ?? "") }, data: { status } });
   redirect("/admin/applications");
 }
+
+const VERIFICATION = ["unverified", "pending", "verified"] as const;
+
+/** Only admins can change a dealer's verification status. */
+export async function setDealerVerification(fd: FormData) {
+  await requireAdmin();
+  const id = String(fd.get("id") ?? "");
+  const status = VERIFICATION.find((v) => v === fd.get("verification"));
+  if (!hasDb || !status) return;
+  const current = await prisma.dealer.findUnique({ where: { id }, select: { verification: true, verifiedAt: true } });
+  if (!current) return;
+  await prisma.dealer.update({
+    where: { id },
+    data: { verification: status, verifiedAt: status === "verified" ? (current.verification === "verified" ? current.verifiedAt : new Date()) : null },
+  });
+  revalidatePath("/", "layout");
+  redirect(`/admin/dealers/${id}?verified=${status}`);
+}
