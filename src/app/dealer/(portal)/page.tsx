@@ -13,7 +13,7 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
   const sp = await searchParams;
   const since = daysAgo(30);
   const [rows, leads30, newLeads, recentLeads, leadCounts] = await Promise.all([
-    prisma.listing.findMany({ where: { dealerId: dealer.id, status: { in: ["active", "pending"] } }, include: { dealer: true } }),
+    prisma.listing.findMany({ where: { dealerId: dealer.id, status: { in: ["published", "pending_sale"] } }, include: { dealer: true } }),
     prisma.lead.count({ where: { dealerId: dealer.id, createdAt: { gte: since } } }),
     prisma.lead.count({ where: { dealerId: dealer.id, status: "new" } }),
     prisma.lead.findMany({ where: { dealerId: dealer.id }, orderBy: { createdAt: "desc" }, take: 5, include: { listing: true } }),

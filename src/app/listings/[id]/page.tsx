@@ -4,8 +4,12 @@ import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { promoTypeLabel } from "@/data/promos";
 import { getIssues, getPromos } from "@/lib/content";
-import { liveListings, timeOnMarket } from "@/lib/listings";
-import { findListing, getInventory } from "@/lib/inventory";
+import { liveListings, timeOnMarket, type Listing } from "@/lib/listings";
+import { findListing, getInventory, toListing } from "@/lib/inventory";
+import { currentDealer } from "@/lib/dealer-auth";
+import { isAdmin } from "@/lib/auth";
+import { STATUS_LABEL, isSearchable } from "@/lib/listing-status";
+import { specRows } from "@/lib/vehicle-specs";
 import { hasDb, prisma } from "@/lib/db";
 import { ListingGallery } from "@/components/ListingGallery";
 import { LeadForm } from "@/components/LeadForm";
@@ -26,9 +30,26 @@ import { ListingCard } from "@/components/ListingCard";
 import { FitmentEquipment } from "@/components/FitmentEquipment";
 import { getCatalogByVersion } from "@/lib/fitment/store";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ preview?: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+/**
+ * Public listings come from the inventory. With ?preview=1 the owning dealer or a Roost admin can
+ * also see a unit that isn't public (draft, in review, paused, archived, rejected or hidden).
+ */
+async function loadListing(id: string, preview: boolean): Promise<{ l: Listing; all: Listing[]; previewOf?: string } | null> {
+  const all = await getInventory();
+  const l = all.find((x) => x.id === id);
+  if (l && !preview) return { l, all };
+  if (!preview || !hasDb) return l ? { l, all } : null;
+  const row = await prisma.listing.findUnique({ where: { id }, include: { dealer: true } });
+  if (!row) return null;
+  const [dealer, admin] = await Promise.all([currentDealer(), isAdmin()]);
+  if (!admin && dealer?.id !== row.dealerId) return l ? { l, all } : null;
+  return { l: toListing(row), all, previewOf: row.hidden ? "Hidden by Roost" : STATUS_LABEL[row.status] };
+}
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  if ((await searchParams).preview) return { title: "Preview", robots: { index: false } };
   const l = await findListing((await params).id);
   return {
     title: l ? `${l.year} ${l.model.make} ${l.model.model} — ${cad(l.price)}` : "Listing",
@@ -37,13 +58,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ListingPage({ params }: Props) {
-  const { id } = await params;
-  const all = await getInventory();
-  const l = all.find((x) => x.id === id);
-  if (!l) notFound();
-  // Count a view for real listings, after the page has been sent.
-  if (l.real && hasDb) after(() => prisma.listing.update({ where: { id: l.id }, data: { views: { increment: 1 } } }).catch(() => {}));
+export default async function ListingPage({ params, searchParams }: Props) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const found = await loadListing(id, Boolean(sp.preview));
+  if (!found) notFound();
+  const { l, all, previewOf } = found;
+  // Count a view for real listings, after the page has been sent (not previews).
+  if (l.real && hasDb && !previewOf) after(() => prisma.listing.update({ where: { id: l.id }, data: { views: { increment: 1 } } }).catch(() => {}));
   // Equipment labels come from the catalog version the listing was checked against.
   const fitmentCatalog = l.fitment ? await getCatalogByVersion(l.fitment.catalogVersion) : null;
   const m = l.model;
@@ -59,7 +80,7 @@ export default async function ListingPage({ params }: Props) {
     .slice(0, 3);
   const pct = Math.round((Math.abs(l.savings) / l.marketValue) * 100);
   const tom = timeOnMarket(all, l);
-  const gone = l.status === "sold" || l.status === "expired";
+  const gone = !isSearchable(l.status) && l.status !== "pending_sale";
   const plural = CATEGORIES.find((c) => c.id === m.category)!.plural;
   const peerPlural = plural === "ATVs" ? plural : plural.toLowerCase();
   const promoRate = bestPromoRate(promos, m.make, m.category);
@@ -67,6 +88,12 @@ export default async function ListingPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
+      {previewOf && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-sky-400/40 bg-sky-400/10 px-4 py-3 text-sm text-sky-200">
+          <span><b>Preview.</b> Buyers can&apos;t see this unit. Status: {previewOf}.</span>
+          <Link href={`/dealer/inventory/${l.id}`} className="font-semibold text-white hover:underline">Back to editing →</Link>
+        </div>
+      )}
       <nav className="mb-4 text-sm text-zinc-500">
         <Link href="/listings" className="hover:underline">Buy</Link> /{" "}
         <Link href={`/listings?category=${m.category}`} className="hover:underline">{m.category.toUpperCase()}</Link> /{" "}
@@ -95,7 +122,7 @@ export default async function ListingPage({ params }: Props) {
             <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
               {[
                 ["Trim / package", l.trim],
-                ["Condition", l.condition === "new" ? "New" : `Used · ${l.grade}`],
+                ["Condition", l.condition === "new" ? "New" : l.demo ? "Demo" : `Used · ${l.grade}`],
                 [l.usageUnit === "hrs" ? "Hours" : "Kilometres", num(l.usage)],
                 ...(inCatalog
                   ? [
@@ -110,6 +137,8 @@ export default async function ListingPage({ params }: Props) {
                 ["Service records", l.condition === "new" ? "—" : { full: "Full history", partial: "Some records", none: "None provided" }[l.serviceRecords]],
                 ["VIN / serial", l.vin ? <span className="break-all font-mono text-xs">{l.vin}</span> : "Ask the dealer"],
                 ...(l.stockNumber ? [["Stock #", l.stockNumber]] : []),
+                ...(l.location ? [["Location", l.location]] : []),
+                ...specRows(m.category, l.specs ?? {}).map((r) => [r.label, r.value]),
                 ...(inCatalog ? [["Segment", m.segment]] : []),
               ].map(([k, v]) => (
                 <div key={k as string}>
@@ -118,10 +147,24 @@ export default async function ListingPage({ params }: Props) {
                 </div>
               ))}
             </dl>
-            {l.features.length > 0 && (
+            {(
+              [
+                ["Features", l.features],
+                ["Accessories", l.accessories ?? []],
+                ["Modifications", l.modifications ?? []],
+              ] as [string, string[]][]
+            )
+              .filter(([, list]) => list.length > 0)
+              .map(([title, list]) => (
+                <div key={title} className="mt-5">
+                  <div className="text-sm font-semibold">{title}</div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">{list.map((f) => <span key={f} className="chip">{f}</span>)}</div>
+                </div>
+              ))}
+            {l.serviceNotes && (
               <div className="mt-5">
-                <div className="text-sm font-semibold">Modifications &amp; extras</div>
-                <div className="mt-2 flex flex-wrap gap-1.5">{l.features.map((f) => <span key={f} className="chip">{f}</span>)}</div>
+                <div className="text-sm font-semibold">Service history</div>
+                <p className="mt-1 whitespace-pre-line text-sm text-zinc-300">{l.serviceNotes}</p>
               </div>
             )}
           </div>
@@ -153,14 +196,22 @@ export default async function ListingPage({ params }: Props) {
         {/* Sidebar */}
         <aside className="space-y-4 lg:sticky lg:top-20 lg:h-fit">
           <div className="card p-6">
-            {l.status !== "active" && (
-              <div className={`-mx-6 -mt-6 mb-4 px-6 py-2.5 text-sm font-bold ${l.status === "pending" ? "bg-amber-500/15 text-amber-300" : "bg-carbon-700 text-zinc-300"}`}>
-                {{ pending: "Sale pending: the dealer has a deposit on this one", sold: "Sold", expired: "This listing has expired" }[l.status]}
+            {(l.status === "pending_sale" || l.status === "sold") && !previewOf && (
+              <div className={`-mx-6 -mt-6 mb-4 px-6 py-2.5 text-sm font-bold ${l.status === "pending_sale" ? "bg-amber-500/15 text-amber-300" : "bg-carbon-700 text-zinc-300"}`}>
+                {l.status === "pending_sale" ? "Sale pending: the dealer has a deposit on this one" : "Sold"}
               </div>
             )}
             <h1 className="text-xl font-extrabold leading-tight">{l.year} {m.make} {m.model} <span className="text-zinc-400">{l.trim}</span></h1>
             <p className="text-sm text-zinc-500">{l.city.name}, {l.city.province} · listed {l.daysOnMarket} days ago</p>
-            <div className="mt-4 text-3xl font-extrabold">{cad(l.price)}</div>
+            <div className="mt-4 flex flex-wrap items-baseline gap-x-3">
+              <span className="text-3xl font-extrabold">{l.price > 0 ? cad(l.price) : "Price not set"}</span>
+              {l.wasPrice && (
+                <>
+                  <span className="text-sm text-zinc-500 line-through">{cad(l.wasPrice)}</span>
+                  <span className="rounded-sm bg-brand-500 px-1.5 py-0.5 text-[11px] font-bold uppercase text-white">Sale</span>
+                </>
+              )}
+            </div>
             {l.priceDrop > 0 && <div className="text-sm font-semibold text-emerald-400">↓ Dropped {cad(l.priceDrop)}</div>}
             {l.deal ? (
             <>

@@ -1,6 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { ListingStatus } from "@prisma/client";
+import { completeness } from "@/lib/listing-completeness";
+import { logEvent } from "@/lib/listing-events";
+import { STATUSES, isSearchable } from "@/lib/listing-status";
 import { redirect } from "next/navigation";
 import { CATALOG, CATEGORIES } from "@/data/catalog";
 import { BRAND_SITES, PROMO_TYPES } from "@/data/promos";
@@ -244,10 +248,51 @@ export async function setListingFlag(fd: FormData) {
   const on = str(fd, "on") === "1";
   if (flag !== "hidden" && flag !== "featured") return;
   await prisma.listing.update({ where: { id }, data: { [flag]: on } });
+  if (flag === "hidden") await logEvent(id, "admin", on ? "hidden" : "unhidden");
   // Hiding a listing settles its open reports.
   if (flag === "hidden" && on) await prisma.report.updateMany({ where: { listingId: id, resolved: false }, data: { resolved: true } });
   refreshPublicPages();
   redirect(safeBack(fd, "/admin/listings"));
+}
+
+/**
+ * Review queue and status override. approve: in review → published (only if complete).
+ * reject: → rejected, with a reason the dealer sees. status: set any status (admin override).
+ */
+export async function reviewListing(fd: FormData) {
+  await guard();
+  const id = str(fd, "id");
+  const op = str(fd, "op");
+  const back = safeBack(fd, `/admin/listings/${id}`);
+  const l = await prisma.listing.findUnique({ where: { id } });
+  if (!l) fail("/admin/listings", "That listing no longer exists.");
+  let to: ListingStatus;
+  let note = "";
+  if (op === "approve") {
+    if (!completeness(l).canPublish) fail(back, `Can't approve: it's missing ${completeness(l).missing.join(", ").toLowerCase()}. Reject it with that reason instead.`);
+    to = "published";
+  } else if (op === "reject") {
+    note = str(fd, "reason").slice(0, 500);
+    if (!note) fail(back, "Give the dealer a reason, so they know what to fix.");
+    to = "rejected";
+  } else if (op === "status") {
+    const s = STATUSES.find((x) => x === str(fd, "status"));
+    if (!s) fail(back, "Choose a status.");
+    to = s;
+    note = str(fd, "note").slice(0, 500);
+  } else return;
+  await prisma.listing.update({
+    where: { id },
+    data: {
+      status: to,
+      rejectionReason: to === "rejected" ? note : "",
+      soldAt: to === "sold" ? l.soldAt ?? new Date() : null,
+      ...(to === "published" && !isSearchable(l.status) ? { listedAt: new Date() } : {}),
+    },
+  });
+  await logEvent(id, "admin", op === "approve" ? "approved" : op === "reject" ? "rejected" : "status", l.status, to, note);
+  refreshPublicPages();
+  redirect(`${back}${back.includes("?") ? "&" : "?"}msg=${encodeURIComponent(op === "approve" ? "Approved — it's live." : op === "reject" ? "Rejected. The dealer sees your reason." : "Status changed.")}`);
 }
 
 export async function resolveReport(fd: FormData) {

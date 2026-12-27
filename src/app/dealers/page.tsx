@@ -14,7 +14,7 @@ export default async function DealersIndex() {
     ? await prisma.dealer.findMany({
         where: { active: true },
         orderBy: [{ province: "asc" }, { name: "asc" }],
-        include: { _count: { select: { listings: { where: { status: { in: ["active", "pending"] }, hidden: false } } } } },
+        include: { _count: { select: { listings: { where: { status: { in: ["published", "pending_sale"] }, hidden: false } } } } },
       })
     : [];
   const byProvince = PROVINCES.map(([code, name]) => ({ code, name, list: dealers.filter((d) => d.province === code) })).filter((p) => p.list.length);

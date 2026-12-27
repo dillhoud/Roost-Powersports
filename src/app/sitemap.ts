@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Real, visible dealer inventory only; sample listings aren't indexed.
     const [listings, dealers] = await Promise.all([
       prisma.listing.findMany({
-        where: { status: { in: ["active", "pending"] }, hidden: false, dealer: { active: true } },
+        where: { status: { in: ["published", "pending_sale"] }, hidden: false, dealer: { active: true } },
         select: { id: true, updatedAt: true },
         orderBy: { updatedAt: "desc" },
         take: 45000,

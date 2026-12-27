@@ -30,7 +30,7 @@ export default async function AdminDealer({ params, searchParams }: Props) {
   const d = await prisma.dealer.findUnique({ where: { id } });
   if (!d) notFound();
   const [live, total, leads] = await Promise.all([
-    prisma.listing.count({ where: { dealerId: id, status: { in: ["active", "pending"] } } }),
+    prisma.listing.count({ where: { dealerId: id, status: { in: ["published", "pending_sale"] } } }),
     prisma.listing.count({ where: { dealerId: id } }),
     prisma.lead.count({ where: { dealerId: id } }),
   ]);

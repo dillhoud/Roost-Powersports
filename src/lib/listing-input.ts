@@ -1,6 +1,7 @@
 import { getModel, type Category } from "@/data/catalog";
 import { canonicalMake, matchCatalogModel, parseCategory } from "./vehicle-match";
 import { CURRENT_YEAR } from "./listings";
+import { parseSpecs, type Specs } from "./vehicle-specs";
 
 /** A dealer listing, validated and ready to save. Shared by the add-unit form and the CSV upload. */
 export interface ListingInput {
@@ -10,8 +11,9 @@ export interface ListingInput {
   model: string;
   trim: string;
   modelSlug: string | null;
-  condition: "new" | "used";
+  condition: "new" | "demo" | "used";
   price: number;
+  salePrice: number | null;
   priceType: "negotiable" | "fixed";
   usage: number;
   colour: string;
@@ -26,7 +28,14 @@ export interface ListingInput {
   photos: string[];
   financing: boolean | null;
   delivery: boolean | null;
-  status: "active" | "pending" | "sold" | "expired";
+  tradeIns: boolean | null;
+  location: string;
+  serviceNotes: string;
+  accessories: string[];
+  modifications: string[];
+  specs: Specs;
+  /** A CSV row said the unit is sold (only applied to units already on Roost). */
+  markSold: boolean;
 }
 
 export const GRADES = ["Excellent", "Very good", "Good", "Fair"] as const;
@@ -43,7 +52,8 @@ const ALIASES: Record<string, string[]> = {
   trim: ["trim", "package", "edition", "submodel"],
   modelSlug: ["modelslug", "catalogmodel"],
   condition: ["condition", "newused", "neworused", "stocktype"],
-  price: ["price", "askingprice", "saleprice", "sellingprice", "internetprice", "listprice"],
+  price: ["price", "askingprice", "sellingprice", "internetprice", "listprice", "regularprice", "msrp"],
+  salePrice: ["saleprice", "specialprice", "promoprice", "discountprice"],
   priceType: ["pricetype", "pricing"],
   usage: ["usage", "hourskm", "kmhours", "km", "kms", "kilometres", "kilometers", "mileage", "odometer", "hours", "hrs", "enginehours"],
   colour: ["colour", "color", "exteriorcolour", "exteriorcolor"],
@@ -51,9 +61,14 @@ const ALIASES: Record<string, string[]> = {
   stockNumber: ["stocknumber", "stock", "stockno", "stocknum", "unitnumber"],
   grade: ["grade", "conditiongrade"],
   owners: ["owners", "previousowners", "numberofowners"],
-  serviceRecords: ["servicerecords", "service", "servicehistory"],
+  serviceRecords: ["servicerecords", "service"],
+  serviceNotes: ["servicehistory", "servicenotes", "maintenance", "servicedetails"],
+  location: ["location", "lot", "unitlocation", "store", "branch"],
+  accessories: ["accessories", "addons", "extras"],
+  modifications: ["modifications", "mods", "aftermarket", "upgrades"],
+  tradeIns: ["tradeins", "tradein", "trades"],
   titleStatus: ["titlestatus", "title"],
-  features: ["features", "options", "extras", "accessories", "modifications"],
+  features: ["features", "options", "factoryoptions"],
   description: ["description", "comments", "notes", "dealercomments", "sellernotes"],
   photos: ["photos", "photourls", "images", "imageurls", "imageurl", "pictures", "imagelist"],
   financing: ["financing"],
@@ -93,7 +108,7 @@ export function splitPhotos(v: string) {
  * Validates and normalises a listing from form fields or a CSV row.
  * Returns readable error messages; data is set only when there are none.
  */
-export function parseListingInput(raw: Record<string, string | undefined>): { data?: ListingInput; errors: string[] } {
+export function parseListingInput(raw: Record<string, string | undefined>, opts: { draft?: boolean } = {}): { data?: ListingInput; errors: string[] } {
   const errors: string[] = [];
 
   const make = canonicalMake(pick(raw, "make"));
@@ -114,11 +129,16 @@ export function parseListingInput(raw: Record<string, string | undefined>): { da
   if (!category) errors.push("Type must be ATV, Side-by-side (UTV), Snowmobile or Motorcycle.");
 
   const condRaw = pick(raw, "condition").toLowerCase();
-  const condition: "new" | "used" = condRaw.startsWith("n") && condRaw !== "no" ? "new" : "used";
-  if (condRaw && !/^(new|used|pre-?owned|demo)$/i.test(condRaw)) errors.push("Condition must be New or Used.");
+  const condition: "new" | "demo" | "used" = condRaw.startsWith("d") ? "demo" : condRaw.startsWith("n") && condRaw !== "no" ? "new" : "used";
+  if (condRaw && !/^(new|used|pre-?owned|demo)$/i.test(condRaw)) errors.push("Condition must be New, Demo or Used.");
 
-  const price = money(pick(raw, "price"));
-  if (!Number.isFinite(price) || price < 100 || price > 500_000) errors.push("Price must be a dollar amount between $100 and $500,000.");
+  // A draft can be saved before the price is decided; publishing needs one (see completeness).
+  const priceRaw = pick(raw, "price");
+  const price = opts.draft && priceRaw === "" ? 0 : money(priceRaw);
+  if (!(opts.draft && price === 0) && (!Number.isFinite(price) || price < 100 || price > 500_000)) errors.push("Price must be a dollar amount between $100 and $500,000.");
+  const saleRaw = pick(raw, "salePrice");
+  const salePrice = saleRaw === "" ? null : money(saleRaw);
+  if (salePrice !== null && (!Number.isFinite(salePrice) || salePrice < 100 || salePrice >= price)) errors.push("Sale price must be a dollar amount below the regular price (or leave it blank).");
 
   const usageRaw = pick(raw, "usage");
   const usage = usageRaw === "" ? 0 : int(usageRaw);
@@ -131,7 +151,7 @@ export function parseListingInput(raw: Record<string, string | undefined>): { da
   const grade = condition === "new" ? "New" : GRADES.find((g) => g.toLowerCase() === gradeRaw.toLowerCase()) ?? "Good";
 
   const ownersRaw = pick(raw, "owners");
-  const owners = condition === "new" ? 0 : ownersRaw === "" ? 1 : int(ownersRaw);
+  const owners = condition === "new" ? 0 : ownersRaw === "" ? (condition === "demo" ? 0 : 1) : int(ownersRaw);
   if (!Number.isInteger(owners) || owners < 0 || owners > 20) errors.push("Owners must be a number from 0 to 20.");
 
   const rec = pick(raw, "serviceRecords").toLowerCase();
@@ -142,8 +162,8 @@ export function parseListingInput(raw: Record<string, string | undefined>): { da
     return v === "" || v === "default" ? null : yes(v) ? true : no(v) ? false : null;
   };
 
-  const statusRaw = pick(raw, "status").toLowerCase();
-  const status = (["active", "pending", "sold", "expired"] as const).find((s) => s === statusRaw) ?? "active";
+  const specs = category ? parseSpecs(category, raw) : { specs: {}, errors: [] };
+  errors.push(...specs.errors);
 
   const photos = splitPhotos(pick(raw, "photos")).slice(0, 40);
 
@@ -159,6 +179,7 @@ export function parseListingInput(raw: Record<string, string | undefined>): { da
       modelSlug: matched && matched.category === category ? matched.slug : null,
       condition,
       price: Math.round(price),
+      salePrice: salePrice === null ? null : Math.round(salePrice),
       priceType: /fixed|no.?haggle|firm/i.test(pick(raw, "priceType")) ? "fixed" : "negotiable",
       usage: Math.round(usage),
       colour: pick(raw, "colour").slice(0, 60),
@@ -173,7 +194,13 @@ export function parseListingInput(raw: Record<string, string | undefined>): { da
       photos,
       financing: tri("financing"),
       delivery: tri("delivery"),
-      status,
+      tradeIns: tri("tradeIns"),
+      location: pick(raw, "location").slice(0, 120),
+      serviceNotes: pick(raw, "serviceNotes").slice(0, 3000),
+      accessories: splitList(pick(raw, "accessories")).slice(0, 30).map((f) => f.slice(0, 80)),
+      modifications: splitList(pick(raw, "modifications")).slice(0, 30).map((f) => f.slice(0, 80)),
+      specs: specs.specs,
+      markSold: /^sold$/i.test(pick(raw, "status")),
     },
   };
 }
@@ -188,13 +215,24 @@ export const TEMPLATE_COLUMNS: [string, string][] = [
   ["Trim", "Premium"],
   ["Condition", "Used"],
   ["Price", "21999"],
+  ["Sale price", "20999"],
   ["Hours / km", "210"],
   ["Colour", "Ghost Grey"],
   ["VIN", "3NSRAE999MF123456"],
+  ["Location", "Main store"],
   ["Grade", "Very good"],
   ["Owners", "1"],
   ["Service records", "Full"],
-  ["Features", "Roof | Winch | LED light bar"],
+  ["Service history", "Dealer serviced every 50 hrs; new belt at 180 hrs"],
+  ["Features", "Power steering | Premium audio"],
+  ["Accessories", "Roof | Half windshield"],
+  ["Modifications", "4500 lb winch | LED light bar"],
+  ["Engine (cc)", "999"],
+  ["Drivetrain", "4WD"],
+  ["Seats", "2"],
+  ["Doors", "Half doors"],
+  ["Financing", "Yes"],
+  ["Trade-ins", "Yes"],
   ["Description", "One owner, dealer serviced, new belt at 180 hrs."],
   ["Photos", "https://example.com/rzr-1.jpg | https://example.com/rzr-2.jpg"],
 ];

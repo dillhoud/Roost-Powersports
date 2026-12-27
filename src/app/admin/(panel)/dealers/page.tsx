@@ -10,7 +10,7 @@ export default async function AdminDealers({ searchParams }: { searchParams: Pro
   const since = daysAgo(30);
   const [dealers, live, leads, apps] = await Promise.all([
     prisma.dealer.findMany({ orderBy: { createdAt: "desc" } }),
-    prisma.listing.groupBy({ by: ["dealerId"], where: { status: { in: ["active", "pending"] } }, _count: true }),
+    prisma.listing.groupBy({ by: ["dealerId"], where: { status: { in: ["published", "pending_sale"] } }, _count: true }),
     prisma.lead.groupBy({ by: ["dealerId"], where: { createdAt: { gte: since } }, _count: true }),
     prisma.dealerApplication.count({ where: { status: "new" } }),
   ]);
