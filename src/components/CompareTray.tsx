@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "./Track";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useSyncExternalStore } from "react";
@@ -78,7 +79,10 @@ export function CompareToggle({ slug, name, className = "", kind = "model" }: { 
       onClick={(e) => {
         e.preventDefault();
         if (on) write(kind, picks.filter((p) => p.slug !== slug));
-        else if (!full) write(kind, [...picks, { slug, name }]);
+        else if (!full) {
+          write(kind, [...picks, { slug, name }]);
+          if (kind === "listing") track("compare_add", { listingId: slug });
+        }
       }}
       className={`inline-flex cursor-pointer select-none items-center gap-2 text-xs font-semibold ${full ? "cursor-not-allowed text-zinc-600" : on ? "text-emerald-300" : "text-zinc-300 hover:text-white"} ${className}`}
     >

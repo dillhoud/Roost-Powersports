@@ -1,6 +1,7 @@
 import { Photo } from "@/components/Photo";
 import Link from "next/link";
-import { requireDealer } from "@/lib/dealer-auth";
+import { requireMember } from "@/lib/dealer-auth";
+import { can } from "@/lib/dealer-roles";
 import { prisma } from "@/lib/db";
 import { toListings } from "@/lib/inventory";
 import { cad, num } from "@/lib/format";
@@ -30,7 +31,9 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 
 export default async function DealerInventory({ searchParams }: { searchParams: Promise<SP> }) {
-  const dealer = await requireDealer();
+  const m = await requireMember();
+  const dealer = m.dealer;
+  const canEdit = can(m.role, "edit_listings");
   const sp = await searchParams;
   const q = sp.q?.trim().toLowerCase();
 
@@ -83,10 +86,12 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
           <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">Inventory</h1>
           <p className="mt-1 text-sm text-zinc-500">{rows.length} unit{rows.length === 1 ? "" : "s"} · {counts.active} active</p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/dealer/upload" className="btn-ghost">Upload CSV</Link>
-          <Link href="/dealer/inventory/new" className="btn-primary">Add unit</Link>
-        </div>
+        {canEdit && (
+          <div className="flex gap-2">
+            <Link href="/dealer/upload" className="btn-ghost">Upload CSV</Link>
+            <Link href="/dealer/inventory/new" className="btn-primary">Add unit</Link>
+          </div>
+        )}
       </div>
       {!verified && (
         <p className="mt-4 rounded-sm border border-sky-400/40 bg-sky-400/10 px-4 py-3 text-sm text-zinc-200">
@@ -137,7 +142,7 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
           <span>
             <b className="text-white">{readyDrafts}</b> of {counts.drafts} draft{counts.drafts === 1 ? " is" : "s are"} complete and ready to {verified ? "publish" : "send for review"}.
           </span>
-          {readyDrafts > 0 && (
+          {readyDrafts > 0 && canEdit && (
             <form action={quickListing}>
               <input type="hidden" name="op" value="publishDrafts" />
               <input type="hidden" name="back" value={back} />
@@ -204,8 +209,8 @@ export default async function DealerInventory({ searchParams }: { searchParams: 
               </div>
               <div className="flex flex-wrap gap-1.5 md:justify-end">
                 <Link href={isPublic ? `/listings/${l.id}` : `/listings/${l.id}?preview=1`} className="qbtn">{isPublic ? "View" : "Preview"}</Link>
-                <Link href={`/dealer/inventory/${l.id}`} className="qbtn">Edit</Link>
-                {dealerOps(r.status).map((op) => (
+                <Link href={`/dealer/inventory/${l.id}`} className="qbtn">{canEdit ? "Edit" : "Details"}</Link>
+                {canEdit && dealerOps(r.status).map((op) => (
                   <Quick key={op} id={l.id} back={back} op={op} label={op === "publish" && !verified ? "Submit" : OP_LABEL[op].replace("Mark sale pending", "Pending").replace("Mark sold", "Sold").replace("Withdraw from review", "Withdraw")} primary={op === "publish"} />
                 ))}
               </div>

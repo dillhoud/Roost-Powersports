@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "./ContactForm";
+import { CONTACT_TOPICS } from "@/lib/report-reasons";
 
 export const metadata: Metadata = { title: "Contact Roost", description: "Get in touch with the Roost team." };
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
+  const t = (await searchParams).topic;
+  const topic = t === "sales" ? "dealer" : CONTACT_TOPICS.find((x) => x.id === t)?.id;
   return (
     <div className="mx-auto grid max-w-5xl gap-10 px-4 py-12 lg:grid-cols-[1fr_1.3fr]">
       <div>
@@ -18,7 +21,7 @@ export default function ContactPage() {
           <li><b className="text-zinc-200">Your personal information?</b> Choose &ldquo;Privacy or my data&rdquo;. See our <Link href="/privacy" className="text-brand-400 hover:underline">privacy policy</Link>.</li>
         </ul>
       </div>
-      <ContactForm />
+      <ContactForm topic={topic} />
     </div>
   );
 }

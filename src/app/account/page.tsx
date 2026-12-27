@@ -68,7 +68,7 @@ export default async function Account() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    {a.link ? <Link href={`/listings/${l!.id}`} className="font-semibold text-white hover:text-brand-400">{title}</Link> : <span className="font-semibold text-zinc-300">{title}</span>}
+                    {a.link ? <Link href={`/listings/${l!.id}?src=saved`} className="font-semibold text-white hover:text-brand-400">{title}</Link> : <span className="font-semibold text-zinc-300">{title}</span>}
                     <span className={`rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase ${a.tone}`}>{a.label}</span>
                   </div>
                   {l && <div className="text-xs text-zinc-500">{l.dealer.name} · {l.dealer.city}, {l.dealer.province}</div>}

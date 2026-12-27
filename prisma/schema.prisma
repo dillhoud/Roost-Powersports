@@ -191,120 +191,242 @@ model CatalogVersion {
 
 /// A dealership with a login to the dealer portal. Roost lists dealer inventory only.
 model Dealer {
-  id           String             @id @default(cuid())
+  id               String              @id @default(cuid())
   /// Used in the public URL: /dealers/<slug>
-  slug         String             @unique
-  name         String
+  slug             String              @unique
+  name             String
   /// Login email
-  email        String             @unique
+  email            String              @unique
   /// scrypt hash; null until a password is set
-  passwordHash String?
-  phone        String             @default("")
-  website      String             @default("")
-  street       String             @default("")
-  city         String
-  province     String
-  postalCode   String
+  passwordHash     String?
+  phone            String              @default("")
+  website          String              @default("")
+  street           String              @default("")
+  city             String
+  province         String
+  postalCode       String
   /// Closest city in the site's city list, used for distance search
-  nearestCity  String
+  nearestCity      String
   /// Where new leads are emailed; falls back to the login email
-  leadEmail    String             @default("")
-  about        String             @default("")
+  leadEmail        String              @default("")
+  /// Extra addresses that also get every new lead (e.g. the sales manager), max 5
+  leadCc           String[]            @default([])
+  /// Default for new listings: "negotiable" | "fixed"
+  defaultPriceType String              @default("negotiable")
+  about            String              @default("")
   /// Default dealer offers, shown on every listing unless a listing overrides them
-  financing    Boolean            @default(true)
-  delivery     Boolean            @default(false)
+  financing        Boolean             @default(true)
+  delivery         Boolean             @default(false)
   /// Public contact email for buyers; empty = not shown (the login email is never shown)
-  publicEmail  String             @default("")
+  publicEmail      String              @default("")
   /// Logo image URL (uploaded to our storage or a link to the dealer's site)
-  logoUrl      String             @default("")
+  logoUrl          String              @default("")
   /// Opening hours, Monday first: [{ "open": "09:00", "close": "17:30" } | null] x 7. [] = not set
-  hours        Json               @default("[]")
+  hours            Json                @default("[]")
   /// Takes trade-ins (off until the dealer says so)
-  tradeIns     Boolean            @default(false)
+  tradeIns         Boolean             @default(false)
   /// Set by Roost admins only
-  verification DealerVerification @default(unverified)
-  verifiedAt   DateTime?
+  verification     DealerVerification  @default(unverified)
+  verifiedAt       DateTime?
   /// Inactive dealers can't log in and their listings are hidden
-  active       Boolean            @default(true)
-  plan         String             @default("trial")
+  active           Boolean             @default(true)
+  plan             String              @default("trial")
+  lastLoginAt      DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  listings         Listing[]
+  leads            Lead[]
+  users            DealerUser[]
+  locations        DealerLocation[]
+  featured         FeaturedPlacement[]
+  imports          ImportLog[]
+  importTemplates  ImportTemplate[]
+}
+
+enum DealerRole {
+  owner
+  manager
+  salesperson
+  inventory
+  read_only
+}
+
+/// A staff login for a dealership. The dealership's own login (Dealer.email) is always the owner.
+model DealerUser {
+  id           String     @id @default(cuid())
+  dealerId     String
+  dealer       Dealer     @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  email        String     @unique
+  name         String     @default("")
+  role         DealerRole @default(read_only)
+  /// scrypt hash; set from a one-time temporary password the owner or manager hands over
+  passwordHash String?
+  active       Boolean    @default(true)
   lastLoginAt  DateTime?
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
-  listings     Listing[]
-  leads        Lead[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([dealerId])
+}
+
+/// An extra lot or store. Listings can say which location the unit is at.
+model DealerLocation {
+  id         String    @id @default(cuid())
+  dealerId   String
+  dealer     Dealer    @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  name       String
+  street     String    @default("")
+  city       String
+  province   String
+  postalCode String    @default("")
+  phone      String    @default("")
+  createdAt  DateTime  @default(now())
+  listings   Listing[]
+
+  @@index([dealerId])
+}
+
+/// A paid-style placement scheduled by a Roost admin. Live while startsAt <= now < endsAt (or no
+/// end), not ended early, and the listing is for sale. Always labelled "Featured Dealer Inventory".
+model FeaturedPlacement {
+  id          String    @id @default(cuid())
+  listingId   String
+  listing     Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  dealerId    String
+  dealer      Dealer    @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  /// "home" | "category" | "showroom"
+  placement   String
+  startsAt    DateTime
+  endsAt      DateTime?
+  /// Set when removed early, or when the unit was sold/paused/taken down
+  endedAt     DateTime?
+  endedReason String    @default("")
+  createdAt   DateTime  @default(now())
+
+  @@index([listingId])
+  @@index([placement, startsAt])
+  @@index([dealerId])
+}
+
+/// One inventory upload (or, later, a feed run): what came in and what changed.
+model ImportLog {
+  id         String   @id @default(cuid())
+  dealerId   String
+  dealer     Dealer   @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  /// Who ran it (login email)
+  actor      String   @default("")
+  /// "csv" for now; "feed" later
+  source     String   @default("csv")
+  fileName   String   @default("")
+  /// "success" | "partial" (some rows skipped) | "failed" (nothing saved)
+  status     String
+  received   Int      @default(0)
+  created    Int      @default(0)
+  updated    Int      @default(0)
+  unchanged  Int      @default(0)
+  /// Units marked sold because they were missing from a complete-inventory file. Never archived.
+  markedSold Int      @default(0)
+  skipped    Int      @default(0)
+  /// [{ row, messages[] }]
+  errors     Json     @default("[]")
+  warnings   Json     @default("[]")
+  /// Why the whole file failed, or why "mark missing sold" was refused
+  note       String   @default("")
+  templateId String?
+  createdAt  DateTime @default(now())
+
+  @@index([dealerId, createdAt])
+}
+
+/// A saved mapping from the dealer's spreadsheet column names to Roost's inventory fields.
+model ImportTemplate {
+  id        String   @id @default(cuid())
+  dealerId  String
+  dealer    Dealer   @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  name      String
+  /// { roostField: "Their column name" }, see src/lib/inventory-feed.ts
+  mapping   Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([dealerId, name])
 }
 
 /// A unit for sale, any machine type. Shown on the public site while active or pending.
 model Listing {
-  id              String             @id @default(cuid())
+  id              String              @id @default(cuid())
   dealerId        String
-  dealer          Dealer             @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  dealer          Dealer              @relation(fields: [dealerId], references: [id], onDelete: Cascade)
   /// "atv" | "sxs" | "snowmobile" | "motorcycle"
   category        String
   year            Int
   make            String
   model           String
-  trim            String             @default("")
+  trim            String              @default("")
   /// Matching model in the research catalog, if any — enables deal ratings and model research links
   modelSlug       String?
   /// "new" | "demo" | "used"
   condition       String
   price           Int
   /// "negotiable" | "fixed"
-  priceType       String             @default("negotiable")
+  priceType       String              @default("negotiable")
   /// Hours for ATVs and side-by-sides, km for snowmobiles and motorcycles
-  usage           Int                @default(0)
-  colour          String             @default("")
+  usage           Int                 @default(0)
+  colour          String              @default("")
   vin             String?
   /// The dealer's stock number; inventory uploads match on this
   stockNumber     String?
   /// "New" | "Excellent" | "Very good" | "Good" | "Fair"
-  grade           String             @default("Good")
-  owners          Int                @default(1)
+  grade           String              @default("Good")
+  owners          Int                 @default(1)
   /// "full" | "partial" | "none"
-  serviceRecords  String             @default("none")
-  titleStatus     String             @default("Clean")
+  serviceRecords  String              @default("none")
+  titleStatus     String              @default("Clean")
   features        String[]
-  description     String             @default("")
+  description     String              @default("")
   /// Photo URLs, first one is the cover
   photos          String[]
   /// null = use the dealer's default
   financing       Boolean?
   delivery        Boolean?
-  status          ListingStatus      @default(draft)
-  views           Int                @default(0)
+  status          ListingStatus       @default(draft)
+  views           Int                 @default(0)
   /// [{ date: "YYYY-MM-DD", price: number }], oldest first
-  priceHistory    Json               @default("[]")
+  priceHistory    Json                @default("[]")
   /// Snowmobiles listed with the fitment picker: catalog version, exact model, and each piece of
   /// equipment with where it came from (factory, dealer, aftermarket, unknown). null otherwise.
   fitment         Json?
   /// Optional sale price; when set, it is what buyers pay and price shows as the regular price
   salePrice       Int?
   /// Where the unit is, if not at the dealer's main address
-  location        String             @default("")
+  location        String              @default("")
   /// Free-text service history (work done, dates, who did it)
-  serviceNotes    String             @default("")
-  accessories     String[]           @default([])
-  modifications   String[]           @default([])
+  serviceNotes    String              @default("")
+  accessories     String[]            @default([])
+  modifications   String[]            @default([])
   /// null = use the dealer's default
   tradeIns        Boolean?
   /// Type-specific specs, e.g. { "engineCc": 999, "drivetrain": "4WD" }. See src/lib/vehicle-specs.ts
-  specs           Json               @default("{}")
+  specs           Json                @default("{}")
   /// Why Roost rejected it (shown to the dealer)
-  rejectionReason String             @default("")
+  rejectionReason String              @default("")
   /// Hidden by a Roost admin (e.g. after a report): off the public site, still in the dealer portal
-  hidden          Boolean            @default(false)
-  /// Featured by a Roost admin: shown first and highlighted
+  hidden          Boolean             @default(false)
+  /// Which of the dealer's extra locations the unit is at (null = main address)
+  /// Unused since FeaturedPlacement; kept until a later migration drops it (safe deploys)
   featured        Boolean            @default(false)
-  listedAt        DateTime           @default(now())
+  locationId      String?
+  dealerLocation  DealerLocation?     @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  listedAt        DateTime            @default(now())
   soldAt          DateTime?
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
   leads           Lead[]
   reports         Report[]
   events          ListingEvent[]
   saves           SavedListing[]
   observations    PriceObservation[]
+  placements      FeaturedPlacement[]
 
   @@unique([dealerId, stockNumber])
   @@index([status])
@@ -350,6 +472,10 @@ model Lead {
   status           LeadStatus @default(new)
   /// Whether the email notification to the dealer went out
   emailed          Boolean    @default(false)
+  /// Where the buyer came from: "listing" | "featured" | "alert" | "compare" | "saved"
+  source           String     @default("listing")
+  /// First time the dealer moved it out of "new" (not counting spam); for response times
+  respondedAt      DateTime?
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 

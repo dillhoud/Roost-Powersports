@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { requireDealer } from "@/lib/dealer-auth";
+import { notFound, redirect } from "next/navigation";
+import { requireMember } from "@/lib/dealer-auth";
+import { can } from "@/lib/dealer-roles";
 import { prisma } from "@/lib/db";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { quickListing } from "../../../actions";
@@ -23,8 +24,12 @@ const SAVED: Record<string, string> = {
 };
 
 export default async function EditUnit({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; incomplete?: string; done?: string }> }) {
-  const dealer = await requireDealer();
+  const m = await requireMember();
+  const dealer = m.dealer;
+  const canEdit = can(m.role, "edit_listings");
   const [{ id }, sp] = await Promise.all([params, searchParams]);
+  if (id === "new" && !canEdit) redirect("/dealer?denied=edit_listings");
+  const locations = (await prisma.dealerLocation.findMany({ where: { dealerId: dealer.id }, orderBy: { name: "asc" } })).map((x) => ({ id: x.id, label: `${x.name} · ${x.city}, ${x.province}` }));
   const isNew = id === "new";
   const l = isNew ? null : await prisma.listing.findFirst({ where: { id, dealerId: dealer.id } });
   if (!isNew && !l) notFound();
@@ -72,7 +77,7 @@ export default async function EditUnit({ params, searchParams }: { params: Promi
           <Link href={isPublic ? `/listings/${l.id}` : `/listings/${l.id}?preview=1`} className="text-brand-400 hover:underline">{isPublic ? "See it on Roost ↗" : "Preview ↗"}</Link>
         </div>
       )}
-      {l && (
+      {l && canEdit && (
         <div className="mt-4 flex flex-wrap gap-2">
           {dealerOps(l.status).map((op) => (
             <form key={op} action={quickListing}>
@@ -134,7 +139,10 @@ export default async function EditUnit({ params, searchParams }: { params: Promi
       )}
       {notice && <p className="mt-4 rounded-sm border border-brand-500/40 bg-brand-500/10 px-4 py-3 text-sm text-zinc-200">{notice}</p>}
       <div className="mt-6">
-        <ListingForm d={l ?? {}} dealerId={dealer.id} uploadsEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} sled={sled} verified={verified} />
+        {!canEdit && <p className="mb-4 rounded-sm border border-carbon-700 bg-carbon-900 px-4 py-3 text-sm text-zinc-400">Your role can view this unit but not change it.</p>}
+        <fieldset disabled={!canEdit} className="min-w-0">
+          <ListingForm d={l ?? { priceType: dealer.defaultPriceType }} dealerId={dealer.id} uploadsEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} sled={sled} verified={verified} locations={locations} />
+        </fieldset>
       </div>
       {events.length > 0 && (
         <section className="card mt-8 p-6">
@@ -142,7 +150,7 @@ export default async function EditUnit({ params, searchParams }: { params: Promi
           <History events={events} />
         </section>
       )}
-      {l && (
+      {l && canEdit && (
         <form action={quickListing} className="mt-8 border-t border-carbon-800 pt-6">
           <input type="hidden" name="id" value={l.id} />
           <input type="hidden" name="op" value="delete" />

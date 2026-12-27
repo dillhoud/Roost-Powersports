@@ -16,7 +16,7 @@ const STEPS: [string, string][] = [
 ];
 
 const FEATURES: [string, string][] = [
-  ["Deal ratings buyers trust", "Every unit is compared with what similar machines sell for. Well-priced units earn a Great or Good Deal badge, and buyers can filter by it."],
+  ["Deal ratings buyers trust", "Every unit is compared with the asking prices of similar machines on Roost. Well-priced units earn a Great or Good Deal badge, and buyers can filter by it."],
   ["A dashboard that tells you what to fix", "See views and leads per unit, which units are priced above market, which have no photos, and which get looks but no enquiries."],
   ["Photos that keep working", "Photo links from your website are copied into Roost, so listings don't break when your site changes. Or upload photos straight from your phone."],
   ["Sold units come off on their own", "Mark a unit sold in one click, or tick “mark missing units as sold” when you re-upload your spreadsheet."],
@@ -186,7 +186,10 @@ export default function JoinPage() {
                 </li>
               ))}
             </ul>
-            <a href="#get-started" className="btn-primary mt-6 inline-block">Become a founding dealer</a>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <a href="#get-started" className="btn-primary inline-block">Become a founding dealer</a>
+              <Link href="/dealers/plans" className="text-sm font-semibold text-brand-400 hover:underline">Compare plans</Link>
+            </div>
           </div>
         </div>
       </section>

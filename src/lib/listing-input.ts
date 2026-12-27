@@ -44,7 +44,7 @@ export const GRADES = ["Excellent", "Very good", "Good", "Fair"] as const;
  * Header aliases, keyed by our field. Raw keys are normalised headers / form names
  * (lowercase, letters and digits only), so "Stock #" → "stock", "Image URLs" → "imageurls".
  */
-const ALIASES: Record<string, string[]> = {
+export const ALIASES: Record<string, string[]> = {
   category: ["category", "type", "vehicletype", "unittype", "class"],
   year: ["year", "modelyear", "yr"],
   make: ["make", "brand", "manufacturer", "mfr"],

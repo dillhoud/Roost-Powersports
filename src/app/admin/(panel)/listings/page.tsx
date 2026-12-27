@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { liveWhere } from "@/lib/featured-rules";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 import { hasDb, prisma } from "@/lib/db";
@@ -27,7 +28,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
     ...(show === "live" ? { status: { in: ["published", "pending_sale"] }, hidden: false } : {}),
     ...(show === "review" ? { status: "pending_review" } : {}),
     ...(show === "rejected" ? { status: "rejected" } : {}),
-    ...(show === "featured" ? { featured: true } : {}),
+    ...(show === "featured" ? { placements: { some: liveWhere(new Date()) } } : {}),
     ...(show === "hidden" ? { hidden: true } : {}),
     ...(show === "reported" ? { reports: { some: { status: { in: ["new", "under_review"] } } } } : {}),
     ...(q
@@ -36,8 +37,8 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
   };
   const rows = await prisma.listing.findMany({
     where,
-    include: { dealer: true, _count: { select: { reports: { where: { status: { in: ["new", "under_review"] } } } } } },
-    orderBy: show === "review" ? [{ updatedAt: "asc" }] : [{ featured: "desc" }, { listedAt: "desc" }],
+    include: { dealer: true, _count: { select: { reports: { where: { status: { in: ["new", "under_review"] } } }, placements: { where: liveWhere(new Date()) } } } },
+    orderBy: show === "review" ? [{ updatedAt: "asc" }] : [{ listedAt: "desc" }],
     take: 200,
   });
   const back = `/admin/listings?show=${show}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
@@ -82,7 +83,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
                 <td className="p-3">
                   <Link href={`/admin/listings/${l.id}`} className="text-zinc-200 hover:text-brand-400">{l.year} {l.make} {l.model} <span className="text-zinc-500">{l.trim}</span></Link>
                   <div className="mt-1 flex flex-wrap gap-1.5">
-                    {l.featured && <span className="chip border-brand-500 bg-brand-500 text-white">Featured</span>}
+                    {l._count.placements > 0 && <Link href="/admin/featured" className="chip border-brand-500 bg-brand-500 text-white">Featured</Link>}
                     {l.hidden && <span className="chip border-red-500/30 bg-red-500/10 text-red-400">Hidden</span>}
                     {l._count.reports > 0 && <Link href="/admin/reports" className="chip border-amber-500/40 bg-amber-500/10 text-amber-300">{l._count.reports} report{l._count.reports > 1 ? "s" : ""}</Link>}
                   </div>
@@ -93,7 +94,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
                 <td className="p-3">
                   <div className="flex justify-end gap-2">
                     {l.status === "pending_review" && <Link href={`/admin/listings/${l.id}`} className="btn-primary !px-3 !py-1.5 text-xs">Review</Link>}
-                    <Flag id={l.id} flag="featured" on={!l.featured} label={l.featured ? "Unfeature" : "Feature"} />
+                    <Link href={`/admin/featured?listing=${l.id}`} className="btn-ghost !px-3 !py-1.5 text-xs">Feature</Link>
                     <Flag id={l.id} flag="hidden" on={!l.hidden} label={l.hidden ? "Unhide" : "Hide"} primary={!l.hidden} />
                   </div>
                 </td>

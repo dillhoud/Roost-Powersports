@@ -27,10 +27,20 @@ export function LeadForm({
   const [trade, setTrade] = useState(false);
   const opened = useRef(false);
   const tRef = useRef<HTMLInputElement>(null);
+  const srcRef = useRef<HTMLInputElement>(null);
   // When the form appeared, so the server can spot forms filled in faster than a person could.
+  // Also where the buyer came from (?src=featured etc.), remembered for this tab and listing.
   useEffect(() => {
     if (tRef.current) tRef.current.value = String(Date.now());
-  }, []);
+    try {
+      const key = `roost_src_${listingId}`;
+      const fromUrl = new URLSearchParams(location.search).get("src");
+      if (fromUrl) sessionStorage.setItem(key, fromUrl.slice(0, 20));
+      if (srcRef.current) srcRef.current.value = sessionStorage.getItem(key) ?? "";
+    } catch {
+      /* no storage: counted as a normal listing visit */
+    }
+  }, [listingId]);
 
   if (state.ok) {
     return (
@@ -57,6 +67,7 @@ export function LeadForm({
       <input type="hidden" name="listingId" value={listingId} />
       <input type="hidden" name="key" value={key} />
       <input type="hidden" name="t" ref={tRef} defaultValue="" />
+      <input type="hidden" name="src" ref={srcRef} defaultValue="" />
       {/* Honeypot — hidden from people, tempting to bots */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">

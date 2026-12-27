@@ -40,6 +40,7 @@ export interface ListingDefaults {
   status?: string;
   salePrice?: number | null;
   location?: string;
+  locationId?: string | null;
   serviceNotes?: string;
   accessories?: string[];
   modifications?: string[];
@@ -81,6 +82,7 @@ export function ListingForm({
   uploadsEnabled,
   sled,
   verified,
+  locations = [],
 }: {
   d: ListingDefaults;
   dealerId: string;
@@ -89,6 +91,8 @@ export function ListingForm({
   sled: { initial: OptionsResult; answers: FitmentAnswers | null };
   /** Verified dealers publish straight away; others send units to Roost for review. */
   verified: boolean;
+  /** The dealer's extra locations; when there are any, the unit can be placed at one. */
+  locations?: { id: string; label: string }[];
 }) {
   const [state, action, pending] = useActionState<ListingFormState, FormData>(saveListing, {});
   const [category, setCategory] = useState(d.category ?? "");
@@ -247,6 +251,14 @@ export function ListingForm({
           <F label="Colour"><input name="colour" defaultValue={d.colour} className="field" /></F>
           <F label="Location" hint="Leave blank if it's at your main store."><input name="location" defaultValue={d.location} placeholder="e.g. Red Deer lot" className="field" /></F>
         </div>
+        {locations.length > 0 && (
+          <F label="Which of your locations?" hint="Fills in the location above when it's blank.">
+            <select name="locationId" defaultValue={d.locationId ?? ""} className="field sm:max-w-sm">
+              <option value="">Main address</option>
+              {locations.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+            </select>
+          </F>
+        )}
         <F label="Factory features" hint="Separate with commas or |, e.g. Power steering, Heated grips">
           <input name="features" defaultValue={d.features?.join(", ")} className="field" />
         </F>

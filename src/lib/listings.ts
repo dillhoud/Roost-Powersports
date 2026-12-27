@@ -133,8 +133,10 @@ export interface Listing {
   dealerPhone?: string;
   stockNumber?: string;
   views?: number;
-  /** Featured by a Roost admin: sorted first and highlighted. */
+  /** Has a live "category" placement: shown in the labelled Featured Dealer Inventory row in search. */
   featured?: boolean;
+  /** Placements this unit is featured in right now (only while it's for sale). */
+  featuredIn?: ("home" | "category" | "showroom")[];
   /** Demo unit (shown as "Demo"; valued as used). */
   demo?: boolean;
   /** Regular price when the unit is on sale (price is then the sale price). */
@@ -399,9 +401,9 @@ export function filterListings(all: Listing[], f: ListingFilters) {
       return true;
     });
   const sorters: Record<string, (a: (typeof rows)[0], b: (typeof rows)[0]) => number> = {
-    // Recommended: featured units, then the best deals; units with photos ahead of those without.
+    // Recommended: units with photos ahead of those without, then the best deals. Featured units
+    // get their own labelled row above the results instead of jumping the organic order.
     best: (a, b) =>
-      Number(!!b.featured) - Number(!!a.featured) ||
       Number(b.real && b.photos.length > 0) - Number(a.real && a.photos.length > 0) ||
       dealOrder(a.deal) - dealOrder(b.deal) ||
       b.savings - a.savings,

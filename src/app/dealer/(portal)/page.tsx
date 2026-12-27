@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { requireDealer } from "@/lib/dealer-auth";
+import { requireMember } from "@/lib/dealer-auth";
+import { can } from "@/lib/dealer-roles";
 import { prisma } from "@/lib/db";
 import { toListings } from "@/lib/inventory";
 import { cad, daysAgo, num } from "@/lib/format";
@@ -8,8 +9,19 @@ import { FINISH_LABEL, finishReason } from "@/lib/fitment/finish";
 import { getLiveCatalog } from "@/lib/fitment/store";
 import { ProfileCard } from "./ProfileCard";
 
-export default async function DealerDashboard({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
-  const dealer = await requireDealer();
+const DENIED: Record<string, string> = {
+  edit_listings: "Your role can't add or change listings.",
+  view_leads: "Your role can't see leads.",
+  manage_leads: "Your role can't change leads.",
+  manage_staff: "Only owners and managers can manage the team.",
+  preferences: "Only owners and managers can change lead emails and listing defaults.",
+  business: "Only the owner can change business details, locations and the plan.",
+};
+
+export default async function DealerDashboard({ searchParams }: { searchParams: Promise<{ welcome?: string; denied?: string }> }) {
+  const m = await requireMember();
+  const dealer = m.dealer;
+  const seesLeads = can(m.role, "view_leads");
   const sp = await searchParams;
   const since = daysAgo(30);
   const [rows, leads30, newLeads, recentLeads, leadCounts] = await Promise.all([
@@ -33,6 +45,7 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
 
   return (
     <div className="space-y-10">
+      {sp.denied && DENIED[sp.denied] && <p role="alert" className="rounded-sm border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">{DENIED[sp.denied]} Ask your dealership&apos;s owner or manager if you need it.</p>}
       {sp.welcome && (
         <div className="card border-brand-500/40 p-5 text-sm text-zinc-300">
           <b className="text-white">Welcome to Roost.</b> Start by <Link href="/dealer/settings" className="text-brand-400 underline">changing your password</Link> and checking your dealership details, then{" "}
@@ -44,13 +57,13 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
         <p className="mt-1 text-sm text-zinc-500">How your inventory is doing on Roost.</p>
       </div>
 
-      <ProfileCard dealer={dealer} />
+      {can(m.role, "business") && <ProfileCard dealer={dealer} />}
 
       <div className="grid gap-px overflow-hidden rounded-sm border border-carbon-800 bg-carbon-800 sm:grid-cols-2 lg:grid-cols-4">
         <Stat n={live.length} label="Units live" href="/dealer/inventory" />
         <Stat n={views} label="Listing views (all time)" href="/dealer/inventory?sort=views" />
-        <Stat n={leads30} label="Leads, last 30 days" href="/dealer/leads" />
-        <Stat n={newLeads} label="Leads to answer" href="/dealer/leads?status=new" highlight />
+        <Stat n={leads30} label="Leads, last 30 days" href={seesLeads ? "/dealer/leads" : "/dealer/analytics"} />
+        <Stat n={newLeads} label="Leads to answer" href={seesLeads ? "/dealer/leads?status=new" : "/dealer/analytics"} highlight />
       </div>
 
       {live.length === 0 ? (
@@ -63,7 +76,7 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
-          <Panel title="Recent leads" link={{ href: "/dealer/leads", label: "All leads" }} empty="No leads yet. Units with photos and a fair price get the most enquiries.">
+          {seesLeads && <Panel title="Recent leads" link={{ href: "/dealer/leads", label: "All leads" }} empty="No leads yet. Units with photos and a fair price get the most enquiries.">
             {recentLeads.map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <span className="min-w-0">
@@ -73,7 +86,7 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
                 <span className="shrink-0 text-xs text-zinc-500">{ago(l.createdAt)}</span>
               </li>
             ))}
-          </Panel>
+          </Panel>}
 
           <Panel title="Pricing vs. market" empty="">
             <li className="py-3 text-sm text-zinc-400">
@@ -133,7 +146,10 @@ export default async function DealerDashboard({ searchParams }: { searchParams: 
           )}
         </div>
       )}
-      <p className="text-xs text-zinc-600">Deal ratings compare your price with our estimate for that model, year and hours/km. They show only for models in our research catalog.</p>
+      <p className="text-xs text-zinc-600">
+        Deal ratings compare your asking price with at least 5 similar listings on Roost (same model, year within one, similar hours/km). Units without enough comparables aren&apos;t rated.{" "}
+        <Link href="/dealer/analytics" className="text-zinc-400 underline">See full analytics</Link>
+      </p>
     </div>
   );
 }

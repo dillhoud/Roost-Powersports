@@ -13,7 +13,7 @@ export function alertEmail(name: string, query: string, fresh: Listing[], search
   const base = siteUrl();
   const lines = fresh.slice(0, MAX_IN_EMAIL).map(
     (l) => `• ${l.year} ${l.model.make} ${l.model.model} ${l.trim}`.trimEnd() +
-      ` — ${cad(l.price)}${l.condition === "new" ? "" : `, ${num(l.usage)} ${l.usageUnit}`}, ${l.seller} (${l.city.name}, ${l.city.province})\n  ${base}/listings/${l.id}`,
+      ` — ${cad(l.price)}${l.condition === "new" ? "" : `, ${num(l.usage)} ${l.usageUnit}`}, ${l.seller} (${l.city.name}, ${l.city.province})\n  ${base}/listings/${l.id}?src=alert`,
   );
   return {
     subject: `${fresh.length} new match${fresh.length > 1 ? "es" : ""} for "${name}" on Roost`,

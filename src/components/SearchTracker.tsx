@@ -7,9 +7,10 @@ import { track } from "./Track";
  * Counts a search each time the results change, which filters were newly added since the
  * buyer's last search in this tab, and searches that found nothing.
  */
-export function SearchTracker({ filters, results, category, q }: { filters: string[]; results: number; category?: string; q?: string }) {
+export function SearchTracker({ filters, results, category, q, makes = [], models = [] }: { filters: string[]; results: number; category?: string; q?: string; makes?: string[]; models?: string[] }) {
   useEffect(() => {
-    const props = { filters, results, ...(category ? { category } : {}), ...(q ? { q: q.slice(0, 60) } : {}) };
+    // Makes and catalog models searched for feed the "most-searched" lists dealers see (no personal data).
+    const props = { filters, results, ...(category ? { category } : {}), ...(q ? { q: q.slice(0, 60) } : {}), ...(makes.length ? { makes: makes.slice(0, 5) } : {}), ...(models.length ? { models: models.slice(0, 5) } : {}) };
     track("search", { props });
     let before: string[] = [];
     try {

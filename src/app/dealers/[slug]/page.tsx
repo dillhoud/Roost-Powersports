@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasDb, prisma } from "@/lib/db";
-import { toListings } from "@/lib/inventory";
+import { FeaturedStrip } from "@/components/FeaturedStrip";
+import { livePlacements, toListings } from "@/lib/inventory";
 import { ListingCard } from "@/components/ListingCard";
 import { CATEGORIES } from "@/data/catalog";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -15,7 +16,7 @@ async function load(slug: string) {
   if (!hasDb) return null;
   return prisma.dealer.findFirst({
     where: { slug, active: true },
-    include: { listings: { where: { status: { in: ["published", "pending_sale"] }, hidden: false }, orderBy: { listedAt: "desc" } } },
+    include: { listings: { where: { status: { in: ["published", "pending_sale"] }, hidden: false }, orderBy: { listedAt: "desc" }, include: { placements: livePlacements() } } },
   });
 }
 
@@ -91,6 +92,9 @@ export default async function DealerPage({ params }: Props) {
         </dl>
       </section>
 
+      {units.some((u) => u.featuredIn?.includes("showroom")) && (
+        <div className="mt-10"><FeaturedStrip listings={units.filter((u) => u.featuredIn?.includes("showroom")).slice(0, 4)} placement="showroom" /></div>
+      )}
       <h2 className="font-display mt-10 mb-4 text-3xl font-bold uppercase italic tracking-tight text-white">
         {units.length} machine{units.length === 1 ? "" : "s"} for sale
       </h2>

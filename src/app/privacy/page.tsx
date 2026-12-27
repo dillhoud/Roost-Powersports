@@ -18,7 +18,7 @@ export default function PrivacyPage() {
           <li><b className="text-zinc-200">When you contact a dealer:</b> your name, email, and anything else you choose to give, such as your phone number, message, trade-in and whether you&apos;re interested in financing.</li>
           <li><b className="text-zinc-200">When you report a listing or use our contact form:</b> what you write, and your name and email if you give them.</li>
           <li><b className="text-zinc-200">If you sign in to save things:</b> your email address, the listings and searches you save, the price when you saved each listing, and whether you turned on email alerts. Dealers don&apos;t see your saved listings or searches.</li>
-          <li><b className="text-zinc-200">Dealer accounts:</b> the dealership&apos;s business details and the contact details of the people who manage the account.</li>
+          <li><b className="text-zinc-200">Dealer accounts:</b> the dealership&apos;s business details, and the names and work emails of the owner and any staff they give a login.</li>
           <li><b className="text-zinc-200">Basic technical information:</b> like most websites, our hosting provider records things such as IP address, browser type and pages requested, for security and to keep the site running.</li>
         </ul>
         <p>You can browse Roost without giving us any personal information.</p>
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
       <section>
         <h2>Who we share it with</h2>
         <ul>
-          <li><b className="text-zinc-200">The dealer you contact.</b> Your enquiry goes to that dealer only. Once they have it, the dealer is responsible for how they handle it under their own privacy practices.</li>
+          <li><b className="text-zinc-200">The dealer you contact.</b> Your enquiry goes to that dealer only (the people at the dealership they give access to leads), along with where on Roost you found the unit, such as a saved search alert or a featured listing. Once they have it, the dealer is responsible for how they handle it under their own privacy practices.</li>
           <li><b className="text-zinc-200">Service providers</b> who run parts of the site for us: website hosting, our database, file storage and email delivery. They may only use the information to provide their service to us.</li>
           <li><b className="text-zinc-200">When the law requires it,</b> for example in response to a valid legal order.</li>
         </ul>

@@ -56,3 +56,12 @@ export function csvCell(v: string | number) {
   const s = String(v);
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
+
+/**
+ * Like csvCell, for text other people typed (e.g. buyer messages): a leading = + - @ or tab could
+ * run as a formula when the file is opened in Excel or Sheets, so it's prefixed with a quote.
+ */
+export function csvSafeCell(v: string | number) {
+  const s = String(v);
+  return csvCell(typeof v === "string" && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s);
+}
