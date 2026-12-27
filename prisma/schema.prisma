@@ -236,73 +236,75 @@ model Dealer {
 
 /// A unit for sale, any machine type. Shown on the public site while active or pending.
 model Listing {
-  id              String         @id @default(cuid())
+  id              String             @id @default(cuid())
   dealerId        String
-  dealer          Dealer         @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  dealer          Dealer             @relation(fields: [dealerId], references: [id], onDelete: Cascade)
   /// "atv" | "sxs" | "snowmobile" | "motorcycle"
   category        String
   year            Int
   make            String
   model           String
-  trim            String         @default("")
+  trim            String             @default("")
   /// Matching model in the research catalog, if any — enables deal ratings and model research links
   modelSlug       String?
   /// "new" | "demo" | "used"
   condition       String
   price           Int
   /// "negotiable" | "fixed"
-  priceType       String         @default("negotiable")
+  priceType       String             @default("negotiable")
   /// Hours for ATVs and side-by-sides, km for snowmobiles and motorcycles
-  usage           Int            @default(0)
-  colour          String         @default("")
+  usage           Int                @default(0)
+  colour          String             @default("")
   vin             String?
   /// The dealer's stock number; inventory uploads match on this
   stockNumber     String?
   /// "New" | "Excellent" | "Very good" | "Good" | "Fair"
-  grade           String         @default("Good")
-  owners          Int            @default(1)
+  grade           String             @default("Good")
+  owners          Int                @default(1)
   /// "full" | "partial" | "none"
-  serviceRecords  String         @default("none")
-  titleStatus     String         @default("Clean")
+  serviceRecords  String             @default("none")
+  titleStatus     String             @default("Clean")
   features        String[]
-  description     String         @default("")
+  description     String             @default("")
   /// Photo URLs, first one is the cover
   photos          String[]
   /// null = use the dealer's default
   financing       Boolean?
   delivery        Boolean?
-  status          ListingStatus  @default(draft)
-  views           Int            @default(0)
+  status          ListingStatus      @default(draft)
+  views           Int                @default(0)
   /// [{ date: "YYYY-MM-DD", price: number }], oldest first
-  priceHistory    Json           @default("[]")
+  priceHistory    Json               @default("[]")
   /// Snowmobiles listed with the fitment picker: catalog version, exact model, and each piece of
   /// equipment with where it came from (factory, dealer, aftermarket, unknown). null otherwise.
   fitment         Json?
   /// Optional sale price; when set, it is what buyers pay and price shows as the regular price
   salePrice       Int?
   /// Where the unit is, if not at the dealer's main address
-  location        String         @default("")
+  location        String             @default("")
   /// Free-text service history (work done, dates, who did it)
-  serviceNotes    String         @default("")
-  accessories     String[]       @default([])
-  modifications   String[]       @default([])
+  serviceNotes    String             @default("")
+  accessories     String[]           @default([])
+  modifications   String[]           @default([])
   /// null = use the dealer's default
   tradeIns        Boolean?
   /// Type-specific specs, e.g. { "engineCc": 999, "drivetrain": "4WD" }. See src/lib/vehicle-specs.ts
-  specs           Json           @default("{}")
+  specs           Json               @default("{}")
   /// Why Roost rejected it (shown to the dealer)
-  rejectionReason String         @default("")
+  rejectionReason String             @default("")
   /// Hidden by a Roost admin (e.g. after a report): off the public site, still in the dealer portal
-  hidden          Boolean        @default(false)
+  hidden          Boolean            @default(false)
   /// Featured by a Roost admin: shown first and highlighted
-  featured        Boolean        @default(false)
-  listedAt        DateTime       @default(now())
+  featured        Boolean            @default(false)
+  listedAt        DateTime           @default(now())
   soldAt          DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
   leads           Lead[]
   reports         Report[]
   events          ListingEvent[]
+  saves           SavedListing[]
+  observations    PriceObservation[]
 
   @@unique([dealerId, stockNumber])
   @@index([status])
@@ -355,15 +357,124 @@ model Lead {
   @@index([listingId, email])
 }
 
-/// A buyer who has sent an enquiry. No account or login: one row per email address.
+/// A buyer: one row per email address. Created by an enquiry or by signing in with an emailed link.
 model Buyer {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String   @default("")
-  phone     String   @default("")
-  leads     Lead[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String         @default("")
+  phone         String         @default("")
+  /// Part of the session signature: changing it signs the buyer out everywhere
+  sessionSalt   String         @default(cuid())
+  /// Set the first time they sign in by email link (proves they own the address)
+  verifiedAt    DateTime?
+  lastLoginAt   DateTime?
+  leads         Lead[]
+  savedListings SavedListing[]
+  savedSearches SavedSearch[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+/// One-time sign-in link. Only a hash of the token is stored.
+model BuyerLoginToken {
+  id        String    @id @default(cuid())
+  email     String
+  tokenHash String    @unique
+  next      String    @default("/account")
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email, createdAt])
+}
+
+model SavedListing {
+  id         String   @id @default(cuid())
+  buyerId    String
+  buyer      Buyer    @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  /// null once the dealer deletes the listing; the title below is kept so the buyer still sees what it was
+  listingId  String?
+  listing    Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  title      String
+  /// What buyers paid (sale price if set) when it was saved
+  savedPrice Int
+  createdAt  DateTime @default(now())
+
+  @@unique([buyerId, listingId])
+  @@index([listingId])
+}
+
+model SavedSearch {
+  id              String    @id @default(cuid())
+  buyerId         String
+  buyer           Buyer     @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  name            String
+  /// The /listings query string, e.g. "category=sxs&province=AB"
+  query           String
+  /// Paused searches get no emails
+  paused          Boolean   @default(false)
+  /// When the buyer turned on email alerts (signed in by email link = confirmed address)
+  alertsConsentAt DateTime?
+  /// Listings published after this are "new" for the next alert
+  lastCheckedAt   DateTime  @default(now())
+  lastNotifiedAt  DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([buyerId])
+  @@index([paused])
+}
+
+/// An asking price seen on Roost, kept for price intelligence even after the listing is gone.
+/// Recorded when a listing is first published and whenever its price changes while public.
+model PriceObservation {
+  id         String   @id @default(cuid())
+  listingId  String?
+  listing    Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  dealerId   String?
+  observedAt DateTime @default(now())
+  /// Asking price buyers saw (sale price when set)
+  price      Int
+  year       Int
+  make       String
+  model      String
+  trim       String   @default("")
+  modelSlug  String?
+  category   String
+  condition  String
+  usage      Int
+  province   String
+  city       String
+  /// "dealer_listing" today; other sources later
+  source     String   @default("dealer_listing")
+  /// Which listings are comparable: model (catalog slug, else make:model) + new/used. See src/lib/price-intel.ts
+  groupKey   String
+
+  @@index([groupKey, observedAt])
+  @@index([listingId, observedAt])
+}
+
+/// Admin-written research for a catalog model (the catalog holds specs; this holds the claims and sources).
+model ResearchPage {
+  /// Catalog model slug
+  slug             String    @id
+  bestUse          String    @default("")
+  strengths        String[]  @default([])
+  weaknesses       String[]  @default([])
+  reliability      String    @default("")
+  /// [{ label, url, date: "YYYY-MM-DD" }]
+  sources          Json      @default("[]")
+  /// Model-specific checklist lines (recall/bulletin links live in the buyer's checklist entries)
+  checklist        String[]  @default([])
+  /// Sections hidden because the claims aren't supported yet: "summary" | "strengths" | "weaknesses" | "msrp"
+  hiddenSections   String[]  @default([])
+  /// Not enough reliable information to say much about this model yet
+  insufficientData Boolean   @default(false)
+  reviewedAt       DateTime?
+  /// The "last updated" date shown to buyers
+  contentUpdatedAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 }
 
 /// First-party usage counts (searches, views, contact clicks). No IP addresses or cookies;
@@ -446,20 +557,33 @@ model Setting {
   updatedAt DateTime @updatedAt
 }
 
-/// A visitor's "report this listing"
-model Report {
-  id        String   @id @default(cuid())
-  listingId String
-  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  /// "sold" | "wrong" | "scam" | "duplicate" | "offensive" | "other"
-  reason    String
-  details   String   @default("")
-  /// Optional, so we can follow up
-  email     String   @default("")
-  resolved  Boolean  @default(false)
-  createdAt DateTime @default(now())
+enum ReportStatus {
+  new
+  under_review
+  resolved
+  dismissed
+}
 
-  @@index([resolved, createdAt])
+/// A visitor's "report this listing" or correction request
+model Report {
+  id        String       @id @default(cuid())
+  listingId String
+  listing   Listing      @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  /// The listing's dealer when reported (kept for per-dealer review)
+  dealerId  String?
+  /// "wrong" | "scam" | "duplicate" | "sold" | "offensive" | "correction" | "other"
+  reason    String
+  details   String       @default("")
+  /// Optional, so we can follow up
+  email     String       @default("")
+  status    ReportStatus @default(new)
+  /// Private Roost notes
+  adminNote String       @default("")
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @default(now()) @updatedAt
+
+  @@index([status, createdAt])
+  @@index([dealerId])
 }
 
 /// Sent from the public contact page

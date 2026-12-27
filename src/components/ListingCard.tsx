@@ -6,10 +6,14 @@ import { cad, num } from "@/lib/format";
 import { DealBadge } from "./DealBadge";
 import { VehicleArt } from "./VehicleArt";
 import { categoryLabel } from "@/data/catalog";
+import { CompareToggle } from "./CompareTray";
+import { SaveButton } from "./SaveButton";
 
-export function ListingCard({ l, distance }: { l: Listing; distance?: number }) {
+export function ListingCard({ l, distance, saved }: { l: Listing; distance?: number; saved?: boolean }) {
+  const title = `${l.year} ${l.model.make} ${l.model.model}`;
   return (
-    <Link href={`/listings/${l.id}`} className="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md sm:flex-row">
+    <div className="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
+    <Link href={`/listings/${l.id}`} className="flex flex-1 flex-col sm:flex-row">
       {l.photos[0] ? (
         <div className="relative h-48 shrink-0 overflow-hidden bg-carbon-950 sm:h-auto sm:min-h-40 sm:w-56">
           <Photo src={l.photos[0]} alt={`${l.year} ${l.model.make} ${l.model.model}`} sizes="(min-width: 640px) 224px, 100vw" className="object-cover transition group-hover:scale-[1.02]" />
@@ -44,7 +48,7 @@ export function ListingCard({ l, distance }: { l: Listing; distance?: number }) 
           <div className="flex flex-wrap items-center gap-2">
             <DealBadge deal={l.deal} />
             <span className="text-xs text-zinc-500">
-              {l.savings >= 0 ? `${cad(l.savings)} below` : `${cad(-l.savings)} above`} est. market {cad(l.marketValue)}
+              {l.savings >= 0 ? `${cad(l.savings)} below` : `${cad(-l.savings)} above`} median of {l.market?.status === "ok" ? l.market.count : ""} similar
             </span>
           </div>
         )}
@@ -71,6 +75,20 @@ export function ListingCard({ l, distance }: { l: Listing; distance?: number }) 
         </div>
       </div>
     </Link>
+    {l.real && (
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-carbon-800 px-4 py-2 text-xs">
+        <span className="flex flex-wrap items-center gap-x-3 text-zinc-500">
+          {l.dealerVerified && <span className="font-semibold text-emerald-400">✓ Verified dealer</span>}
+          <span>{l.photos.length} photo{l.photos.length === 1 ? "" : "s"}</span>
+          {l.vin && <span>VIN supplied</span>}
+        </span>
+        <span className="flex items-center gap-4">
+          {(l.status === "published" || l.status === "pending_sale") && <CompareToggle kind="listing" slug={l.id} name={`${title} ${l.trim}`.trim()} />}
+          <SaveButton listingId={l.id} saved={saved} />
+        </span>
+      </div>
+    )}
+    </div>
   );
 }
 

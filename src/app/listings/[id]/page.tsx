@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { promoTypeLabel } from "@/data/promos";
 import { getIssues, getPromos } from "@/lib/content";
 import { liveListings, timeOnMarket, type Listing } from "@/lib/listings";
-import { findListing, getInventory, toListing } from "@/lib/inventory";
+import { findListing, getInventory, toListings } from "@/lib/inventory";
 import { currentDealer } from "@/lib/dealer-auth";
 import { isAdmin } from "@/lib/auth";
 import { STATUS_LABEL, isSearchable } from "@/lib/listing-status";
@@ -21,17 +21,18 @@ import { hasDb, prisma } from "@/lib/db";
 import { ListingGallery } from "@/components/ListingGallery";
 import { LeadForm } from "@/components/LeadForm";
 import { ReportListing } from "@/components/ReportListing";
+import { SaveButton } from "@/components/SaveButton";
+import { TrustPanel } from "@/components/TrustPanel";
+import { savedIds } from "@/lib/buyer-auth";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { bestPromoRate } from "@/lib/finance";
 import { CATEGORIES } from "@/data/catalog";
 import { PaymentCalculator } from "@/components/PaymentCalculator";
 import { compareHref, rivals } from "@/lib/compare";
 import { CompareToggle } from "@/components/CompareTray";
-import { scoreFor } from "@/lib/reviews";
 import { num, cad, shortDate } from "@/lib/format";
-import { DealBadge, DealMeter } from "@/components/DealBadge";
+import { MarketPanel, PriceHistory } from "@/components/PriceIntel";
 import { VehicleArt } from "@/components/VehicleArt";
-import { Stars } from "@/components/Stars";
 import { IssueCard } from "@/components/IssueCard";
 import { ListingCard } from "@/components/ListingCard";
 import { FitmentEquipment } from "@/components/FitmentEquipment";
@@ -52,7 +53,7 @@ async function loadListing(id: string, preview: boolean): Promise<{ l: Listing; 
   if (!row) return null;
   const [dealer, admin] = await Promise.all([currentDealer(), isAdmin()]);
   if (!admin && dealer?.id !== row.dealerId) return l ? { l, all } : null;
-  return { l: toListing(row), all, previewOf: row.hidden ? "Hidden by Roost" : STATUS_LABEL[row.status] };
+  return { l: (await toListings([row]))[0], all, previewOf: row.hidden ? "Hidden by Roost" : STATUS_LABEL[row.status] };
 }
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
@@ -70,6 +71,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
   const found = await loadListing(id, Boolean(sp.preview));
   if (!found) notFound();
   const { l, all, previewOf } = found;
+  const saved = await savedIds();
   // Count a view for real listings, after the page has been sent (not previews).
   if (l.real && hasDb && !previewOf) after(() => prisma.listing.update({ where: { id: l.id }, data: { views: { increment: 1 } } }).catch(() => {}));
   // Equipment labels come from the catalog version the listing was checked against.
@@ -78,20 +80,17 @@ export default async function ListingPage({ params, searchParams }: Props) {
   /** In the research catalog: has ratings, a buyer's checklist and comparisons. */
   const inCatalog = Boolean(m.slug);
   const issues = inCatalog ? await getIssues(m.slug) : [];
-  const score = inCatalog ? scoreFor(m.slug) : null;
   const promos = (await getPromos(m.make)).filter((p) => p.categories.includes(m.category));
   const sameModel = (x: typeof l) => (inCatalog ? x.modelSlug === m.slug : x.model.make === m.make && x.model.model === m.model);
   const similar = liveListings(all)
     .filter((x) => sameModel(x) && x.id !== l.id)
     .sort((a, b) => Math.abs(a.year - l.year) - Math.abs(b.year - l.year))
     .slice(0, 3);
-  const pct = Math.round((Math.abs(l.savings) / l.marketValue) * 100);
   const tom = timeOnMarket(all, l);
   const gone = !isSearchable(l.status) && l.status !== "pending_sale";
   const plural = CATEGORIES.find((c) => c.id === m.category)!.plural;
   const peerPlural = plural === "ATVs" ? plural : plural.toLowerCase();
   const promoRate = bestPromoRate(promos, m.make, m.category);
-  const original = l.history[0].price;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -225,22 +224,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
               )}
             </div>
             {l.priceDrop > 0 && <div className="text-sm font-semibold text-emerald-400">↓ Dropped {cad(l.priceDrop)}</div>}
-            {l.deal ? (
-            <>
-            <div className="mt-4"><DealBadge deal={l.deal} size="lg" /></div>
-            <p className="mt-3 text-sm text-zinc-400">
-              {pct === 0 ? (
-                <>This price is <b>right at</b> our estimated market value of </>
-              ) : (
-                <>This price is <b>{cad(Math.abs(l.savings))} ({pct}%) {l.savings >= 0 ? "below" : "above"}</b> our estimated market value of{" "}</>
-              )}
-              <b>{cad(l.marketValue)}</b> for a {l.year} with {num(l.usage)} {l.usageUnit}.
-            </p>
-            <div className="mt-4"><DealMeter price={l.price} market={l.marketValue} /></div>
-            </>
-            ) : (
-              <p className="mt-4 text-xs text-zinc-500">No deal rating: we don&apos;t have enough market data for this model yet.</p>
-            )}
+            {l.real && <MarketPanel price={l.price} market={l.market} />}
             <div className="mt-5 grid gap-2">
               {gone ? (
                 <a href={inCatalog ? `/listings?model=${m.slug}` : `/listings?q=${encodeURIComponent(m.model)}`} className="btn-primary">See similar {m.model} listings</a>
@@ -249,6 +233,12 @@ export default async function ListingPage({ params, searchParams }: Props) {
                   <a href="#contact" className="btn-primary">Contact dealer</a>
                   {l.dealerPhone && <a href={`tel:${l.dealerPhone.replace(/[^\d+]/g, "")}`} data-listing={l.id} data-dealer={l.dealerId} className="btn-ghost">Call {l.dealerPhone}</a>}
                 </>
+              )}
+              {l.real && !previewOf && (
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <SaveButton listingId={l.id} saved={saved.has(l.id)} />
+                  {!gone && <CompareToggle kind="listing" slug={l.id} name={`${l.year} ${m.make} ${m.model} ${l.trim}`.trim()} />}
+                </div>
               )}
             </div>
             <ul className="mt-4 flex flex-wrap gap-1.5">
@@ -310,21 +300,13 @@ export default async function ListingPage({ params, searchParams }: Props) {
             </p>
             {l.history.length > 1 && (
               <div className="mt-4 border-t border-carbon-800 pt-3">
-                <div className="font-semibold">Price history</div>
-                <ul className="mt-2 space-y-1">
-                  {l.history.map((h, i) => (
-                    <li key={h.daysAgo} className="flex justify-between">
-                      <span className="text-zinc-500">{i === 0 ? `Listed ${h.daysAgo} days ago` : `Dropped ${h.daysAgo} days ago`}</span>
-                      <span className="font-semibold">{cad(h.price)}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-2 font-semibold text-emerald-400">
-                  {cad(original - l.price)} ({Math.round(((original - l.price) / original) * 100)}%) less than first listed
-                </p>
+                <div className="mb-2 font-semibold">Price history</div>
+                <PriceHistory points={l.history.map((h) => ({ when: h.daysAgo === 0 ? "today" : `${h.daysAgo} days ago`, price: h.price }))} current={l.price} />
               </div>
             )}
           </div>
+
+          {l.real && <TrustPanel l={l} />}
 
           {!gone && <PaymentCalculator price={l.price} condition={l.condition} financing={l.financing} province={l.city.province} promo={promoRate} />}
 
@@ -334,20 +316,9 @@ export default async function ListingPage({ params, searchParams }: Props) {
             className="card block p-5 text-sm transition hover:border-brand-500"
           >
             <div className="font-bold">Trading one in?</div>
-            <div className="mt-1 text-zinc-500">See what your machine is worth →</div>
+            <div className="mt-1 text-zinc-500">See what similar machines are listed for →</div>
           </Link>
 
-          )}
-
-          {score && (
-          <Link href={`/research/${m.slug}`} className="card block p-5 transition hover:border-brand-500">
-            <div className="text-sm font-bold">Owner rating</div>
-            <div className="mt-1 flex items-center gap-2">
-              <Stars value={score.avg} />
-              <span className="font-bold">{score.avg.toFixed(1)}</span>
-              <span className="text-sm text-zinc-500">{score.count} reviews · {score.recommendPct}% recommend</span>
-            </div>
-          </Link>
           )}
 
           {promos.length > 0 && (
@@ -370,7 +341,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
       {similar.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-4 font-display text-3xl font-bold uppercase italic tracking-tight text-white">Similar {m.make} {m.model} listings</h2>
-          <div className="space-y-3">{similar.map((s) => <ListingCard key={s.id} l={s} />)}</div>
+          <div className="space-y-3">{similar.map((s) => <ListingCard key={s.id} l={s} saved={saved.has(s.id)} />)}</div>
         </section>
       )}
     </div>

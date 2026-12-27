@@ -49,7 +49,7 @@ function mapPromo(p: DbPromo): Promo {
 }
 
 const SEV_ORDER: Record<Severity, number> = { major: 0, moderate: 1, minor: 2 };
-const bySeverity = (a: CommonIssue, b: CommonIssue) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || b.mentions - a.mentions;
+const bySeverity = (a: CommonIssue, b: CommonIssue) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] ;
 
 /** Published issues (all of them, or one model's). */
 export async function getIssues(modelSlug?: string): Promise<CommonIssue[]> {

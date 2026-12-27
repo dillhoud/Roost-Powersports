@@ -20,18 +20,3 @@ export function DealBadge({ deal, size = "sm" }: { deal: DealRating; size?: "sm"
     </span>
   );
 }
-
-export function DealMeter({ price, market }: { price: number; market: number }) {
-  // Map ratio 0.8 → 0%, 1.2 → 100%
-  const pct = Math.max(0, Math.min(100, ((price / market - 0.8) / 0.4) * 100));
-  return (
-    <div>
-      <div className="relative h-3 rounded-full bg-gradient-to-r from-emerald-500 via-sky-400 via-60% to-red-500">
-        <div className="absolute -top-1.5 h-6 w-1.5 -translate-x-1/2 rounded bg-carbon-950 ring-2 ring-carbon-900" style={{ left: `${pct}%` }} />
-      </div>
-      <div className="mt-1.5 flex justify-between text-[11px] font-medium text-zinc-500">
-        <span>Great</span><span>Good</span><span>Fair</span><span>High</span><span>Overpriced</span>
-      </div>
-    </div>
-  );
-}

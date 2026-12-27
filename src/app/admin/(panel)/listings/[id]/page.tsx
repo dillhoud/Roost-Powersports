@@ -19,7 +19,7 @@ export default async function AdminListing({ params, searchParams }: { params: P
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const l = await prisma.listing.findUnique({
     where: { id },
-    include: { dealer: true, events: { orderBy: { createdAt: "desc" }, take: 100 }, reports: { where: { resolved: false } } },
+    include: { dealer: true, events: { orderBy: { createdAt: "desc" }, take: 100 }, reports: { where: { status: { in: ["new", "under_review"] } } } },
   });
   if (!l) notFound();
   const select = { id: true, dealerId: true, year: true, make: true, model: true, trim: true, price: true, usage: true, vin: true, stockNumber: true, status: true } as const;

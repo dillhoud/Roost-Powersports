@@ -1,11 +1,25 @@
 export const REPORT_REASONS = [
-  { id: "sold", label: "It's already sold" },
-  { id: "wrong", label: "Price, photos or details are wrong" },
-  { id: "scam", label: "Looks like a scam or fraud" },
-  { id: "duplicate", label: "Listed more than once" },
-  { id: "offensive", label: "Offensive or inappropriate" },
+  { id: "wrong", label: "Inaccurate listing (price, photos or details are wrong)" },
+  { id: "correction", label: "Correction request: something should be fixed" },
+  { id: "sold", label: "Sold or no longer available" },
+  { id: "duplicate", label: "Duplicate: listed more than once" },
+  { id: "scam", label: "Suspected fraud or scam" },
+  { id: "offensive", label: "Inappropriate content" },
   { id: "other", label: "Something else" },
 ] as const;
+
+/** Reasons where we need the visitor to say what's wrong. */
+export const REASONS_NEEDING_DETAILS = new Set(["wrong", "correction", "other"]);
+
+export const REPORT_STATUSES = [
+  { id: "new", label: "New" },
+  { id: "under_review", label: "Under review" },
+  { id: "resolved", label: "Resolved" },
+  { id: "dismissed", label: "Dismissed" },
+] as const;
+export type ReportStatusId = (typeof REPORT_STATUSES)[number]["id"];
+/** Reports still needing attention. */
+export const OPEN_REPORT = ["new", "under_review"] as const;
 
 export const reportReasonLabel = (id: string) => REPORT_REASONS.find((r) => r.id === id)?.label ?? id;
 

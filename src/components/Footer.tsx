@@ -3,7 +3,7 @@ import { Wordmark } from "./Header";
 
 const COLS = [
   { title: "Shop", links: [["ATVs", "/listings?category=atv"], ["Side-by-sides", "/listings?category=sxs"], ["Snowmobiles", "/listings?category=snowmobile"], ["Motorcycles", "/listings?category=motorcycle"]] },
-  { title: "Research", links: [["Research models", "/research"], ["Compare side by side", "/compare"], ["Owner reviews", "/reviews"], ["Buyer's checklist", "/issues"], ["What's my machine worth?", "/value"]] },
+  { title: "Research", links: [["Research models", "/research"], ["Compare side by side", "/compare"], ["Buyer's checklist", "/issues"], ["What's my machine worth?", "/value"]] },
   { title: "Save", links: [["All offers", "/deals"], ["Military & first responder", "/deals?type=military&type=first-responder"], ["Pro & industry", "/deals?type=pro"], ["Farm & ag", "/deals?type=ag"]] },
   { title: "Dealers", links: [["List your inventory", "/dealers/join"], ["Dealer login", "/dealer/login"], ["Find a dealer", "/dealers"]] },
 ];
@@ -14,7 +14,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 text-sm sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div>
           <Wordmark className="text-white" />
-          <p className="mt-4 max-w-xs leading-relaxed">Canada&apos;s powersports marketplace and research. Prices checked against the market, problems reported by owners. All prices in Canadian dollars.</p>
+          <p className="mt-4 max-w-xs leading-relaxed">Canada&apos;s powersports marketplace and research. Asking prices compared with similar listings, recalls and known problems by model. All prices in Canadian dollars.</p>
         </div>
         {COLS.map((c) => (
           <div key={c.title}>
@@ -34,9 +34,8 @@ export function Footer() {
           ))}
         </nav>
         <p className="mx-auto max-w-7xl px-4 py-6 text-xs leading-relaxed text-zinc-600">
-          Canada only; prices in CAD. Listings are posted by dealers, who are responsible for their accuracy. Deal ratings and values are estimates. Owner reviews are
-          sample data while Roost is in preview. Buyer&apos;s checklist entries reflect recurring owner discussion and
-          are not a substitute for an inspection or a VIN recall check. Confirm offers and eligibility with the manufacturer or dealer.
+          Canada only; prices in CAD. Listings are posted by dealers, who are responsible for their accuracy. Deal ratings compare asking prices with similar listings on Roost and are not appraisals. Roost does not inspect vehicles.
+          Buyer&apos;s checklist entries are information only and are not a substitute for an inspection or a VIN recall check. Confirm offers and eligibility with the manufacturer or dealer.
         </p>
       </div>
     </footer>

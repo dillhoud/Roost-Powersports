@@ -12,6 +12,9 @@ import { RegionFilter } from "@/components/RegionFilter";
 import { SearchTracker } from "@/components/SearchTracker";
 import { PROVINCES } from "@/lib/provinces";
 import { SORTS, activeFilters, parseSearch } from "@/lib/search";
+import { cleanQuery, describeSearch } from "@/lib/saved-search";
+import { currentBuyer, savedIds } from "@/lib/buyer-auth";
+import { SaveSearch } from "@/components/SaveSearch";
 import { SPEC_FIELDS } from "@/lib/vehicle-specs";
 
 export const metadata: Metadata = { title: "Powersports for sale" };
@@ -30,8 +33,9 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
   const drop = f.drop;
   const hasOrigin = Boolean(f.near || f.origin);
 
-  const inventory = await getInventory();
+  const [inventory, buyer, saved] = await Promise.all([getInventory(), currentBuyer(), savedIds()]);
   const rows = filterListings(inventory, f);
+  const query = cleanQuery(new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (Array.isArray(v) ? v : v ? [v] : []).map((x) => [k, x]))).toString());
   const dealers = [...new Map(inventory.filter((l) => l.real && l.dealerSlug).map((l) => [l.dealerSlug!, l.seller])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
   const specFields = category ? SPEC_FIELDS[category] : [];
   const filtersUsed = activeFilters(sp);
@@ -43,11 +47,16 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">
-        {category ? `${categoryLabel(category)}s` : "Powersports"} for sale
-        {makes.length === 1 && <span className="text-zinc-500"> · {makes[0]}</span>}
-      </h1>
-      <p className="mt-1 text-zinc-500">{rows.length} matches · every listing rated against estimated market value</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-white">
+            {category ? `${categoryLabel(category)}s` : "Powersports"} for sale
+            {makes.length === 1 && <span className="text-zinc-500"> · {makes[0]}</span>}
+          </h1>
+          <p className="mt-1 text-zinc-500">{rows.length} matches · priced against similar listings when there are enough to compare</p>
+        </div>
+        <SaveSearch query={query} suggestedName={describeSearch(query)} signedIn={Boolean(buyer)} />
+      </div>
       {inventory.length > 0 && !inventory[0].real && (
         <p className="mt-3 rounded-sm border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200">
           Preview: these are sample listings while dealers join Roost. <Link href="/dealers/join" className="font-semibold underline">Are you a dealer?</Link>
@@ -225,7 +234,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
             <NoResults sp={sp} filters={filtersUsed} hasOrigin={hasOrigin} />
           ) : (
             <div className="space-y-3">
-              {shown.map((l) => <ListingCard key={l.id} l={l} distance={l.distance} />)}
+              {shown.map((l) => <ListingCard key={l.id} l={l} distance={l.distance} saved={saved.has(l.id)} />)}
             </div>
           )}
           {pages > 1 && (

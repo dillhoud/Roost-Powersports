@@ -15,7 +15,6 @@ const PAGES: [string, MetadataRoute.Sitemap[number]["changeFrequency"], number][
   ["/listings?category=motorcycle", "daily", 0.8],
   ["/research", "weekly", 0.7],
   ["/compare", "monthly", 0.5],
-  ["/reviews", "weekly", 0.5],
   ["/issues", "weekly", 0.6],
   ["/deals", "daily", 0.6],
   ["/value", "monthly", 0.6],

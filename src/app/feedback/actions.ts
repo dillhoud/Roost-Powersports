@@ -2,7 +2,7 @@
 
 import { hasDb, prisma } from "@/lib/db";
 import { sendEmail, siteUrl } from "@/lib/email";
-import { CONTACT_TOPICS, REPORT_REASONS, contactTopicLabel, reportReasonLabel } from "@/lib/report-reasons";
+import { CONTACT_TOPICS, REASONS_NEEDING_DETAILS, REPORT_REASONS, contactTopicLabel, reportReasonLabel } from "@/lib/report-reasons";
 import { throttled } from "@/lib/throttle";
 
 export interface FormState {
@@ -19,13 +19,14 @@ export async function submitReport(_prev: FormState, fd: FormData): Promise<Form
   const reason = str(fd, "reason");
   if (!REPORT_REASONS.some((r) => r.id === reason)) return { error: "Please choose what's wrong." };
   const details = str(fd, "details").slice(0, 2000);
+  if (REASONS_NEEDING_DETAILS.has(reason) && details.length < 5) return { error: "Please tell us what's wrong or what should be corrected." };
   const email = str(fd, "email").slice(0, 200);
   if (email && !EMAIL.test(email)) return { error: "That email doesn't look right. Leave it blank if you'd rather not say." };
   if (await throttled("report")) return { error: "You've sent several reports in a few minutes. Please wait a bit and try again." };
 
   const listing = await prisma.listing.findUnique({ where: { id: str(fd, "listingId") }, include: { dealer: true } });
   if (!listing) return { error: "This listing no longer exists." };
-  await prisma.report.create({ data: { listingId: listing.id, reason, details, email } });
+  await prisma.report.create({ data: { listingId: listing.id, dealerId: listing.dealerId, reason, details, email } });
 
   if (process.env.ADMIN_EMAIL) {
     const title = `${listing.year} ${listing.make} ${listing.model} ${listing.trim}`.trim();

@@ -5,7 +5,7 @@ import { promoTypeLabel } from "@/data/promos";
 import { getIssues, getPromos } from "@/lib/content";
 import { liveListings, CITIES, DEAL_RATINGS, type Listing } from "@/lib/listings";
 import { getInventory } from "@/lib/inventory";
-import { scoreFor } from "@/lib/reviews";
+import { allResearch } from "@/lib/research";
 import { daysUntil, num, shortDate, cad } from "@/lib/format";
 
 const SHORT: Record<Category, string> = { atv: "ATV", sxs: "SXS", snowmobile: "Snow", motorcycle: "Moto" };
@@ -22,10 +22,16 @@ export default async function Home() {
   const featured = listings.find((l) => l.featured) ?? bySavingsPct[0];
   // One deal per category so the row isn't all side-by-sides.
   const deals = CATEGORIES.map((c) => bySavingsPct.find((l) => l.model.category === c.id && l.id !== featured?.id)).filter(Boolean) as Listing[];
-  const issues = [...ISSUES].sort((a, b) => b.mentions - a.mentions).slice(0, 6);
+  // Recalls and bulletins first, then the most serious owner-reported problems.
+  const kindOrder = { recall: 0, "service-bulletin": 1, "owner-reported": 2 } as const;
+  const sevOrder = { major: 0, moderate: 1, minor: 2 } as const;
+  const issues = [...ISSUES].sort((a, b) => kindOrder[a.kind] - kindOrder[b.kind] || sevOrder[a.severity] - sevOrder[b.severity]).slice(0, 6);
   const offers = [...PROMOS].sort((a, b) => b.value - a.value).slice(0, 7);
-  const ranked = CATALOG.map((m) => ({ m, s: scoreFor(m.slug) }))
-    .sort((a, b) => b.s.sub.reliability - a.s.sub.reliability)
+  // Models with the most units for sale (reviewed research first), in place of ratings we don't have.
+  const research = await allResearch(CATALOG);
+  const ranked = research
+    .map((r) => ({ r, n: listings.filter((l) => l.modelSlug === r.model.slug).length }))
+    .sort((a, b) => Number(!!b.r.reviewedAt) - Number(!!a.r.reviewedAt) || b.n - a.n)
     .slice(0, 5);
   const underMarket = listings.filter((l) => l.deal === "great" || l.deal === "good").length;
 
@@ -43,7 +49,7 @@ export default async function Home() {
               Ride it <span className="text-brand-500">hard.</span>
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-zinc-400">
-              Every listing priced against the market. Every model&apos;s weak spots, straight from the people who ride them.
+              Dealer listings checked against similar asking prices. Every model&apos;s recalls and weak spots, with sources.
             </p>
 
             <form action="/listings" className="mt-10 max-w-2xl">
@@ -87,7 +93,7 @@ export default async function Home() {
         <dl className="mx-auto grid max-w-7xl grid-cols-2 px-4 md:grid-cols-4">
           {[
             [num(listings.length), "Machines for sale"],
-            [num(underMarket), "Priced under market"],
+            [num(underMarket), "Below similar listings"],
             [num(ISSUES.length), "Checklist items"],
             [num(PROMOS.length), "Factory offers live"],
           ].map(([n, label], i) => (
@@ -127,7 +133,7 @@ export default async function Home() {
       {/* ── Deals ────────────────────────────────────────── */}
       {deals.length > 0 && (
       <section className="mx-auto max-w-7xl px-4 pt-20">
-        <SectionHead index="02" title="Under market right now" href="/listings?condition=used&deal=great" link="All great deals" />
+        <SectionHead index="02" title="Below similar listings" href="/listings?condition=used&deal=great&deal=good" link="All good deals" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {deals.map((l) => <DealCard key={l.id} l={l} />)}
         </div>
@@ -141,8 +147,8 @@ export default async function Home() {
             <div className="eyebrow text-brand-400">03 — Buyer&apos;s checklist</div>
             <h2 className="display mt-4 text-5xl md:text-6xl">Check it.<br />Then buy it.</h2>
             <p className="mt-5 max-w-sm leading-relaxed text-zinc-400">
-              What owners say to look at on every model, from Reddit and model forums, plus recalls and service bulletins.
-              What to look for, the usual fix, and the cost.
+              Recalls, service bulletins and the problems owners report on each model, with sources.
+              What to look for, the usual fix, and the cost. Information only, not an inspection.
             </p>
             <Link href="/issues" className="mt-8 inline-block rounded-sm border border-carbon-600 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:border-white">
               Open the buyer&apos;s checklist
@@ -161,7 +167,7 @@ export default async function Home() {
                     </span>
                     <span className="text-right text-xs text-zinc-500">
                       <span className={`mb-1 block font-bold uppercase ${i.severity === "major" ? "text-brand-400" : i.severity === "moderate" ? "text-amber-400" : "text-zinc-400"}`}>{i.severity}</span>
-                      {i.mentions} threads
+                      {i.kind === "recall" ? "Recall" : i.kind === "service-bulletin" ? "Bulletin" : "Owner-reported"}
                     </span>
                   </Link>
                 </li>
@@ -208,19 +214,19 @@ export default async function Home() {
         </div>
 
         <div>
-          <SectionHead index="05" title="Most reliable" href="/research?sort=reliability" link="Rankings" />
+          <SectionHead index="05" title="Research a model" href="/research" link="All models" />
           <ol className="divide-y divide-carbon-800 border-y border-carbon-800">
-            {ranked.map(({ m, s }, n) => (
+            {ranked.map(({ r: { model: m, reviewedAt }, n: count }, n) => (
               <li key={m.slug}>
                 <Link href={`/research/${m.slug}`} className="group flex items-center gap-4 py-4">
                   <span className="font-display w-7 text-xl font-bold italic text-zinc-600">{n + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-white group-hover:text-brand-400">{m.make} {m.model}</span>
-                    <span className="text-xs text-zinc-500">{m.segment} · {s.count} owner reviews</span>
+                    <span className="text-xs text-zinc-500">{m.segment}{reviewedAt ? " · reviewed" : ""}</span>
                   </span>
                   <span className="text-right">
-                    <span className="font-display block text-2xl font-bold italic tabular-nums text-white">{s.sub.reliability.toFixed(1)}</span>
-                    <span className="eyebrow text-[9px] text-zinc-500">Reliability</span>
+                    <span className="font-display block text-2xl font-bold italic tabular-nums text-white">{count}</span>
+                    <span className="eyebrow text-[9px] text-zinc-500">For sale</span>
                   </span>
                 </Link>
               </li>
@@ -322,7 +328,7 @@ function FeaturedDeal({ l }: { l: Listing }) {
     <Link href={`/listings/${l.id}`} className="group relative grid grid-cols-[1fr_auto] items-center gap-4 rounded-sm border border-carbon-700 bg-carbon-900/90 p-5 backdrop-blur transition hover:border-carbon-600">
       <div className="min-w-0">
         <div className="flex items-center gap-3 whitespace-nowrap">
-          <span className="eyebrow text-zinc-500">{l.featured ? "Featured" : "Best deal today"}</span>
+          <span className="eyebrow text-zinc-500">{l.featured ? "Featured" : "Lowest vs similar listings"}</span>
           <span className="hidden text-[11px] font-bold uppercase tracking-wider text-emerald-400 sm:inline">{dealLabel(l)}</span>
         </div>
         <div className="font-display mt-2 text-xl font-bold sm:truncate sm:text-2xl uppercase italic leading-none text-white">
@@ -332,14 +338,14 @@ function FeaturedDeal({ l }: { l: Listing }) {
           {num(l.usage)} {l.usageUnit} · {l.city.name}, {l.city.province}
           {pct > 0 && (
             <>
-              {" "}· <span className="whitespace-nowrap font-semibold text-emerald-400">{pct}% under market</span>
+              {" "}· <span className="whitespace-nowrap font-semibold text-emerald-400">{pct}% below similar listings</span>
             </>
           )}
         </div>
       </div>
       <div className="text-right">
         <div className="font-display text-3xl font-bold tabular-nums text-white">{cad(l.price)}</div>
-        {pct > 0 && <div className="text-xs tabular-nums text-zinc-500 line-through">{cad(l.marketValue)}</div>}
+        {pct > 0 && <div className="text-xs tabular-nums text-zinc-500">median {cad(l.marketValue)}</div>}
       </div>
     </Link>
   );
@@ -359,7 +365,7 @@ function DealCard({ l }: { l: Listing }) {
       <div className="mt-auto pt-6">
         <div className="font-display text-3xl font-bold tabular-nums text-white">{cad(l.price)}</div>
         <div className="mt-1 text-xs text-zinc-500">
-          <span className="font-semibold text-emerald-400">{cad(l.savings)} under</span> est. {cad(l.marketValue)}
+          <span className="font-semibold text-emerald-400">{cad(l.savings)} below</span> the median of {l.market?.status === "ok" ? l.market.count : ""} similar
         </div>
       </div>
     </Link>
